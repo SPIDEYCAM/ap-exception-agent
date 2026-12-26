@@ -79,7 +79,7 @@ rect.warehouse_note { fill: var(--warehouse); } rect.supplier_email { fill: var(
 .checks li { margin-top: 6px; }
 
 /* the investigator's note: straight on the desk, since paper means a file */
-.advice { padding: 36px 0 0 40px; }
+.advice { margin-bottom: 48px; }
 .advice h2 { font-size: clamp(26px, 3vw, 36px); line-height: 1.1; font-weight: 600; max-width: 24ch; }
 .advice > p { max-width: 66ch; margin-top: 10px; }
 .advice .why { font-size: 18px; }
@@ -150,7 +150,6 @@ main > .error { margin-bottom: 20px; font-size: 18px; }
   .group, .desk, .head { grid-template-columns: 1fr; }
   .group h2 { margin-bottom: 6px; }
   .past ul { margin-left: 0; }
-  .advice { padding-left: 0; }
   .decide { position: static; background: var(--desk); }
   .fields { grid-template-columns: 1fr 1fr; }
   .sheet { margin-inline: -20px; padding: 24px 20px; }

@@ -309,7 +309,7 @@ def test_code_cannot_judge_these_so_a_person_must(shop, body):
     seen, found = rules.check(shop.conn, bill), advice.latest(shop.conn, bill)
     shop.conn.commit()
     for given in ((), ["9:0"]):
-        with pytest.raises(ValueError, match="Read each email"):
+        with pytest.raises(ValueError, match="Read each file"):
             decision.decide(shop.conn, bill, "approve", "Dee", "fine", seen, found, given)
     with pytest.raises(ValueError, match="Something changed"):  # it was not shown to them
         decision.decide(shop.conn, bill, "approve", "Dee", "fine", seen)

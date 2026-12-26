@@ -35,7 +35,7 @@ def decide(conn, invoice_id, decision, who, note, seen, advised=None, ticks=()):
             amount = invoice["total"]
             if advised and advised["amount"] is not None:
                 if not set(advised["ticks"]) <= set(ticks):
-                    raise ValueError("Read each email or contract below and tick that it says so. "
+                    raise ValueError("Read each file the advice rests on, then tick that it says so. "
                                      "If it does not, reject the invoice or pass it on.")
                 amount = advised["amount"]
                 note = " ".join([note, *(f"[Confirmed: {c['says']}, file {c['file']}]"

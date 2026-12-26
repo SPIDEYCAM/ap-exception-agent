@@ -58,6 +58,8 @@
   {% endif %}
 </section>
 
+<div class="desk">
+<div>
 {% if advice %}
 <section class="advice" id="advice" aria-labelledby="advised">
   <p class="from">{{ "Our records suggest" if advice.by_records else "The investigator suggests" }}</p>
@@ -86,7 +88,6 @@
 </section>
 {% endif %}
 
-<div class="desk">
 <section class="papers" aria-labelledby="files">
   <h2 id="files">{% if documents %}{{ documents|length }} {{ "file" if documents|length == 1 else "files" }} from this supplier’s folder{% else %}No files for this supplier{% endif %}</h2>
   {% if documents %}
@@ -102,6 +103,7 @@
   </details>
   {% endfor %}
 </section>
+</div>
 
 <aside class="decide" id="decide">
   {% if invoice.final %}
