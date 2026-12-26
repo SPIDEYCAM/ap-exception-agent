@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
-from desk.db import amount, normal
+from desk.db import amount, normal, tidy
 
 CENT = Decimal("0.01")
 MAX_TAX = Decimal("0.15")
@@ -31,23 +31,22 @@ def check(conn, invoice_id):
     invoice = conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
     if invoice is None:
         raise LookupError(f"no invoice {invoice_id}")
-    lines = conn.execute(
-        "SELECT * FROM invoice_lines WHERE invoice_id = ? ORDER BY id", (invoice_id,)
-    ).fetchall()
+    lines = _lines(conn, invoice_id)
     findings = []
 
     def fail(rule, expected, actual, message, item=None):
         findings.append(Finding(rule, item, expected, actual, message))
 
     _header(conn, invoice, fail)
-    _duplicates(conn, invoice, fail)
+    others = _others(conn, invoice)
+    _duplicates(invoice, others, fail)
     _arithmetic(invoice, lines, fail)
 
     order = _find_order(conn, invoice["po_number"])
     if order is None:
         fail("P6", "an existing order number", invoice["po_number"], "order missing or unknown")
     else:
-        _order(conn, invoice, lines, order, fail)
+        _order(conn, invoice, lines, order, others, fail)
 
     rules = {f.rule for f in findings}
     if rules & ESCALATE:
@@ -69,16 +68,9 @@ def _header(conn, invoice, fail):
         fail("P5", "USD", invoice["currency"], "currency is not USD")
 
 
-def _tidy(text):
-    return " ".join(text.split()).casefold()
-
-
 def _match(rows, key, text):
-    """The row with this exact text, or the only one that differs just in case or extra spaces.
-
-    Stricter than normal(), which is for suspecting duplicates: 5.5mm must never pass as 55mm.
-    """
-    alike = [row for row in rows if text is not None and _tidy(row[key]) == _tidy(text)]
+    """The row with this exact text, or the only one that differs just in case or extra spaces."""
+    alike = [row for row in rows if text is not None and tidy(row[key]) == tidy(text)]
     exact = [row for row in alike if row[key] == text]
     if exact:
         return exact[0]
@@ -96,131 +88,176 @@ def _find_line(conn, order, item):
         "SELECT * FROM po_lines WHERE po_number = ?", (order["number"],)), "item", item)
 
 
-def _duplicates(conn, invoice, fail):
-    earlier = conn.execute(
-        "SELECT * FROM invoices WHERE vendor_id = ? AND kind = ? AND id < ? ORDER BY id",
-        (invoice["vendor_id"], invoice["kind"], invoice["id"]),
-    )
+def _lines(conn, invoice_id):
+    return conn.execute(
+        "SELECT * FROM invoice_lines WHERE invoice_id = ? ORDER BY id", (invoice_id,)).fetchall()
+
+
+def _others(conn, invoice):
+    """Every other document that can affect this one: earlier ones, and later ones once approved.
+
+    The only place that decides this. `final` is approve, reject or None while waiting.
+    """
+    return conn.execute("""
+        SELECT b.*, d.decision AS final FROM invoices b
+        LEFT JOIN decisions d ON d.invoice_id = b.id AND d.decision <> 'escalate'
+        WHERE b.id <> ? AND (b.id < ? OR d.decision = 'approve')
+        AND (b.vendor_id = ? OR normal(b.po_number) = normal(?))
+        ORDER BY b.id
+        """, (invoice["id"], invoice["id"], invoice["vendor_id"], invoice["po_number"])).fetchall()
+
+
+def _duplicates(invoice, others, fail):
     total = amount(invoice["total"])
-    for other in earlier:
-        same_number = normal(other["number"]) == normal(invoice["number"])
+    for other in others:
+        if other["vendor_id"] != invoice["vendor_id"] or other["kind"] != invoice["kind"]:
+            continue
         same_total = amount(other["total"]) == total
-        if same_number and same_total:
+        if same_total and tidy(other["number"]) == tidy(invoice["number"]):
             fail("P2", None, other["id"], f"exact duplicate of invoice id {other['id']}")
             continue
         same_order = (invoice["po_number"] is not None
                       and normal(other["po_number"]) == normal(invoice["po_number"]))
         days = date.fromisoformat(invoice["date"]) - date.fromisoformat(other["date"])
-        if same_number or (same_order and same_total and abs(days.days) <= 30):
+        if (normal(other["number"]) == normal(invoice["number"])
+                or (same_order and same_total and abs(days.days) <= 30)):
             fail("P3", None, other["id"], f"near duplicate of invoice id {other['id']}")
 
 
 def _arithmetic(invoice, lines, fail):
     if not lines:
         fail("P4", "at least one line", 0, "invoice has no lines")
+    exact = Decimal(0)
     for line in lines:
         product = amount(line["qty"]) * amount(line["unit_price"])
+        exact += product
         if abs(product - amount(line["amount"])) > CENT:
             fail("P4", product, amount(line["amount"]), "line amount is wrong", line["item"])
-    tolerance = CENT * max(len(lines), 1)
+    charged = sum(1 for line in lines if amount(line["amount"]))
+    tolerance = min(CENT * max(charged, 1), Decimal(1))
     subtotal, total = amount(invoice["subtotal"]), amount(invoice["total"])
     line_sum = sum((amount(line["amount"]) for line in lines), Decimal(0))
-    if abs(line_sum - subtotal) > tolerance:
-        fail("P4", line_sum, subtotal, "lines do not add up to the subtotal")
+    if abs(line_sum - subtotal) > tolerance or abs(exact - subtotal) > tolerance:
+        fail("P4", exact, subtotal, "lines do not add up to the subtotal")
     parts = subtotal + amount(invoice["tax"]) + amount(invoice["shipping"])
-    if abs(parts - total) > tolerance:
+    if abs(parts - total) > CENT:
         fail("P4", parts, total, "subtotal, tax and shipping do not add up to the total")
     tax_limit = (subtotal + amount(invoice["shipping"])) * MAX_TAX
     if amount(invoice["tax"]) > tax_limit:
         fail("P18", tax_limit, amount(invoice["tax"]), "tax is implausibly high")
 
 
-def _order(conn, invoice, lines, order, fail):
-    """P7 to P14: everything that needs the purchase order."""
+def _order(conn, invoice, lines, order, others, fail):
+    """P7 to P14 and P19: everything that needs the purchase order."""
     if order["vendor_id"] != invoice["vendor_id"]:
         fail("P7", invoice["vendor_id"], order["vendor_id"], "order belongs to another supplier")
         return  # the other supplier's prices and quantities must not leak into this case
 
     ordered = {}  # item as the order spells it -> order line
-    effects = {}  # item -> [price effect, value at order price], so splitting lines gains nothing
     for line in lines:
         on_order = _find_line(conn, order, line["item"])
         if on_order is None:
             fail("P8", None, line["item"], "item is not on the order", line["item"])
             continue
-        item = on_order["item"]
-        ordered[item] = on_order
-        if line["unit"] != ordered[item]["unit"]:
-            fail("P9", ordered[item]["unit"], line["unit"], "unit differs from the order", item)
-        qty, price = amount(line["qty"]), amount(line["unit_price"])
-        order_price = amount(ordered[item]["unit_price"])
-        total = effects.setdefault(item, [Decimal(0), Decimal(0), order_price, price])
-        total[0] += abs(price - order_price) * qty
-        total[1] += order_price * qty
-        if price != order_price:
-            total[3] = price
-    for item, (effect, value, order_price, price) in effects.items():
-        if effect > 10 or effect > value * CENT:
-            fail("P10", order_price, price, "unit price differs from the order", item)
+        ordered[on_order["item"]] = on_order
+        if line["unit"] != on_order["unit"]:
+            fail("P9", on_order["unit"], line["unit"], "unit differs from the order",
+                 on_order["item"])
 
-    # Billed so far: this document and earlier ones on the order that were not rejected.
-    # A waiting credit note counts only against another credit note, never to free up room.
-    billed, shipping = {}, Decimal(0)
-    for other in conn.execute("""
-            SELECT b.* FROM invoices b LEFT JOIN decisions d ON d.invoice_id = b.id
-            WHERE normal(b.po_number) = normal(?) AND b.id <= ?
-            AND (b.id = ? OR d.decision IS NOT 'reject')
-            AND (b.kind = 'invoice' OR ? = 'credit_note' OR d.decision = 'approve')
-            """, (order["number"], invoice["id"], invoice["id"], invoice["kind"])).fetchall():
-        theirs = _find_order(conn, other["po_number"])
-        if theirs is None or theirs["number"] != order["number"]:
-            continue  # P19 reports the ones that fit no order
-        sign = -1 if other["kind"] == "credit_note" else 1
-        shipping += sign * amount(other["shipping"])
-        for row in conn.execute("SELECT item, qty FROM invoice_lines WHERE invoice_id = ?",
-                                (other["id"],)):
-            on_order = _find_line(conn, order, row["item"])
-            if on_order is not None:  # P19 reports the ones that fit no order line
-                item = on_order["item"]
-                billed[item] = billed.get(item, Decimal(0)) + sign * amount(row["qty"])
-
-    if invoice["kind"] == "credit_note":
-        for item in ordered:
-            if billed[item] < 0:
-                fail("P14", Decimal(0), billed[item], "credit exceeds quantity billed", item)
-        if shipping < 0:
-            fail("P14", Decimal(0), shipping, "credit exceeds shipping billed")
-        return
-
-    # Earlier bills for these items that fit no order line: possible double billing.
+    is_credit = invoice["kind"] == "credit_note"
     items = {normal(line["item"]) for line in lines}
-    for other in conn.execute("""
-            SELECT DISTINCT b.id, b.po_number, l.item FROM invoices b
-            JOIN invoice_lines l ON l.invoice_id = b.id
-            LEFT JOIN decisions d ON d.invoice_id = b.id
-            WHERE b.vendor_id = ? AND b.kind = 'invoice' AND b.id < ?
-            AND d.decision IS NOT 'reject'
-            """, (invoice["vendor_id"], invoice["id"])).fetchall():
-        if normal(other["item"]) in items:
-            theirs = _find_order(conn, other["po_number"])
-            if (theirs is None or theirs["vendor_id"] != invoice["vendor_id"]
-                    or _find_line(conn, theirs, other["item"]) is None):
-                fail("P19", None, other["id"],
-                     f"invoice id {other['id']} billed this item but fits no order line",
-                     other["item"])
+    bills = dict.fromkeys(ordered, Decimal(0))  # quantity on invoices
+    credits = dict.fromkeys(ordered, Decimal(0))  # quantity on credit notes
+    effects = dict.fromkeys(ordered, Decimal(0))  # price differences on invoices, in dollars
+    shipping = Decimal(0)
 
-    for item in ordered:
+    for other in others:
+        if other["final"] == "reject":
+            continue
+        theirs = _find_order(conn, other["po_number"])
+        ours = other["vendor_id"] == invoice["vendor_id"]
+        valid = theirs is not None and theirs["vendor_id"] == other["vendor_id"]
+        rows = _lines(conn, other["id"])
+
+        # Our earlier bills that fit no order line may be for the same goods or shipping.
+        if ours and not is_credit and other["kind"] == "invoice":
+            lost = {row["item"] for row in rows if normal(row["item"]) in items
+                    and not (valid and _find_line(conn, theirs, row["item"]))}
+            for item in sorted(lost):
+                fail("P19", None, other["id"],
+                     f"invoice id {other['id']} billed this item but fits no order line", item)
+            if not valid and amount(other["shipping"]) and amount(invoice["shipping"]):
+                fail("P19", None, other["id"],
+                     f"invoice id {other['id']} billed shipping without a valid order")
+
+        if theirs is None or theirs["number"] != order["number"]:
+            continue
+        if other["kind"] == "credit_note":
+            # A waiting credit note counts only against another credit note.
+            if not ours or not (is_credit or other["final"] == "approve"):
+                continue
+            shipping -= amount(other["shipping"])
+        elif is_credit and not ours:
+            continue  # another supplier's bill gives this one nothing to credit
+        else:
+            shipping += amount(other["shipping"])
+        for row in rows:
+            on_order = _find_line(conn, order, row["item"])
+            if on_order is None or on_order["item"] not in ordered:
+                continue
+            _add(row, on_order, other["kind"], ours, bills, credits, effects)
+
+    own = {item: [Decimal(0), Decimal(0)] for item in ordered}
+    for line in lines:
+        on_order = _find_line(conn, order, line["item"])
+        if on_order is not None:
+            _add(line, on_order, invoice["kind"], True, bills, credits, effects)
+            effect, value = _price_effect(line, on_order)
+            own[on_order["item"]][0] += effect
+            own[on_order["item"]][1] += value
+    shipping += amount(invoice["shipping"]) * (-1 if is_credit else 1)
+
+    for item, on_order in ordered.items():
+        effect, value = own[item]
+        # The order-wide sum stops a supplier splitting an overcharge across invoices.
+        if effect and (effect > 10 or effect > value * CENT
+                       or (not is_credit and effects[item] > 10)):
+            fail("P10", min(Decimal(10), value * CENT), max(effect, effects[item]),
+                 "price difference from the order, in dollars, is over the limit", item)
+
+        net = bills[item] - credits[item]
+        if is_credit:
+            if net < 0:
+                fail("P14", Decimal(0), net, "credit exceeds quantity billed", item)
+            continue
         received = sum((amount(row["qty"]) for row in conn.execute(
             "SELECT qty FROM receipts WHERE po_number = ? AND item = ?",
             (order["number"], item))), Decimal(0))
-        if billed[item] > received:
-            fail("P11", received, billed[item], "billed more than received", item)
-        if billed[item] > amount(ordered[item]["qty"]):
-            fail("P12", amount(ordered[item]["qty"]), billed[item], "billed more than ordered",
-                 item)
+        # Credits are left out: returned goods were received once, so only a delivery makes room.
+        if bills[item] > received:
+            fail("P11", received, bills[item], "billed more than received", item)
+        if net > amount(on_order["qty"]):
+            fail("P12", amount(on_order["qty"]), net, "billed more than ordered", item)
 
-    if shipping > amount(order["shipping"]):
+    if is_credit and shipping < 0:
+        fail("P14", Decimal(0), shipping, "credit exceeds shipping billed")
+    if not is_credit and shipping > amount(order["shipping"]):
         fail("P13", amount(order["shipping"]), shipping, "shipping billed exceeds the order")
+
+
+def _price_effect(line, on_order):
+    qty, order_price = amount(line["qty"]), amount(on_order["unit_price"])
+    return abs(amount(line["unit_price"]) - order_price) * qty, order_price * qty
+
+
+def _add(line, on_order, kind, ours, bills, credits, effects):
+    item = on_order["item"]
+    if kind == "credit_note":
+        credits[item] += amount(line["qty"])
+        return
+    bills[item] += amount(line["qty"])
+    if ours:
+        effects[item] += _price_effect(line, on_order)[0]
 
 
 def _notes(invoice):

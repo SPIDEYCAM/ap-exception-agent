@@ -2,6 +2,7 @@
 
 import re
 import sqlite3
+import unicodedata
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
@@ -37,7 +38,8 @@ CREATE TABLE IF NOT EXISTS invoice_lines (
     item TEXT NOT NULL, unit TEXT NOT NULL,
     qty TEXT NOT NULL, unit_price TEXT NOT NULL, amount TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS decisions (
-    invoice_id INTEGER PRIMARY KEY REFERENCES invoices,  -- one per invoice, first wins
+    id INTEGER PRIMARY KEY,
+    invoice_id INTEGER NOT NULL REFERENCES invoices,
     decision TEXT NOT NULL CHECK (decision IN ('approve', 'reject', 'escalate')),
     decided_by TEXT NOT NULL,
     at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -52,8 +54,9 @@ CREATE TABLE IF NOT EXISTS agent_steps (
 
 # The insert triggers stop REPLACE, whose implicit delete skips delete triggers
 # unless the connection has recursive_triggers on.
+# Escalations may repeat. The first approve or reject is final and closes the invoice.
 APPEND_ONLY = {
-    "decisions": "invoice_id = NEW.invoice_id",
+    "decisions": "id = NEW.id OR (invoice_id = NEW.invoice_id AND decision <> 'escalate')",
     "agent_steps": "invoice_id = NEW.invoice_id AND run_id = NEW.run_id AND step = NEW.step",
 }
 for _table, _same_row in APPEND_ONLY.items():
@@ -83,8 +86,15 @@ def amount(value):
 
 
 def normal(text):
-    """A document number without case, spaces or punctuation. Also a SQL function."""
-    return None if text is None else re.sub(r"[\W_]+", "", text).casefold()
+    """Without case, spaces or punctuation, for suspecting duplicates. Also a SQL function."""
+    if text is None:
+        return None
+    return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", text)).casefold()
+
+
+def tidy(text):
+    """Without case or extra spaces, for accepting a match: 5.5mm must never pass as 55mm."""
+    return " ".join(unicodedata.normalize("NFC", text).split()).casefold()
 
 
 def connect(path):

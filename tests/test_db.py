@@ -21,12 +21,12 @@ def filled(shop):
     "DELETE FROM decisions",
     "UPDATE agent_steps SET content = 'x'",
     "DELETE FROM agent_steps",
-    ("INSERT OR REPLACE INTO decisions (invoice_id, decision, decided_by)"
-    " VALUES (1, 'approve', 'x')"),
+    ("INSERT OR REPLACE INTO decisions (id, invoice_id, decision, decided_by)"
+    " VALUES (1, 1, 'approve', 'x')"),
     ("REPLACE INTO agent_steps (invoice_id, run_id, step, kind, content)"
     " VALUES (1, 'r1', 1, 'tool', 'x')"),
-    ("INSERT INTO decisions (invoice_id, decision, decided_by) VALUES (1, 'approve', 'x')"
-    " ON CONFLICT (invoice_id) DO UPDATE SET decision = 'approve'"),
+    ("INSERT INTO decisions (id, invoice_id, decision, decided_by) VALUES (1, 1, 'approve', 'x')"
+    " ON CONFLICT (id) DO UPDATE SET decision = 'approve'"),
 ])
 def test_append_only(filled, sql):
     before = [tuple(r) for t in ("decisions", "agent_steps")

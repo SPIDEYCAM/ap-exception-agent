@@ -58,7 +58,7 @@ def test_credit_note_frees_quantity(shop):
     more = bill(shop, "40", date="2025-09-01")
     assert shop.fired(more) == {"P11", "P12"}  # a waiting credit note frees nothing
     shop.reject(note, "approve")
-    assert shop.fired(more) == set()
+    assert shop.fired(more) == {"P11"}  # the order has room again, the warehouse does not
 
 
 def test_p14_credit_note_below_zero(shop):

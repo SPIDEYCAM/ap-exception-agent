@@ -17,22 +17,24 @@ One invoice gets one outcome. If several rules fire, report them all and use the
 | Rule | Check | If it fails |
 |---|---|---|
 | P1 | Bank details on the invoice equal those on file for the supplier. Details absent from the invoice are fine | escalate |
-| P2 | No earlier document of the same kind from this supplier, rejected or not, has the same number (ignoring case, spaces and punctuation) and the same total | reject_duplicate |
-| P3 | No near duplicate of the same kind, rejected or not: same supplier and number with a different total at any date, or same supplier, order and total with a different number, dated within 30 days | investigate |
-| P4 | The invoice has at least one line. Quantity x unit price equals the line amount, within $0.01. Lines add up to the subtotal, and subtotal + tax + shipping equals the total, each within $0.01 times the number of lines | escalate |
+| P2 | No other document of the same kind from this supplier has the same number (ignoring capitals and extra spaces) and the same total | reject_duplicate |
+| P3 | No near duplicate of the same kind: same supplier and number (ignoring case, spaces and punctuation) at any date, or same supplier, order and total with a different number, dated within 30 days | investigate |
+| P4 | The invoice has at least one line. Quantity x unit price equals the line amount, within $0.01. Lines add up to the subtotal within $0.01 per charged line, at most $1. Subtotal + tax + shipping equals the total within $0.01 | escalate |
 | P5 | Currency is USD | escalate |
 | P6 | The order number is present and exists. Only capitals and extra spaces are ignored, and not if that fits more than one order | investigate |
 | P7 | The order belongs to the supplier on the invoice. If P6 or P7 fails, P8 to P14 and P19 are skipped, so one supplier's prices never appear in another's case | investigate |
 | P8 | Every item is on the order, compared as in P6, so 5.5mm never passes as 55mm. If it fails for an item, P9 to P12 and P14 are skipped for that item | investigate |
 | P9 | The unit on the invoice equals the unit on the order. A case of 12 is not one item | escalate |
-| P10 | The unit price equals the order price. A difference is ignored if its effect is at most $10 and at most 1% of the value at order price, adding up all lines for the same item. Applies in both directions | investigate |
-| P11 | Quantity billed so far is not more than quantity received so far, per item | investigate |
+| P10 | The unit price equals the order price. A difference is ignored if its effect is at most $10 and at most 1% of the value at order price, adding up all lines for the same item. The differences on all invoices for the order may not pass $10 per item either. Applies in both directions | investigate |
+| P11 | Quantity billed so far, ignoring credit notes, is not more than quantity received so far, per item | investigate |
 | P12 | Quantity billed so far is not more than quantity ordered, per item | investigate |
 | P13 | Shipping billed so far on the order is not more than the shipping agreed on the order | investigate |
-| P19 | No earlier invoice from this supplier, unless rejected, billed the same item (ignoring case, spaces and punctuation) without fitting a line on a valid order of its own. It may be a bill for the same goods | investigate |
+| P19 | No earlier invoice from this supplier, unless rejected, billed the same item (ignoring case, spaces and punctuation) without fitting a line on a valid order of its own, or billed shipping without a valid order when this one bills shipping too. It may be a second bill for the same thing | investigate |
 | P18 | Tax is at most 15% of subtotal plus shipping. A sanity limit, not a tax calculation | escalate |
 
-"Billed so far" is this invoice plus every earlier invoice on the same order that was not rejected, minus earlier credit notes that were approved. Waiting invoices count, so two invoices cannot both claim the same goods. Waiting credit notes do not, so an unchecked one cannot free up room.
+**Which other documents count:** every earlier one, plus any later one that has been approved. Approving a newer invoice therefore changes the result for an older one still waiting. P2 and P3 look at rejected documents too. The other rules ignore them.
+
+**"Billed so far"** is this invoice plus the other invoices that count on the same order, minus credit notes that were approved. Waiting invoices count, so two cannot both claim the same goods. Waiting credit notes do not, so an unchecked one cannot free up room. Another supplier's invoice on the order still counts against it, but another supplier's credit note never frees up room.
 
 ## Credit notes
 
@@ -46,6 +48,7 @@ One invoice gets one outcome. If several rules fire, report them all and use the
 
 ## Approval
 
+- An escalation is not a final decision and may repeat. The first approve or reject is final.
 - P16: the person who uploaded an invoice cannot approve it.
 - P17: a total of $5,000 or more needs a second approver.
 
@@ -53,6 +56,7 @@ P16 and P17 are enforced in the app (Phase 5).
 
 ## Known gaps
 
+- After a credit for a billing mistake, a correct new bill can trip P11, because returned goods and billing mistakes look the same to the code. The agent or a person clears it.
 - Tax is checked by arithmetic and the P18 limit, not against the real rate.
 - P19 keeps firing after the earlier invoice is approved, because nothing records which order line it was really for. The app (Phase 5) should record that on approval.
 - An item billed earlier under a completely different code is not linked to this one. P8 sends that earlier invoice to a person, who must notice.
