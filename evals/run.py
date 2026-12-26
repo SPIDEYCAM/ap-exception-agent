@@ -37,8 +37,7 @@ def code_only(conn, invoice_id):
                              AND d.decision = 'reject') AS rejected
         FROM invoices i WHERE i.po_key = ? AND i.id <> ?""",
                             (invoice["po_key"], invoice_id)).fetchall()
-    pair = (invoice["kind"] == "invoice" and len(twins) == 1
-            and [tuple(row) for row in on_order] == [(twins[0], 0)])
+    pair = len(twins) == 1 and [tuple(row) for row in on_order] == [(twins[0], 0)]
     if result.outcome == "matched":
         action, ask = "approve", None
     elif result.outcome == "reject_duplicate":
