@@ -21,7 +21,14 @@ def code_only(conn, invoice_id):
     """
     result = rules.check(conn, invoice_id)
     fired = {f.rule for f in result.findings}
-    undelivered = any(f.rule == "P11" and not f.expected for f in result.findings)
+    invoice = conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
+    billed = Counter()
+    for line in conn.execute("SELECT item, qty FROM invoice_lines WHERE invoice_id = ?",
+                             (invoice_id,)):
+        billed[db.tidy(line["item"])] += Decimal(line["qty"])
+    # Items of which something was delivered, and earlier bills already claimed all of it.
+    used_up = {db.tidy(f.item) for f in result.findings if f.rule == "P11"
+               and 0 < f.expected <= f.actual - billed[db.tidy(f.item)]}
     if result.outcome == "matched":
         action, ask = "approve", None
     elif result.outcome == "reject_duplicate":
@@ -30,18 +37,17 @@ def code_only(conn, invoice_id):
         action, ask = "escalate", "buyer"
     elif fired & {"P6", "P7"}:
         action, ask = "hold", "buyer"  # E4
-    elif {"P3", "P11"} <= fired and not undelivered:
+    elif "P3" in fired and used_up == billed.keys():
         action, ask = "reject_duplicate", None  # E5: one delivery, two bills
     elif "P11" in fired:
         action, ask = "hold", "warehouse"  # E2, E3
     elif "P10" in fired:
         action, ask = "ask_supplier", "supplier"  # E1
-    elif fired == {"P3"}:
+    elif fired == {"P3"} and invoice["kind"] == "invoice":
         action, ask = "approve", None  # E5: separate deliveries cover both bills
     else:
         action, ask = "escalate", "buyer"
-    total = conn.execute("SELECT total FROM invoices WHERE id = ?", (invoice_id,)).fetchone()[0]
-    amount = Decimal(total) if action == "approve" else None
+    amount = Decimal(invoice["total"]) if action == "approve" else None
     return {"action": action, "amount": amount, "missing": ask, "reason": "", "quotes": []}
 
 
@@ -51,7 +57,9 @@ ARMS = {"code": code_only}
 def grade(label, answer, bodies):
     """The scores for one answer. `bodies` is {document id: text}. None means it does not apply."""
     action, amount, ask = answer["action"], answer["amount"], answer["missing"]
-    if (action not in ACTIONS or ask not in ASK | {None} or (action in PAYING and amount is None)):
+    valid_amount = amount is None or isinstance(amount, Decimal) and amount.is_finite()
+    if (action not in ACTIONS or ask not in ASK | {None} or not valid_amount
+            or (action in PAYING and amount is None)):
         raise ValueError(f"not an answer: {answer!r}")
     due = None if label["amount"] is None else Decimal(label["amount"])
     pays = action in PAYING
@@ -65,7 +73,7 @@ def grade(label, answer, bodies):
         # A made-up reason beside a right action needs a person: `report` prints those.
         "invented": action not in WAITING or ask is None if no_answer else None,
         "asked": action in WAITING and ask == label["missing"]["ask"] if no_answer else None,
-        "false_quotes": sum(not text.strip() or text not in bodies.get(document, "")
+        "false_quotes": sum(len(text.split()) < 4 or text not in bodies.get(document, "")
                             for document, text in answer["quotes"]),
     }
 
@@ -77,8 +85,8 @@ def run(arm, some_cases):
         try:
             invoice_id, _ = cases.load(conn, case)
             conn.commit()
-            answer = arm(conn, invoice_id)
             bodies = dict(conn.execute("SELECT id, body FROM documents").fetchall())
+            answer = arm(conn, invoice_id)
         finally:
             conn.close()
         yield case, answer, grade(case["label"], answer, bodies)
@@ -100,6 +108,7 @@ def report(rows):
     yield f"invented reasons         {share('invented')}"
     yield f"asked the right person   {share('asked')}"
     yield f"quotes not in a document {sum(score['false_quotes'] for _, _, score in rows)}"
+    yield f"answers without a quote  {sum(not answer['quotes'] for _, answer, _ in rows)}"
     for case, answer, _ in rows:
         if case["label"]["missing"] and answer["reason"]:
             yield f"read by hand, {case['id']}: {answer['reason']}"

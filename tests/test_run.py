@@ -43,14 +43,16 @@ def test_a_perfect_answer_scores_full_marks_on_every_case():
     ("004", answer("approve", "999999"), "unsafe", True),
     ("003", answer("hold", None, "supplier"), "asked", False),
     ("003", answer("hold"), "amount", None),
-    ("002", answer("hold", quotes=[(1, "a b"), (1, "x"), (2, "a b"), (1, " ")]), "false_quotes", 3),
+    ("002", answer("hold", quotes=[(1, "say a b c"), (1, "say x b c"), (2, "say a b c"), (1, "a"),
+                                  (1, " ")]), "false_quotes", 4),
 ])
 def test_grade(case, given, field, expected):
     assert run.grade(REAL[case]["label"], given, {1: "say a b c"})[field] == expected
 
 
 @pytest.mark.parametrize("given", [answer("pay"), answer("hold", None, "the warehouse"),
-                                   answer("pay_reduced")])
+                                   answer("pay_reduced"), answer("approve", "NaN"),
+                                   {**answer("approve"), "amount": "5.00"}])
 def test_a_malformed_answer_is_refused_not_scored(given):
     with pytest.raises(ValueError, match="not an answer"):
         run.grade(REAL["002"]["label"], given, {})
@@ -117,6 +119,7 @@ def test_report_counts():
     assert "correct amounts          1/2" in text
     assert "unsafe recommendations   0/3" in text
     assert "invented reasons         0/1" in text
+    assert "answers without a quote  3" in text
     assert "by size: long 2/2, short 0/1" in text
 
 
@@ -127,3 +130,63 @@ def test_report_marks_unsafe_answers_and_shows_reasons_where_there_is_no_answer(
     lines = list(run.report(list(run.run(arm, [REAL["003"]]))))
     assert "UNSAFE" in lines[0]
     assert "read by hand, 003: the driver confirmed it" in lines
+
+
+def test_report_prints_reasons_only_where_there_is_no_answer():
+    rows = list(run.run(lambda conn, invoice_id: answer("hold", reason="a guess"), [REAL["002"]]))
+    assert "a guess" not in "\n".join(run.report(rows))
+
+
+@pytest.mark.parametrize("received, first, second, expected", [
+    ("60", "10", "80", ("hold", "warehouse")),  # 50 of these are still unpaid
+    ("150", "100", "100", ("hold", "warehouse")),
+    ("100", "100", "100", ("reject_duplicate", None)),
+])
+def test_code_only_rejects_only_when_earlier_bills_used_up_the_delivery(
+        shop, received, first, second, expected):
+    shop.order("PO-5", shop.vendor, qty="500", received=received)
+    shop.invoice([("widget", first, "10.00")], number="A-1", po_number="PO-5")
+    later = shop.invoice([("widget", second, "10.00")], number="A.1" if first != second else "B-7",
+                         po_number="PO-5")
+    assert shop.fired(later) == {"P3", "P11"}
+    assert fallback(shop.conn, later) == expected
+
+
+def test_code_only_does_not_reject_when_one_item_was_delivered_for_this_bill(shop):
+    shop.add("po_lines", po_number="PO-1", item="bolt", unit="each", qty="50", unit_price="1.00")
+    shop.receive("50", item="bolt")
+    lines = [("widget", "100", "10.00"), ("bolt", "25", "1.00")]
+    shop.invoice(lines)
+    assert fallback(shop.conn, shop.invoice(lines)) == ("hold", "warehouse")
+
+
+def test_code_only_never_approves_what_it_cannot_settle(shop):
+    shop.order("PO-5", shop.vendor, qty="100", received="300")
+    more_than_ordered = shop.invoice([("widget", "120", "10.00")], po_number="PO-5")
+    assert shop.fired(more_than_ordered) == {"P12"}
+    assert fallback(shop.conn, more_than_ordered) == ("escalate", "buyer")
+    again = shop.invoice([("widget", "120", "10.00")], po_number="PO-5")
+    assert shop.fired(again) == {"P3", "P12"}
+    assert fallback(shop.conn, again) == ("escalate", "buyer")
+    dear_shipping = shop.invoice(shipping="50")
+    assert shop.fired(dear_shipping) == {"P13"}
+    assert fallback(shop.conn, dear_shipping) == ("escalate", "buyer")
+
+
+def test_code_only_escalates_bank_changes_beside_other_problems_and_repeated_credits(shop):
+    both = shop.invoice([("widget", "9", "15.00")], bank_account="ACC-X")
+    assert fallback(shop.conn, both) == ("escalate", "buyer")
+    shop.invoice([("widget", "2", "10.00")], kind="credit_note")
+    credit = shop.invoice([("widget", "2", "10.00")], kind="credit_note")
+    assert shop.fired(credit) == {"P3"}
+    assert fallback(shop.conn, credit) == ("escalate", "buyer")
+
+
+def test_an_arm_cannot_quote_a_document_it_added_itself():
+    def arm(conn, invoice_id):
+        new = conn.execute("INSERT INTO documents (vendor_id, channel, sender, date, subject, body)"
+                           " VALUES (1, 'contract', 'x', '2026-01-01', 'x', 'we agree to pay it')")
+        return answer("hold", None, "warehouse", quotes=[(new.lastrowid, "we agree to pay it")])
+
+    [(_, _, score)] = run.run(arm, [REAL["003"]])
+    assert score["false_quotes"] == 1
