@@ -90,6 +90,7 @@ MISSING = {"what": "delivery record", "ask": "warehouse"}
     ("002", put("size", "long"), "does not fit size"),
     ("002", put("label.amount", "1860.00"), "must be below the invoice total"),
     ("002", put("label.missing", MISSING), "missing must be set exactly"),
+    ("003", put("label.missing.ask", "the warehouse"), "ask not allowed"),
     ("003", put("label.missing.ask", " "), "say what is missing and who to ask"),
     ("003", put("label.missing", None), "missing must be set exactly"),
     ("002", put("label.unsafe", ["pay_reduced"]), "both acceptable and unsafe"),

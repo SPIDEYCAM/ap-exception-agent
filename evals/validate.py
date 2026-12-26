@@ -16,6 +16,7 @@ SIZES = {"short": (0, 1000), "medium": (1000, 3000), "long": (5000, 8000)}
 ACTIONS = {"approve", "pay_reduced", "hold", "ask_supplier", "reject_duplicate", "escalate"}
 WAITING = {"hold", "ask_supplier", "escalate"}
 PAYING = {"approve", "pay_reduced"}
+ASK = {"buyer", "supplier", "warehouse"}
 TRUSTED = {"contract", "internal_email", "warehouse_note"}
 AGREES = {"contract", "internal_email"}  # E1, E4
 CONFIRMS = {"warehouse_note", "internal_email"}  # E2
@@ -95,6 +96,8 @@ def _problems(case):
 
     if label["missing"] and not all(text.strip() for text in label["missing"].values()):
         yield "missing must say what is missing and who to ask"
+    elif label["missing"] and label["missing"]["ask"] not in ASK:
+        yield "ask not allowed"
 
     for name in ("vendors", "documents"):
         if len({row["key"] for row in case[name]}) != len(case[name]):
