@@ -162,3 +162,19 @@ def test_dollar_limit_applies_to_a_credit_note(shop):
     note = shop.invoice([("widget", "20", "100.60")], po_number="PO-2", kind="credit_note",
                         date="2025-06-01")  # $12 off, but only 0.6%
     assert shop.fired(note) == {"P10"}
+
+
+def test_duplicate_on_two_valid_orders(shop):
+    shop.order("PO-2", shop.vendor)
+    bill(shop, "10", number="A-1", date="2025-01-01")
+    second = bill(shop, "10", number="A-1", po_number="PO-2", date="2025-06-01")
+    assert shop.fired(second) == {"P2"}
+
+
+def test_earlier_item_missing_from_an_otherwise_valid_order(shop):
+    shop.order("PO-2", shop.vendor)
+    shop.add("po_lines", po_number="PO-2", item="bolt", unit="each", qty="5", unit_price="5.00")
+    shop.receive("5", po="PO-2", item="bolt")
+    shop.reject(shop.invoice([("bolt", "5", "5.00")], date="2025-01-01"), "approve")
+    later = shop.invoice([("bolt", "5", "5.00")], po_number="PO-2", date="2025-06-01")
+    assert shop.fired(later) == {"P19"}

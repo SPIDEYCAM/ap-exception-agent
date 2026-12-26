@@ -19,5 +19,5 @@ None of these include the emails and contracts the agent has to search. We write
 - The files are change logs, so an order can appear several times. We keep the newest version and drop deleted ones.
 - We keep the main demo company (client 250) and US dollars, and skip reversed invoices.
 - Supplier invoice numbers are blank, so SAP's own document number is used.
-- Result: 28,304 invoices, 33,186 order lines, 30,777 receipts.
+- Result: 28,304 invoices, 33,186 order lines, 30,773 receipts, after taking out 4 that were cancelled.
 - A random 686 of the invoices all came out `matched`, and only 4 orders in the whole set are billed beyond what was received. So this data tests false alarms and speed. The problem cases have to be planted.

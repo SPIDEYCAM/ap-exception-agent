@@ -61,12 +61,20 @@ def load(conn, tables):
         orders[number, line] = row
         counts["order lines"] += 1
 
-    for row in tables["ekbe"]:
+    received = []
+    for row in sorted(tables["ekbe"], key=lambda r: (r["budat"], r["bwart"])):
         order = orders.get((row["ebeln"], row["ebelp"]))
-        if order and row["vgabe"] == "1" and row["bwart"] == "101":
-            db.insert(conn, "receipts", po_number=row["ebeln"], item=order["txz01"],
-                      qty=plain(row["menge"]), date=row["budat"])
-            counts["receipts"] += 1
+        if order is None or row["vgabe"] != "1":
+            continue
+        receipt = (row["ebeln"], order["txz01"], plain(row["menge"]))
+        if row["bwart"] == "101":
+            received.append((*receipt, row["budat"]))
+        elif row["bwart"] == "102":  # cancels an earlier receipt of the same quantity
+            received.remove(next(r for r in reversed(received) if r[:3] == receipt))
+            counts["receipts cancelled"] += 1
+    for number, item, qty, day in received:
+        db.insert(conn, "receipts", po_number=number, item=item, qty=qty, date=day)
+    counts["receipts"] = len(received)
 
     lines = {(row["belnr"], row["gjahr"]): row for row in tables["rseg"]}
     for head in sorted(tables["rbkp"], key=lambda r: (r["bldat"], r["belnr"])):

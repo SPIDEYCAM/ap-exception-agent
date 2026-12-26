@@ -18,8 +18,9 @@ def tables():
                  {**order, "ebeln": "47", "waers": "EUR"}],
         "ekpo": [{**line, "netpr": "2.500000000", "recordstamp": "2022-03-01"}, line,
                  {**line, "ebeln": "46"}, {**line, "ebeln": "47"}],
-        "ekbe": [{"ebeln": "45", "ebelp": "00010", "vgabe": "1", "bwart": "101",
-                  "menge": "50.000000000", "budat": "2019-01-20"},
+        "ekbe": [{"ebeln": "45", "ebelp": "00010", "vgabe": "1", "bwart": move,
+                  "menge": "50.000000000", "budat": f"2019-01-{day}"}
+                 for move, day in (("101", 20), ("102", 21), ("101", 22), ("543", 23))] + [
                  {"ebeln": "45", "ebelp": "00010", "vgabe": "2", "bwart": "",
                   "menge": "50.000000000", "budat": "2019-02-01"}],
         "rbkp": [bill, {**bill, "belnr": "52", "stblg": "51"}],
@@ -32,6 +33,7 @@ def test_load_keeps_the_newest_version_and_drops_deleted_foreign_and_reversed():
     conn = db.connect(":memory:")
     counts = sap.load(conn, tables())
     assert (counts["order lines"], counts["receipts"], counts["invoices"]) == (1, 1, 1)
+    assert conn.execute("SELECT date FROM receipts").fetchone()[0] == "2019-01-22"
     assert conn.execute("SELECT unit_price FROM po_lines").fetchone()[0] == "2.5"
     assert {f.rule for f in rules.check(conn, 1).findings} == {"P4"}  # 125 of lines, 100 total
 

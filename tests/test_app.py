@@ -56,14 +56,45 @@ def test_first_decision_wins_and_changes_are_noticed(conn):
     act(conn, 6, "approve")
 
 
+def test_a_result_for_one_invoice_cannot_approve_another(conn):
+    conn.execute("UPDATE invoices SET discount_percent = NULL, discount_days = NULL")
+    conn.commit()
+    act(conn, 5, "reject")  # leaves 1 and 6 both clean, with nothing else to tell them apart
+    seen = rules.check(conn, 1)
+    assert (seen.outcome, seen.findings, seen.notes) == ("matched", [], [])
+    assert rules.check(conn, 6).outcome == "matched"
+    with pytest.raises(ValueError, match="changed"):
+        act(conn, 6, "approve", seen=seen)
+
+
+def test_click_does_not_carry_over_to_another_invoice(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    page = AppTest.from_file(APP, default_timeout=20).run()
+    page.text_input(key="who").input("bo").run()
+    page.sidebar.radio[1].set_value(2)
+    page.button(key="approve1").click().run()
+    assert not page.error  # the click is dropped, not tried on invoice 2
+    assert db.connect("data/desk.db").execute("SELECT count(*) FROM decisions").fetchone()[0] == 0
+
+
+def test_order_is_shown_when_only_its_capitals_differ(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    AppTest.from_file(APP, default_timeout=20).run()
+    conn = db.connect("data/desk.db")
+    conn.execute("UPDATE invoices SET po_number = 'po-102' WHERE id = 1")
+    conn.commit()
+    page = AppTest.from_file(APP, default_timeout=20).run()
+    assert list(page.dataframe[1].value["received"]) == ["40"]
+
+
 def test_page_approves_an_invoice(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     page = AppTest.from_file(APP, default_timeout=20).run()
     assert not page.exception
-    page.button(key="approve").click().run()
+    page.button(key="approve1").click().run()
     assert "name" in page.error[0].value
     page.text_input(key="who").input("bo").run()
-    page.button(key="approve").click().run()
+    page.button(key="approve1").click().run()
     assert not page.exception
     saved = db.connect(tmp_path / "data/desk.db").execute("SELECT * FROM decisions").fetchall()
     assert [(r["invoice_id"], r["decision"], r["decided_by"]) for r in saved] == [

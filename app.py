@@ -76,26 +76,28 @@ with billed:
                 "WHERE invoice_id = ?", chosen)
 with ordered:
     st.markdown("**Ordered and received**")
+    order = rules.find_order(conn, invoice["po_number"])
     table(conn, """
         SELECT p.item, p.qty AS ordered, p.unit, p.unit_price, group_concat(r.qty, ' + ') AS received
         FROM po_lines p JOIN purchase_orders o ON o.number = p.po_number AND o.vendor_id = ?
         LEFT JOIN receipts r ON r.po_number = p.po_number AND r.item = p.item
-        WHERE p.po_number = ? GROUP BY p.item""", invoice["vendor_id"], invoice["po_number"])
+        WHERE p.po_number = ? GROUP BY p.item""", invoice["vendor_id"],
+          order and order["number"])
 
 if invoice["final"] is None:
     st.markdown("**Your decision**")
     who = st.text_input("Your name", key="who")
     note = st.text_input("Reason", key=f"note{chosen}")
     for column, decision in zip(st.columns(3), ("approve", "reject", "escalate"), strict=True):
-        if column.button(decision.capitalize(), key=decision, width="stretch"):
+        if column.button(decision.capitalize(), key=f"{decision}{chosen}", width="stretch"):
             try:
-                decide(conn, chosen, decision, who, note, st.session_state["seen"][1])
+                decide(conn, chosen, decision, who, note, st.session_state["seen"])
             except ValueError as problem:
                 st.error(str(problem))
             else:
                 st.rerun()
     # What was on screen when a button is clicked, so decide() can spot a change since then.
-    st.session_state["seen"] = (chosen, result)
+    st.session_state["seen"] = result
 
 st.markdown("**History**")
 table(conn, "SELECT at, decision, decided_by, note FROM decisions WHERE invoice_id = ? ORDER BY id",

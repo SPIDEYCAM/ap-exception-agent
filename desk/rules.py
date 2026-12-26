@@ -22,6 +22,7 @@ class Finding:
 
 @dataclass
 class Result:
+    invoice_id: int  # so a result can never be mistaken for another invoice's
     outcome: str
     findings: list[Finding]
     notes: list[str]
@@ -42,7 +43,7 @@ def check(conn, invoice_id):
     _duplicates(invoice, others, fail)
     _arithmetic(invoice, lines, fail)
 
-    order = _find_order(conn, invoice["po_number"])
+    order = find_order(conn, invoice["po_number"])
     if order is None:
         fail("P6", "an existing order number", invoice["po_number"], "order missing or unknown")
     else:
@@ -55,7 +56,7 @@ def check(conn, invoice_id):
         outcome = "reject_duplicate"
     else:
         outcome = "investigate" if rules else "matched"
-    return Result(outcome, findings, _notes(invoice))
+    return Result(invoice_id, outcome, findings, _notes(invoice))
 
 
 def _header(conn, invoice, fail):
@@ -77,7 +78,7 @@ def _match(rows, key, text):
     return alike[0] if len(alike) == 1 else None
 
 
-def _find_order(conn, number):
+def find_order(conn, number):
     return _match(conn.execute(
         "SELECT * FROM purchase_orders WHERE number_key = ?", (normal(number),)),
         "number", number)
@@ -186,7 +187,7 @@ def _order(conn, invoice, lines, order, others, fail):
     for other in others:
         if other["final"] == "reject":
             continue
-        theirs = _find_order(conn, other["po_number"])
+        theirs = find_order(conn, other["po_number"])
         ours = other["vendor_id"] == invoice["vendor_id"]
         valid = theirs is not None and theirs["vendor_id"] == other["vendor_id"]
         rows = _lines(conn, other["id"])
