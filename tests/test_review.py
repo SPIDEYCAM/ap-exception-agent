@@ -78,8 +78,8 @@ def test_shipping_on_an_earlier_bill_without_a_valid_order(shop):
 def test_numbers_that_differ_in_separators_are_not_exact_duplicates(shop):
     bill(shop, "10", number="2026-1-11", date="2026-01-11")
     result = shop.check(bill(shop, "10", number="2026-11-1", date="2026-11-01"))
-    assert result.outcome == "investigate"
-    assert {f.rule for f in result.findings} == {"P3"}
+    assert result.outcome == "escalate"
+    assert {f.rule for f in result.findings} == {"P20"}
 
 
 def test_unicode_forms_of_one_code_are_the_same(shop):
@@ -131,3 +131,26 @@ def test_same_number_from_another_supplier_is_not_a_duplicate(shop):
     other = shop.add("vendors", name="Other")
     bill(shop, "10", vendor_id=other, number="A-1")
     assert shop.fired(bill(shop, "10", number="A-1")) == set()
+
+
+def test_replace_cannot_overwrite_an_escalation(shop):
+    invoice_id = bill(shop, "1")
+    shop.reject(invoice_id, "escalate")
+    with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+        shop.conn.execute("REPLACE INTO decisions (id, invoice_id, decision, decided_by)"
+                          " VALUES (1, ?, 'approve', 'x')", (invoice_id,))
+
+
+def test_order_wide_price_limit_reports_the_limit_it_used(shop):
+    shop.order("PO-2", shop.vendor, qty="1000", price="100.00", received="1000")
+    other = shop.add("vendors", name="Other")
+
+    def priced(day, **over):
+        return shop.invoice([("widget", "10", "100.90")], po_number="PO-2", date=day, **over)
+
+    priced("2025-01-01", vendor_id=other)
+    first = priced("2025-03-01")
+    assert shop.fired(first) == set()  # another supplier's prices do not count
+    second = shop.check(priced("2025-06-01"))
+    assert [(f.rule, f.expected, f.actual) for f in second.findings] == [("P10", 10, 18)]
+    assert shop.fired(priced("2025-09-01", kind="credit_note")) == set()

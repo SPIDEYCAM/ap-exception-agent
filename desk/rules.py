@@ -1,4 +1,4 @@
-"""Matching rules P1 to P15, P18 and P19 of docs/POLICY.md. Read-only."""
+"""Matching rules P1 to P15 and P18 to P20 of docs/POLICY.md. Read-only."""
 
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -8,7 +8,7 @@ from desk.db import amount, normal, tidy
 
 CENT = Decimal("0.01")
 MAX_TAX = Decimal("0.15")
-ESCALATE = {"P1", "P4", "P5", "P9", "P18"}
+ESCALATE = {"P1", "P4", "P5", "P9", "P18", "P20"}
 
 
 @dataclass
@@ -116,11 +116,15 @@ def _duplicates(invoice, others, fail):
         if same_total and tidy(other["number"]) == tidy(invoice["number"]):
             fail("P2", None, other["id"], f"exact duplicate of invoice id {other['id']}")
             continue
+        same_number = normal(other["number"]) == normal(invoice["number"])
+        if same_total and same_number:
+            fail("P20", None, other["id"],
+                 f"same total and nearly the same number as invoice id {other['id']}")
+            continue
         same_order = (invoice["po_number"] is not None
                       and normal(other["po_number"]) == normal(invoice["po_number"]))
         days = date.fromisoformat(invoice["date"]) - date.fromisoformat(other["date"])
-        if (normal(other["number"]) == normal(invoice["number"])
-                or (same_order and same_total and abs(days.days) <= 30)):
+        if same_number or (same_order and same_total and abs(days.days) <= 30):
             fail("P3", None, other["id"], f"near duplicate of invoice id {other['id']}")
 
 
@@ -220,10 +224,13 @@ def _order(conn, invoice, lines, order, others, fail):
     for item, on_order in ordered.items():
         effect, value = own[item]
         # The order-wide sum stops a supplier splitting an overcharge across invoices.
-        if effect and (effect > 10 or effect > value * CENT
-                       or (not is_credit and effects[item] > 10)):
-            fail("P10", min(Decimal(10), value * CENT), max(effect, effects[item]),
+        limit = min(Decimal(10), value * CENT)
+        if effect > limit:
+            fail("P10", limit, effect,
                  "price difference from the order, in dollars, is over the limit", item)
+        elif effect and not is_credit and effects[item] > 10:
+            fail("P10", Decimal(10), effects[item],
+                 "price differences on all invoices for the order are over the limit", item)
 
         net = bills[item] - credits[item]
         if is_credit:

@@ -31,8 +31,8 @@ def test_header_rules(shop, over, rule, outcome):
 
 @pytest.mark.parametrize("number, total, date, rules, outcome", [
     ("inv-001 ", "100.00", "2027-01-10", {"P2"}, "reject_duplicate"),
-    ("inv 001", "100.00", "2027-01-10", {"P3"}, "investigate"),
-    ("INV/0.0_1", "100", "2027-01-10", {"P3"}, "investigate"),
+    ("inv 001", "100.00", "2027-01-10", {"P20"}, "escalate"),
+    ("INV/0.0_1", "100", "2027-01-10", {"P20"}, "escalate"),
     ("INV-002", "100.00", "2027-01-10", set(), "matched"),
     ("inv 001", "90.00", "2026-02-09", {"P3"}, "investigate"),  # 30 days
     ("inv 001", "90.00", "2027-02-10", {"P3"}, "investigate"),  # same number, any date
