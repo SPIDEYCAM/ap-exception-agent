@@ -58,11 +58,38 @@
   {% endif %}
 </section>
 
+{% if advice %}
+<section class="advice" id="advice" aria-labelledby="advised">
+  <p class="from">{{ "Our records suggest" if advice.by_records else "The investigator suggests" }}</p>
+  <h2 id="advised">{{ advice.headline }}</h2>
+  {% if advice.failed %}
+  <p>Its answer did not pass our checks, so read the files yourself.</p>
+  <details class="checks"><summary>What went wrong</summary><p>{{ advice.reason }}</p></details>
+  {% else %}
+  <p class="why">{{ advice.reason }}</p>
+  {% if not advice.by_records %}<p class="small">Written by a small AI model on this computer. The amount is worked out by code. The reasoning is not checked.</p>{% endif %}
+  {% endif %}
+  {% for proof in advice.proofs %}
+  {% if proof.tick %}
+  <article class="proof {{ proof.doc.channel }}">
+    <header><span class="subject">{{ proof.doc.subject }}</span> <span class="meta">{{ CHANNELS[proof.doc.channel] }}, {{ proof.doc.date|day }}</span></header>
+    <div class="body{% if '   ' in proof.doc.body %} columns{% endif %}" tabindex="0">{{ proof.before }}<mark>{{ proof.quote }}</mark>{{ proof.after }}</div>
+    {% if not invoice.final %}
+    <label class="tick"><input type="checkbox" name="confirmed" value="{{ proof.tick }}" form="decision"{% if proof.tick in confirmed %} checked{% endif %}>
+      <span>I read all of this, and it says {{ proof.says }}.</span></label>
+    {% endif %}
+  </article>
+  {% else %}
+  <blockquote class="{{ proof.doc.channel }}">{{ proof.quote }}<footer>{{ proof.doc.subject }}, {{ CHANNELS[proof.doc.channel]|lower }}, {{ proof.doc.date|day }}</footer></blockquote>
+  {% endif %}
+  {% endfor %}
+</section>
+{% endif %}
+
 <div class="desk">
 <section class="papers" aria-labelledby="files">
   <h2 id="files">{% if documents %}{{ documents|length }} {{ "file" if documents|length == 1 else "files" }} from this supplier’s folder{% else %}No files for this supplier{% endif %}</h2>
   {% if documents %}
-  <p>You read these yourself for now. The AI investigator that will read them is not connected yet.</p>
   <p class="key">Paper colour shows who a file came from.
   {% for key, label in CHANNELS.items() %}<span class="{{ key }}">{{ label }}</span> {% endfor %}</p>
   {% endif %}
@@ -83,24 +110,32 @@
   {% else %}
   <h2>Your decision</h2>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-  <form method="post" action="/invoice/{{ invoice.id }}#decide">
+  {% if result.outcome == "investigate" and not advice %}
+  <form method="post" action="/invoice/{{ invoice.id }}/ask" class="ask">
+    <button class="quiet" data-busy="Reading the files…">Ask the investigator first</button>
+    <p class="small">It reads the files on this computer and suggests what to do. It can take a minute.</p>
+  </form>
+  {% endif %}
+  <form method="post" action="/invoice/{{ invoice.id }}#decide" id="decision">
     <input type="hidden" name="seen" value="{{ seen }}">
     <label>Your name <input name="who" autocomplete="name" maxlength="100" value="{{ typed.who or '' }}"></label>
     <label>Reason <textarea name="note" rows="3" maxlength="1000">{{ typed.note or "" }}</textarea></label>
     <div class="buttons">
-      <button name="decision" value="approve">Approve</button>
+      <button name="decision" value="approve">Approve{% if advice and advice.pays is not none and advice.pays|string != invoice.total %} {{ advice.pays|cash(invoice.currency) }}{% endif %}</button>
       <button name="decision" value="reject">Reject</button>
       <button name="decision" value="escalate" class="quiet">Pass to someone else</button>
     </div>
   </form>
+  {% if advice and advice.claims %}<p class="small">To approve, first tick what you read under “The investigator suggests”.</p>{% endif %}
   <p class="small">Approving records your decision. It does not pay anyone.</p>
   {% endif %}
   {% if history %}
   <h3 id="history">History</h3>
   <ol class="history">
-  {% for h in history %}<li><b>{{ {"approve": "Approved", "reject": "Rejected", "escalate": "Passed on"}[h.decision] }}</b> by {{ h.decided_by }}{% if h.note %}: {{ h.note }}{% endif %} <small>{{ h.at }} UTC</small></li>{% endfor %}
+  {% for h in history %}<li><b>{{ {"approve": "Approved", "reject": "Rejected", "escalate": "Passed on"}[h.decision] }}{% if h.amount and h.amount != invoice.total %} for {{ h.amount|cash(invoice.currency) }}{% endif %}</b> by {{ h.decided_by }}{% if h.note %}: {{ h.note }}{% endif %} <small>{{ h.at }} UTC</small></li>{% endfor %}
   </ol>
   {% endif %}
 </aside>
 </div>
+<script src="/static/case.js" defer></script>
 {% endblock %}

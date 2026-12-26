@@ -1,10 +1,11 @@
 import asyncio
+import json
 import re
 from urllib.parse import urlencode
 
 import pytest
 
-from desk import db
+from desk import agent, db
 from evals import cases
 from web import app as site
 
@@ -331,3 +332,97 @@ def test_an_approved_credit_is_shown_on_a_later_bill(shop):
     shop.reject(shop.invoice([("widget", "5", "10.00")], kind="credit_note", **on_5), "approve")
     [row] = agrees_with_the_rules(shop, shop.invoice([("widget", "5", "10.00")], **on_5))
     assert (row["before"], row["billed"], row["credited"], row["over"]) == (10, 5, 5, False)
+
+
+@pytest.fixture
+def thinks(monkeypatch):
+    """thinks(case id) makes the model give that case's right answer."""
+    def go(case_id):
+        label = next(c for c in cases.all_cases() if c["id"] == case_id)["label"]
+
+        def one_call(conn, invoice_id):
+            files = agent.files(conn, invoice_id)
+            quotes = [{"file": n, "text": e["quote"]} for e in label["evidence"]
+                      for n, row in files.items() if e["quote"] in row["body"]][:4]
+            said = {"reason": "Because <b>it</b> says so.", "action": label["actions"][0],
+                    "ask": (label["missing"] or {"ask": "none"})["ask"], "order": label["order"] or "",
+                    "quotes": quotes,
+                    "accepted": [{"item": a["item"], "quantity": float(a["qty"]),
+                                  "unit_price": float(a["unit_price"])} for a in label["accepted"] or ()]}
+            return real(conn, invoice_id, lambda *a, **k: {"content": json.dumps(said)})
+
+        monkeypatch.setattr(site.agent, "one_call", one_call)
+        monkeypatch.setattr(site.model, "ready", lambda: True)
+    real = agent.one_call
+    return go
+
+
+def ticks(page):
+    return re.findall(r'name="confirmed" value="([\d:]+)"', page)
+
+
+def test_a_payment_needs_the_email_read_and_ticked(visit, thinks):
+    visit("/")
+    bill, path = waiting("RC-8817"), f"/invoice/{waiting('RC-8817')}"  # case 002, 90 of 100 arrived
+    thinks("002")
+    assert "Ask the investigator" in visit(path)[2]
+    status, headers, _ = visit(path + "/ask", {})
+    assert (status, headers[b"location"]) == (303, f"{path}#advice".encode())
+    page = visit(path)[2]
+    assert "Pay $1,680.00, not the full $1,860.00" in page and ">Approve $1,680.00<" in page
+    assert "Because &lt;b&gt;it&lt;/b&gt;" in page and "<mark>90 cases received" in page
+    form = {"decision": "approve", "who": "Dee", "note": "ok", "seen": look(visit, bill)}
+    status, _, page = visit(path, form)
+    assert status == 400 and "tick that it says so" in page and decisions(bill) == []
+    status, *_ = visit(path, form | {"confirmed": ticks(page)})
+    assert status == 303 and decisions(bill) == [("approve", "Dee")]
+    assert "Approved for $1,680.00" in visit(path)[2].replace("</b>", "").replace("<b>", "")
+
+
+def test_advice_that_arrives_after_the_page_was_opened_blocks_the_decision(visit, thinks):
+    visit("/")
+    bill = waiting("RC-8817")
+    old = look(visit, bill)
+    thinks("002")
+    visit(f"/invoice/{bill}/ask", {})
+    status, _, page = visit(f"/invoice/{bill}", {"decision": "approve", "who": "Dee", "note": "ok",
+                                                 "seen": old})
+    assert status == 400 and "Something changed" in page and decisions(bill) == []
+
+
+def test_records_answer_a_repeat_without_the_model(visit, monkeypatch):
+    monkeypatch.setattr(site.model, "ready", lambda: True)
+    visit("/")
+    bill = waiting("HL-3352")  # case 017
+    visit(f"/invoice/{bill}/ask", {})
+    page = visit(f"/invoice/{bill}")[2]
+    assert "Our records suggest" in page and "Reject it, it was already billed" in page
+
+
+def test_the_page_says_when_the_model_is_off_or_busy(visit, monkeypatch):
+    visit("/")
+    bill = waiting("RC-8817")
+    monkeypatch.setattr(site.model, "ready", lambda: False)
+    assert "needs Ollama running" in visit(f"/invoice/{bill}/ask", {})[2]
+    with site.READING:
+        assert "reading another invoice" in visit(f"/invoice/{bill}/ask", {})[2]
+    assert not site.READING.locked()
+
+
+def test_asking_is_a_post_from_this_site_about_a_real_stopped_invoice(visit, monkeypatch):
+    monkeypatch.setattr(site.model, "ready", lambda: (_ for _ in ()).throw(AssertionError("asked")))
+    visit("/")
+    bill = waiting("RC-8817")
+    assert visit(f"/invoice/{bill}/ask")[0] == 405
+    assert visit(f"/invoice/{bill}/ask", {}, origin="http://evil.example")[0] == 403
+    assert visit("/invoice/999999/ask", {})[0] == 404
+
+
+def test_a_failed_answer_is_not_shown_as_advice(visit, monkeypatch):
+    monkeypatch.setattr(site.model, "ready", lambda: True)
+    monkeypatch.setattr(site.agent, "one_call", lambda *a: 1 / 0)
+    visit("/")
+    bill = waiting("RC-8817")
+    visit(f"/invoice/{bill}/ask", {})
+    page = visit(f"/invoice/{bill}")[2]
+    assert "It could not settle this one" in page and ">Approve<" in page

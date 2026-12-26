@@ -46,7 +46,8 @@ CREATE TABLE IF NOT EXISTS decisions (
     decision TEXT NOT NULL CHECK (decision IN ('approve', 'reject', 'escalate')),
     decided_by TEXT NOT NULL,
     at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    note TEXT);
+    note TEXT,
+    amount TEXT);  -- what an approval agreed to pay
 CREATE TABLE IF NOT EXISTS agent_steps (
     invoice_id INTEGER NOT NULL REFERENCES invoices,
     run_id TEXT NOT NULL, step INTEGER NOT NULL,
@@ -121,6 +122,8 @@ def connect(path):
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA)
+    if "amount" not in {row["name"] for row in conn.execute("PRAGMA table_info(decisions)")}:
+        conn.execute("ALTER TABLE decisions ADD COLUMN amount TEXT")  # databases from before it
     return conn
 
 

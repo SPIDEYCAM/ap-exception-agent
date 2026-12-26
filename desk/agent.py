@@ -81,6 +81,7 @@ TOOLS = [
     _tool("finish", "Stop when you have read what settles the problem, or nothing more can help",
           useful_files={"type": "array", "items": {"type": "integer"}}),
 ]
+BY_RECORDS = "Settled by our records: "
 INVESTIGATE = """Find the files that settle this problem. Do not decide yet.
 Search, open the promising files and read them. Look for a later file that changes an earlier one,
 and for what our own staff, warehouse or contract say, not only the supplier.
@@ -187,7 +188,7 @@ def _unchecked(conn, invoice_id, raw):
 
 def to_person(why):
     return {"action": "escalate", "amount": None, "missing": "buyer", "reason": why, "order": None,
-            "accepted": [], "quotes": []}
+            "accepted": [], "quotes": [], "claims": []}
 
 
 def _finish(conn, invoice_id, folder, wanted, chat, log, tries):
@@ -212,7 +213,8 @@ def _finish(conn, invoice_id, folder, wanted, chat, log, tries):
                 answer["quotes"] = kept
             wrong = [f"file {n} does not contain: {text[:80]}" for n, text in answer["quotes"]
                      if not _is_shown((n, text), shown, folder)]
-            wrong = wrong or list(guard.problems(conn, invoice_id, answer, folder))
+            if not wrong:
+                wrong, answer["claims"] = guard.review(conn, invoice_id, answer, folder)
         final = to_person("Code refused the recommendation: " + "; ".join(wrong)) if wrong else answer
         first = first or final
         if not wrong:
@@ -220,8 +222,7 @@ def _finish(conn, invoice_id, folder, wanted, chat, log, tries):
         log("refused", wrong)
         note = ("\n\nYour last answer was refused by code: " + "; ".join(wrong)
                 + ". Correct it. If the files do not prove it, choose the waiting action instead.")
-    # Code cannot understand a sentence, so a payment that rests on a file says so.
-    return final | {"before": before, "first": first, "read_quote": final["action"] in guard.PAYING}
+    return final | {"before": before, "first": first}
 
 
 def _is_shown(quote, shown, folder):
@@ -245,7 +246,7 @@ def recommend(conn, invoice_id, arm):
     if outcome != "investigate" or twin:
         settled = twin or {"matched": "approve",
                            "reject_duplicate": "reject_duplicate"}.get(outcome)
-        why = "Settled by our records: " + (
+        why = BY_RECORDS + (
             "; ".join(dict.fromkeys(f.message for f in result.findings)) or "every check passed")
         return to_person(why) if settled is None else to_person(why) | {
             "action": settled, "missing": None,
@@ -334,7 +335,7 @@ def _numbers(values):
 
 def _trim(messages):
     """Forget the oldest results when the conversation would not fit."""
-    room = (model.CONTEXT - model.REPLY - 500) * CHARS  # 500 for the tool descriptions
+    room = (model.CONTEXT - model.REPLY - 500) * 2.3  # tool calls and logs: 2.35 measured on case 003
     kept = [dict(m) for m in messages]
     for message in kept:
         if sum(len(m["content"]) for m in kept) <= room:

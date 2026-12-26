@@ -2,12 +2,14 @@
 
 import hashlib
 import re
+import threading
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from starlette.applications import Starlette
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 from starlette.middleware import Middleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -16,7 +18,7 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 from starlette.templating import Jinja2Templates
 
-from desk import db, demo, rules
+from desk import advice, agent, db, demo, model, rules
 from desk.decide import decide
 from evals import cases
 
@@ -84,6 +86,37 @@ def open_database():
                 cases.load(conn, case)  # the label is never loaded, so it cannot be shown
             demo.fill(conn)
     return conn
+
+
+def headline(advised, invoice):
+    ask = {"buyer": "our buyer", "warehouse": "our warehouse", "supplier": "the supplier"}
+    return {"approve": "Pay it in full",
+            "pay_reduced": f"Pay {cash(advised['amount'] or 0, invoice['currency'])}, not the full "
+                           f"{cash(invoice['total'], invoice['currency'])}",
+            "hold": f"Wait, and ask {ask.get(advised['missing'])}",
+            "ask_supplier": "Ask the supplier",
+            "reject_duplicate": "Reject it, it was already billed",
+            "escalate": "It could not settle this one"}[advised["action"]]
+
+
+def advice_view(advised, invoice, documents):
+    """The recommendation for the page: each quote inside its whole file, claims to tick first."""
+    if advised is None:
+        return None
+    bodies = {row["id"]: row for row in documents}
+    claims = [(c["file"], c["quote"], c["says"], tick)
+              for c, tick in zip(advised["claims"], advised["ticks"], strict=True)]
+    others = [(n, text, None, None) for n, text in advised["quotes"]
+              if not any((n, text) == claim[:2] for claim in claims)]
+    proofs = []
+    for n, text, says, tick in claims + others:
+        before, _, after = bodies[n]["body"].partition(text)
+        proofs.append({"doc": bodies[n], "before": before, "quote": text, "after": after,
+                       "says": says, "tick": tick})
+    return {"headline": headline(advised, invoice), "reason": advised["reason"], "proofs": proofs,
+            "failed": advised["action"] == "escalate", "claims": len(claims),
+            "by_records": advised["reason"].startswith(agent.BY_RECORDS),
+            "pays": None if advised["amount"] is None else advised["amount"]}
 
 
 def reasons(result):
@@ -173,22 +206,26 @@ def load_case(conn, invoice_id):
                              (invoice["vendor_id"],)).fetchall()
     history = conn.execute("SELECT * FROM decisions WHERE invoice_id = ? ORDER BY id",
                            (invoice_id,)).fetchall()
-    shown = [result, tuple(invoice), order and tuple(order),
+    advised = advice.latest(conn, invoice_id)
+    shown = [result, advised, tuple(invoice), order and tuple(order),
              [row | {"receipts": [tuple(r) for r in row.get("receipts", ())]} for row in lines],
              [tuple(d) for d in documents], [tuple(h) for h in history]]
     return {"invoice": invoice, "result": result, "order": order, "lines": lines,
-            "documents": documents, "history": history,
+            "documents": documents, "history": history, "advised": advised,
+            "advice": advice_view(advised, invoice, documents),
             "why": list(dict.fromkeys(sentence for _, sentence in reasons(result))),
             "seen": hashlib.sha256(repr(shown).encode()).hexdigest()}
 
 
 async def case(request):
+    return show_case(request, await request.form() if request.method == "POST" else None)
+
+
+def show_case(request, form=None, error=None):
     invoice_id = request.path_params["invoice_id"]
-    form = await request.form() if request.method == "POST" else None
     conn = open_database()
     try:
         page = load_case(conn, invoice_id)
-        error = None
         if form is not None:
             # shortcut: safe because nothing here awaits, so one server process cannot change the
             # page between this check and decide(). Move it into decide() before running several.
@@ -199,14 +236,51 @@ async def case(request):
                     raise ValueError(
                         "Something changed since you opened this. Look again, then decide.")
                 decide(conn, invoice_id, form["decision"], form.get("who", ""),
-                       form.get("note", ""), page["result"])
+                       form.get("note", ""), page["result"], page["advised"],
+                       form.getlist("confirmed"))
                 return RedirectResponse(f"/invoice/{invoice_id}#history", 303)
             except ValueError as problem:
                 error = str(problem)
         return templates.TemplateResponse(request, "case.html", page | {
-            "error": error, "typed": form or {}}, status_code=400 if error else 200)
+            "error": error, "typed": form or {},
+            "confirmed": form.getlist("confirmed") if form else []},
+            status_code=400 if error else 200)
     finally:
         conn.close()
+
+
+READING = threading.Lock()  # one question at a time: there is one graphics card
+
+
+def investigate(invoice_id):
+    """Ask the model and save what it recommends. Returns why it could not, or None."""
+    if not READING.acquire(blocking=False):
+        return "The investigator is reading another invoice. Try again in a minute."
+    try:
+        conn = open_database()
+        try:
+            row = conn.execute(INVOICES + " WHERE i.id = ?", (invoice_id,)).fetchone()
+            if row is None:
+                raise HTTPException(404)
+            if row["final"] or rules.check(conn, invoice_id).outcome != "investigate":
+                return None
+            if not model.ready():
+                return ("The investigator needs Ollama running on this computer. Start Ollama, "
+                        "then ask again.")
+            answer = agent.recommend(conn, invoice_id, agent.one_call)
+            with conn:
+                advice.save(conn, invoice_id, answer)
+        finally:
+            conn.close()
+    finally:
+        READING.release()
+
+
+async def ask(request):
+    error = await run_in_threadpool(investigate, request.path_params["invoice_id"])
+    if error:
+        return show_case(request, error=error)
+    return RedirectResponse(f"/invoice/{request.path_params['invoice_id']}#advice", 303)
 
 
 def save_own(conn, form):
@@ -341,6 +415,7 @@ class Guard:
 
 app = Starlette(
     routes=[Route("/", queue), Route("/invoice/{invoice_id:int}", case, methods=["GET", "POST"]),
+            Route("/invoice/{invoice_id:int}/ask", ask, methods=["POST"]),
             Route("/check", own, methods=["GET", "POST"]),
             Mount("/static", StaticFiles(directory=HERE / "static"))],
     # Local only for now: a page elsewhere cannot reach it under another name.

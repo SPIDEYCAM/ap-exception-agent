@@ -16,6 +16,14 @@ def post(path, body=None, timeout=60):
         return json.load(response)
 
 
+def ready():
+    """Whether Ollama is running here and has the model."""
+    try:
+        return any(m["name"] == MODEL for m in post("tags", timeout=3)["models"])
+    except (OSError, ValueError, KeyError):
+        return False
+
+
 def chat(messages, tools=None, schema=None, timeout=60):
     """One reply: {"content", "tool_calls"}. With `schema` the content is JSON of that shape."""
     body = {"model": MODEL, "stream": False, "think": False, "messages": messages,

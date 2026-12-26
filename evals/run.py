@@ -113,6 +113,12 @@ def report(rows):
         first = sum(grade(case["label"], answer["first"], {})["action"]
                     for case, answer, _ in rows if answer.get("first"))
         yield f"right before correcting  {first}, of {len(before)}"
+    settled = sum(answer["reason"].startswith(agent.BY_RECORDS) for _, answer, _ in rows)
+    if settled:
+        yield f"settled by code alone    {settled}, the model was not asked"
+    confirm = sum(bool(answer.get("claims")) for _, answer, _ in rows)
+    if confirm:
+        yield f"a person must confirm    {confirm} payments that rest on a sentence"
     crashes = sum(answer["reason"].startswith("Stopped:") for _, answer, _ in rows)
     if crashes:
         yield f"stopped by an error      {crashes}"
