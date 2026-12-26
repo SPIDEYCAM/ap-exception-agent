@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS vendors (
     id INTEGER PRIMARY KEY, name TEXT NOT NULL, bank_account TEXT);
 CREATE TABLE IF NOT EXISTS purchase_orders (
     number TEXT NOT NULL PRIMARY KEY,
+    number_key TEXT NOT NULL,  -- normal(number), filled by insert()
     vendor_id INTEGER NOT NULL REFERENCES vendors,
     shipping TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS po_lines (
@@ -25,7 +26,9 @@ CREATE TABLE IF NOT EXISTS invoices (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     vendor_id INTEGER NOT NULL REFERENCES vendors,
     number TEXT NOT NULL,
+    number_key TEXT NOT NULL,
     po_number TEXT,  -- as written by the supplier, so deliberately not a foreign key
+    po_key TEXT,
     kind TEXT NOT NULL CHECK (kind IN ('invoice', 'credit_note')),
     currency TEXT NOT NULL, date TEXT NOT NULL,
     subtotal TEXT NOT NULL, tax TEXT NOT NULL, shipping TEXT NOT NULL, total TEXT NOT NULL,
@@ -50,6 +53,12 @@ CREATE TABLE IF NOT EXISTS agent_steps (
     kind TEXT NOT NULL, content TEXT NOT NULL CHECK (json_valid(content)),
     at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (invoice_id, run_id, step)) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS orders_key ON purchase_orders (number_key);
+CREATE INDEX IF NOT EXISTS invoices_vendor ON invoices (vendor_id, number_key);
+CREATE INDEX IF NOT EXISTS invoices_po ON invoices (po_key);
+CREATE INDEX IF NOT EXISTS lines_invoice ON invoice_lines (invoice_id);
+CREATE INDEX IF NOT EXISTS receipts_item ON receipts (po_number, item);
+CREATE INDEX IF NOT EXISTS decisions_invoice ON decisions (invoice_id);
 """
 
 # The insert triggers stop REPLACE, whose implicit delete skips delete triggers
@@ -65,6 +74,9 @@ for _table, _same_row in APPEND_ONLY.items():
         SCHEMA += (f"CREATE TRIGGER IF NOT EXISTS {_table}_no_{_event.lower()} "
                    f"BEFORE {_event} ON {_table} {_when} "
                    f"BEGIN SELECT RAISE(ABORT, '{_table} is append-only'); END;\n")
+
+KEYS = {"purchase_orders": {"number_key": "number"},
+        "invoices": {"number_key": "number", "po_key": "po_number"}}
 
 AMOUNTS = {"qty", "unit_price", "amount", "subtotal", "tax", "shipping", "total",
            "discount_percent"}
@@ -86,7 +98,7 @@ def amount(value):
 
 
 def normal(text):
-    """Without case, spaces or punctuation, for suspecting duplicates. Also a SQL function."""
+    """Without case, spaces or punctuation, for suspecting duplicates."""
     if text is None:
         return None
     return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", text)).casefold()
@@ -99,7 +111,6 @@ def tidy(text):
 
 def connect(path):
     conn = sqlite3.connect(path)
-    conn.create_function("normal", 1, normal, deterministic=True)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA)
@@ -124,6 +135,8 @@ def insert(conn, table, **values):
             raise ValueError(f"bad discount days: {value!r}")
     if values.get("discount_percent") and amount(values["discount_percent"]) > 100:
         raise ValueError("discount over 100 percent")
+    for key, source in KEYS.get(table, {}).items():
+        values[key] = normal(values.get(source))
     marks = ", ".join("?" * len(values))
     sql = f"INSERT INTO {table} ({', '.join(values)}) VALUES ({marks})"
     return conn.execute(sql, list(values.values())).lastrowid

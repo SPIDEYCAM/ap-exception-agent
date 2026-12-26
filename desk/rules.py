@@ -79,7 +79,7 @@ def _match(rows, key, text):
 
 def _find_order(conn, number):
     return _match(conn.execute(
-        "SELECT * FROM purchase_orders WHERE normal(number) = normal(?)", (number,)),
+        "SELECT * FROM purchase_orders WHERE number_key = ?", (normal(number),)),
         "number", number)
 
 
@@ -97,14 +97,22 @@ def _others(conn, invoice):
     """Every other document that can affect this one: earlier ones, and later ones once approved.
 
     The only place that decides this. `final` is approve, reject or None while waiting.
+    A supplier can have tens of thousands of documents, so the last condition keeps only those
+    that share a number or order, or that do not fit an order exactly (candidates for P19).
     """
     return conn.execute("""
         SELECT b.*, d.decision AS final FROM invoices b
         LEFT JOIN decisions d ON d.invoice_id = b.id AND d.decision <> 'escalate'
         WHERE b.id <> ? AND (b.id < ? OR d.decision = 'approve')
-        AND (b.vendor_id = ? OR normal(b.po_number) = normal(?))
+        AND (b.po_key = ? OR b.vendor_id = ? AND (b.number_key = ?
+            OR NOT EXISTS (SELECT 1 FROM purchase_orders o
+                WHERE o.number = b.po_number AND o.vendor_id = b.vendor_id)
+            OR EXISTS (SELECT 1 FROM invoice_lines l WHERE l.invoice_id = b.id
+                AND NOT EXISTS (SELECT 1 FROM po_lines p
+                    WHERE p.po_number = b.po_number AND p.item = l.item))))
         ORDER BY b.id
-        """, (invoice["id"], invoice["id"], invoice["vendor_id"], invoice["po_number"])).fetchall()
+        """, (invoice["id"], invoice["id"], invoice["po_key"], invoice["vendor_id"],
+              invoice["number_key"])).fetchall()
 
 
 def _duplicates(invoice, others, fail):
