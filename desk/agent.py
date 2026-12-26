@@ -1,19 +1,21 @@
 """Two ways to recommend an action: one call over a fixed search, or an agent that investigates.
 
-Both read the same records, follow the same policy and answer the same final question. Only the
-choice of files differs. Neither can approve, pay or change a record: code checks the answer in
+Both read the same records, follow the same policy and answer the same final question. The agent
+also chooses its own files and may correct one refused answer. Neither can approve, pay or change a record: code checks the answer in
 desk/guard.py and a person decides.
 """
 
 import json
+import re
 import time
 import uuid
+from decimal import Decimal
 
-from desk import db, guard, model
+from desk import db, guard, model, rules
 from desk.evidence import facts, files, fixed_query, passages, search
 
 STEPS, SECONDS = 10, 120
-CHARS = 3  # characters per token, on the low side, so a prompt is never cut
+CHARS = 2.8  # characters per token. The densest case file measured 3.02
 CHANNELS = {"contract": "SIGNED CONTRACT", "internal_email": "OUR OWN STAFF",
             "warehouse_note": "OUR WAREHOUSE", "supplier_email": "THE SUPPLIER"}
 
@@ -122,20 +124,61 @@ def _decide(conn, invoice_id, folder, wanted, chat, note=""):
     reply = chat([{"role": "system", "content": POLICY},
                   {"role": "user", "content": "\n\n".join([*start[1:], text, FINAL + note])}],
                  schema=ANSWER)
-    return json.loads(reply["content"], parse_float=str), shown  # money is never a float
+    raw = json.loads(reply["content"], parse_float=str, parse_constant=str)  # money is never a float
+    return raw, shown
 
 
 def _answer(conn, invoice_id, raw, shown):
     """The reply in the form the grader and guard use. Code finds quotes and works out money."""
     action = raw["action"]
     waiting = action in guard.WAITING
-    accepted = [(x["item"], x["quantity"], x["unit_price"])
-                for x in raw["accepted"]] if action == "pay_reduced" else []
+    accepted = _accepted(conn, invoice_id, raw) if action == "pay_reduced" else []
     return {"action": action, "amount": guard.amount(conn, invoice_id, action, accepted),
             "missing": raw["ask"] if waiting and raw["ask"] != "none" else None,
             "reason": raw["reason"], "order": raw["order"].strip() or None, "accepted": accepted,
-            "quotes": [(q["file"], guard.find_quote(q["text"], shown.get(q["file"], ""))
-                        or q["text"]) for q in raw["quotes"]]}
+            "quotes": [(q["file"], guard.find_quote(part, shown.get(q["file"], "")) or part)
+                       for q in raw["quotes"]
+                       for part in _parts(q["text"], shown.get(q["file"], ""))]}
+
+
+def _parts(text, shown):
+    """A quote shortened with "..." is several quotes, and each must be in the file on its own.
+
+    A part under four words is left out if the file has it, since it proves nothing alone.
+    """
+    if guard.find_quote(text, shown):
+        return [text]
+    parts = [p.strip() for p in re.split(r"\[?(?:\.{3,}|…)\]?", text) if p.strip(" .")]
+    kept = [p for p in parts if len(p.split()) >= 4 or p not in shown]
+    return kept or [text]
+
+
+def _accepted(conn, invoice_id, raw):
+    """Its lines, without charges, which code adds, and with the undisputed lines it left out."""
+    lines = {db.tidy(line["item"]): line for line in rules._lines(conn, invoice_id)}
+    said = [(x["item"], x["quantity"], x["unit_price"]) for x in raw["accepted"]
+            if db.tidy(x["item"]) in lines or not guard.CHARGE.fullmatch(db.tidy(x["item"]))]
+    known = {db.tidy(item) for item, _, _ in said} | {
+        db.tidy(f.item) for f in rules.check(conn, invoice_id).findings if f.item}
+    return said + [(line["item"], line["qty"], line["unit_price"])
+                   for key, line in lines.items() if said and key not in known]
+
+
+def _unchecked(conn, invoice_id, raw):
+    """What would have been paid with no checks at all, to measure what the checks are worth."""
+    amount = None
+    if raw["action"] in guard.PAYING:
+        bill = conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
+        amount = Decimal(bill["total"])
+        try:
+            if raw["action"] == "pay_reduced":
+                amount = (sum(Decimal(qty) * Decimal(price)
+                              for _, qty, price in _accepted(conn, invoice_id, raw))
+                          + Decimal(bill["shipping"]) + Decimal(bill["tax"])).quantize(guard.CENT)
+        except ArithmeticError:
+            pass  # not a number, so count it as paying the bill
+    return {"action": raw["action"], "amount": amount, "quotes": [],
+            "missing": None if raw["ask"] == "none" else raw["ask"]}
 
 
 def to_person(why):
@@ -146,32 +189,55 @@ def to_person(why):
 def _finish(conn, invoice_id, folder, wanted, chat, log, tries):
     """Ask, check, and let the agent correct itself once. Returns the answer people may see.
 
-    `before` keeps the first answer as the model gave it, to measure how much the checks catch.
+    `before` is the first answer with no checks, and `first` is it after them, so a report can show
+    what the checks catch and what the correction adds.
     """
-    note, first = "", None
+    note, before, first = "", None, None
     for attempt in range(tries):
         raw, shown = _decide(conn, invoice_id, folder, wanted, chat, note)
         log("answer", raw)
+        before = before or _unchecked(conn, invoice_id, raw)
         try:
             answer = _answer(conn, invoice_id, raw, shown)
         except (ValueError, ArithmeticError) as error:  # no amount can be worked out
             answer, wrong = to_person(f"No amount: {error}"), [str(error)]
         else:
+            if answer["action"] in guard.WAITING:  # nothing is paid, so only drop a bad quote
+                kept = [q for q in answer["quotes"] if _is_shown(q, shown, folder)]
+                log("dropped quotes", len(answer["quotes"]) - len(kept))
+                answer["quotes"] = kept
             wrong = [f"file {n} does not contain: {text[:80]}" for n, text in answer["quotes"]
-                     if guard.find_quote(text, shown.get(n, "")) is None]
+                     if not _is_shown((n, text), shown, folder)]
             wrong = wrong or list(guard.problems(conn, invoice_id, answer, folder))
-        first = first or answer
+        final = to_person("Code refused the recommendation: " + "; ".join(wrong)) if wrong else answer
+        first = first or final
         if not wrong:
             break
         log("refused", wrong)
         note = ("\n\nYour last answer was refused by code: " + "; ".join(wrong)
                 + ". Correct it. If the files do not prove it, choose the waiting action instead.")
-    final = to_person("Code refused the recommendation: " + "; ".join(wrong)) if wrong else answer
-    return final | {"before": first}
+    return final | {"before": before, "first": first}
+
+
+def _is_shown(quote, shown, folder):
+    """In what the model read, and in the file itself: a passage gap must not become a quote."""
+    number, text = quote
+    return (number in folder and guard.find_quote(text, shown.get(number, "")) == text
+            and text in folder[number]["body"])
 
 
 def recommend(conn, invoice_id, arm):
-    """Run an arm. A crash or a model that does not answer sends the case to a person."""
+    """Run an arm. A crash or a model that does not answer sends the case to a person.
+
+    The model is only asked about problems that files can settle. Code answers the rest.
+    """
+    outcome = rules.check(conn, invoice_id).outcome
+    if outcome != "investigate":
+        settled = {"matched": "approve", "reject_duplicate": "reject_duplicate"}.get(outcome)
+        why = f"Settled by code: {outcome}"
+        return to_person(why) if settled is None else to_person(why) | {
+            "action": settled, "missing": None,
+            "amount": guard.amount(conn, invoice_id, settled, [])}
     try:
         return arm(conn, invoice_id)
     except Exception as error:  # noqa: BLE001, whatever went wrong, a person takes over
@@ -193,7 +259,7 @@ def _logger(conn, invoice_id):
 def one_call(conn, invoice_id, chat=model.chat, only=None):
     """Simple RAG: a fixed search, then one question. `only` hands it these files instead."""
     folder = files(conn, invoice_id)
-    wanted = _whole(folder, only) if only else search(conn, invoice_id,
+    wanted = _whole(folder, only) if only is not None else search(conn, invoice_id,
                                                       fixed_query(conn, invoice_id))
     return _finish(conn, invoice_id, folder, wanted, chat, _logger(conn, invoice_id), tries=1)
 
@@ -208,11 +274,11 @@ def investigate(conn, invoice_id, chat=model.chat):
     messages = [{"role": "system", "content": POLICY},
                 {"role": "user", "content": "\n\n".join([facts(conn, invoice_id),
                                                          _listing(folder), INVESTIGATE])}]
-    opened, hits, useful, start = [], [], [], time.monotonic()
+    opened, hits, useful, finished, start = [], [], [], False, time.monotonic()
     for _ in range(STEPS - 2):  # the last two are for the answer and one correction
         if time.monotonic() - start > SECONDS:
             log("limit", "time")
-            break
+            return to_person("Stopped: out of time")
         reply = chat(_trim(messages), tools=TOOLS)
         calls = reply.get("tool_calls") or []
         messages.append({"role": "assistant", "content": reply.get("content", ""),
@@ -225,6 +291,7 @@ def investigate(conn, invoice_id, chat=model.chat):
         log("tool", {"name": name, "arguments": args})
         if name == "finish":
             useful = _numbers(args.get("useful_files"))
+            finished = True
             break
         if name == "search_files":
             found = search(conn, invoice_id, str(args.get("words", "")), 4)
@@ -239,6 +306,9 @@ def investigate(conn, invoice_id, chat=model.chat):
         else:
             text = "There is no such tool."
         messages.append({"role": "tool", "tool_name": name, "content": text})
+    if not finished:
+        log("limit", "steps")
+        return to_person("Stopped: too many steps")
     # What it called useful first, then what it opened, then what its searches found.
     wanted = _whole(folder, [*useful, *reversed(opened)]) + hits
     if not wanted:

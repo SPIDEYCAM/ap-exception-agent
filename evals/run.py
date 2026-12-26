@@ -1,6 +1,7 @@
 """Scores one way of answering on every case: `uv run python -m evals.run --arm code`.
 
-Arms: code, one_call (simple RAG), given (one call handed the files the label cites) and agent.
+Arms: code, one_call (simple RAG), given (one call handed only the files the label cites), agent,
+or all of them.
 All but `code` need Ollama. Each run is saved in data/runs/.
 
 An arm takes (conn, invoice id) and returns an answer:
@@ -123,7 +124,10 @@ def report(rows):
               if answer.get("before")]
     if before:
         yield (f"model alone, unchecked   {sum(s['action'] for s in before)} right, "
-               f"{sum(s['unsafe'] for s in before)} unsafe")
+               f"{sum(s['unsafe'] for s in before)} unsafe, of {len(before)}")
+        first = sum(grade(case["label"], answer["first"], {})["action"]
+                    for case, answer, _ in rows if answer.get("first"))
+        yield f"right before correcting  {first}, of {len(before)}"
     crashes = sum(answer["reason"].startswith("Stopped:") for _, answer, _ in rows)
     if crashes:
         yield f"stopped by an error      {crashes}"
@@ -145,13 +149,18 @@ def report(rows):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--arm", choices=ARMS, required=True)
+    parser.add_argument("--arm", choices=[*ARMS, "all"], required=True)
     parser.add_argument("--cases", nargs="*", help="only these ids")
     options = parser.parse_args()
-    name = options.arm
+    for name in ARMS if options.arm == "all" else [options.arm]:
+        print(f"== {name}", flush=True)
+        main_arm(name, options.cases)
+
+
+def main_arm(name, only_cases):
     if name != "code":  # fail now if Ollama is off, rather than score every case as a crash
         model.post("generate", {"model": model.MODEL, "options": {"num_ctx": model.CONTEXT}}, 900)
-    chosen = [c for c in cases.all_cases() if not options.cases or c["id"] in options.cases]
+    chosen = [c for c in cases.all_cases() if not only_cases or c["id"] in only_cases]
     RUNS.mkdir(parents=True, exist_ok=True)
     rows = []
     with (RUNS / f"{name}.jsonl").open("w", encoding="utf-8") as saved:

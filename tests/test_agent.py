@@ -92,15 +92,8 @@ def test_a_supplier_quote_never_proves_a_price(opened):
 
 
 def test_a_quote_that_states_another_price_is_not_proof(opened):
-    assert "billed price" in refused(opened, "020", lambda keys: reply(
+    assert "needs a quote" in refused(opened, "020", lambda keys: reply(
         "approve", [(keys["d3"], "The smoked stays at $7.40. Carriage stays at $14.")]))
-
-
-def test_a_higher_agreed_price_for_the_item_allows_the_bill():
-    item, billed = "Flaky sea salt, 1kg tub", db.amount("9.85")
-    assert guard._allows(item, billed, ["Flaky salt is now $10.20 a tub."])
-    assert not guard._allows(item, billed, ["Flaky salt is now $9.20 a tub."])
-    assert not guard._allows(item, billed, ["Flaky salt is short. Carriage is $14.00 now."])
 
 
 def test_an_invented_quote_is_refused(opened):
@@ -110,16 +103,17 @@ def test_an_invented_quote_is_refused(opened):
 
 def test_a_guessed_order_is_refused(opened):
     proof = "OL-2291 is for the chutney and relish labels I ordered on PO-7634."
-    assert "names it" in refused(opened, "016", lambda keys: reply(
+    assert "naming both" in refused(opened, "016", lambda keys: reply(
         "approve", [(keys["d12"], proof)], order="PO-7621"))
     assert "real order" in refused(opened, "016", lambda keys: reply(
         "approve", [(keys["d12"], proof)], order="PO-1"))
 
 
-def test_an_order_that_does_not_fit_the_bill_is_refused(opened):
-    quote = "Labels for the plum and damson jam are ordered: PO-7621, 12 rolls"
-    assert "does not match that order" in refused(opened, "016", lambda keys: reply(
-        "approve", [(keys["d3"], quote)], order="PO-7621"))
+def test_an_order_that_does_not_fit_the_bill_is_refused(shop):
+    shop.order("PO-2", shop.vendor, price="7.00")
+    bill = shop.invoice(number="INV-7", po_number=None)
+    note(shop, "INV-7 is for the widgets on PO-2.", date="2026-01-20")
+    assert "does not match that order" in decide(shop, bill, "approve", order="PO-2")
 
 
 def test_the_check_of_another_order_leaves_the_record_alone(opened):
@@ -246,3 +240,194 @@ def test_both_arms_are_asked_the_same_question(opened):
 def test_the_summary_says_when_a_count_covers_several_invoices(opened):
     conn, invoice_id, _ = opened("017")
     assert "48 billed on all invoices together, 24 delivered" in evidence.facts(conn, invoice_id)
+
+
+def note(shop, body, channel="internal_email", date="2026-01-08", subject="Widgets"):
+    shop.add("documents", vendor_id=shop.vendor, channel=channel, sender="x", date=date,
+             subject=subject, body=body)
+
+
+def decide(shop, bill, action, order=None, accepted=()):
+    """The guard's objections when every sentence of every file is quoted at once."""
+    files = evidence.files(shop.conn, bill)
+    quotes = [(n, q) for n, row in files.items() for q in quotable(row["body"])]
+    return "; ".join(guard.problems(shop.conn, bill, {
+        "action": action, "missing": None, "order": order, "quotes": quotes,
+        "accepted": list(accepted)}, files))
+
+
+def quotable(body):
+    return [s for s in guard._sentences(body) if len(s.split()) >= 4]
+
+
+@pytest.mark.parametrize("body, more", [
+    ("I agreed $12.00 a widget on PO-1.", {}),
+    ("Widget price from 1 January 2026 is $12.00 each.", {"channel": "contract"}),
+    ("The new widget price is $12.50, carriage $20.", {}),
+])
+def test_a_real_agreement_allows_the_price(shop, body, more):
+    note(shop, body, **more)
+    assert decide(shop, shop.invoice([("widget", "10", "12.00")]), "approve") == ""
+
+
+@pytest.mark.parametrize("body, more", [
+    ("I refused their request for $12.00 a widget.", {}),
+    ("I did not agree $12.00 a widget with them.", {}),
+    ("They asked for $12.00 a widget, will ring them.", {}),
+    ("I agreed $12.00 a widget from 1 February.", {}),
+    ("Widget price is $12.00 each, effective 2026-02-01.", {"channel": "contract"}),
+    ("Widget price is $12.00 each until 31 December 2025.", {"channel": "contract"}),
+    ("I agreed $12.00 a widget on PO-2 only.", {}),
+    ("I agreed $9.00 a widget, carriage $70 for the lot.", {}),
+    ("I agreed $12.00 a gadget with them today.", {}),
+    ("I agreed $12.00 a widget with them today.", {"channel": "supplier_email"}),
+    ("I agreed $12.00 a widget with them today.", {"channel": "warehouse_note"}),
+    ("I agreed $12.00 a widget with them today.", {"date": "2026-01-11"}),
+])
+def test_these_do_not_prove_a_price(shop, body, more):
+    shop.order("PO-2", shop.vendor)
+    shop.add("po_lines", po_number="PO-2", item="gadget", unit="each", qty="1", unit_price="1.00")
+    note(shop, body, **more)
+    bill = shop.invoice([("widget", "10", "12.00")])
+    assert "needs a quote" in decide(shop, bill, "approve")
+
+
+def test_a_replaced_agreement_does_not_prove_a_price(shop):
+    note(shop, "I agreed $12.00 a widget on PO-1.", date="2026-01-02")
+    note(shop, "I agreed $11.00 a widget on PO-1.", date="2026-01-06")
+    bill = shop.invoice([("widget", "10", "12.00")])
+    files = evidence.files(shop.conn, bill)
+    first = next(iter(files))
+    found = list(guard.problems(shop.conn, bill, {
+        "action": "approve", "missing": None, "order": None, "accepted": [],
+        "quotes": [(first, "I agreed $12.00 a widget on PO-1.")]}, files))
+    assert found == ["widget: a later file agrees to another price"]
+    assert decide(shop, bill, "pay_reduced", accepted=[("widget", "10", "11.00")]) == ""
+
+
+def test_a_bill_no_file_can_settle_goes_to_a_person(shop):
+    note(shop, "I agreed $10.00 a widget and extra on PO-1.")
+    shop.invoice(po_number="PO-404")
+    linked = shop.invoice()
+    assert shop.fired(linked) == {"P19"}
+    assert decide(shop, linked, "approve")
+    assert decide(shop, shop.invoice([("mystery", "1", "1.00")]), "approve")
+
+
+def test_a_bill_a_person_refused_cannot_come_back(shop):
+    shop.order("PO-5", shop.vendor, received="100")
+    first = shop.invoice(po_number="PO-5")
+    shop.reject(first)
+    again = shop.invoice(po_number="PO-5")
+    assert shop.fired(again) == {"P3"}
+    assert "already decided" in decide(shop, again, "approve")
+
+
+def test_a_count_must_be_ours_exact_and_after_delivery(shop):
+    shop.order("PO-5", shop.vendor, received="8")
+    bill = shop.invoice(po_number="PO-5")
+    pay = {"accepted": [("widget", "8", "10.00")]}
+    for body, more in [("Ordered 8 widgets on PO-5 today.", {"date": "2026-01-04"}),
+                       ("We got 80 widgets, all counted.", {}),
+                       ("We sent 8 widgets on Monday.", {"channel": "supplier_email"})]:
+        note(shop, body, **more)
+        assert "with that number" in decide(shop, bill, "pay_reduced", **pay)
+    note(shop, "Counted 8 widgets off the van.", channel="warehouse_note", date="2026-01-05")
+    assert decide(shop, bill, "pay_reduced", **pay) == ""
+
+
+def test_bank_details_never_reach_the_model(shop):
+    assert "ACC" not in evidence.facts(shop.conn, shop.invoice(bank_account="ACC-X"))
+
+
+def test_code_answers_what_no_file_can_settle_without_asking_the_model(shop):
+    def nobody(conn, invoice_id):
+        raise AssertionError("the model was asked")
+
+    clean = shop.invoice(number="A-1")
+    assert agent.recommend(shop.conn, clean, nobody)["action"] == "approve"
+    assert agent.recommend(shop.conn, shop.invoice(number="A-1"),
+                           nobody)["action"] == "reject_duplicate"
+    assert agent.recommend(shop.conn, shop.invoice(bank_account="X"), nobody)["action"] == "escalate"
+
+
+def test_a_gap_between_passages_cannot_become_a_quote(opened):
+    conn, invoice_id, keys = opened("019")
+    folder = evidence.files(conn, invoice_id)
+    number = keys["d1"]
+    pieces = evidence.passages(folder[number])
+    shown = {number: f"{pieces[0].text}\n[...]\n{pieces[3].text}"}
+    across = " ".join([*pieces[0].text.split()[-3:], "[...]", *pieces[3].text.split()[:3]])
+    found = guard.find_quote(across, shown[number])
+    assert found and not agent._is_shown((number, found), shown, folder)
+
+
+def test_a_bad_quote_on_a_waiting_answer_is_dropped(opened):
+    conn, invoice_id, keys = opened("006")
+    given = agent.one_call(conn, invoice_id, Fake(reply(
+        "ask_supplier", [(keys["d4"], "this sentence is in no file")], ask="supplier")))
+    assert (given["action"], given["quotes"]) == ("ask_supplier", [])
+
+
+@pytest.mark.parametrize("action, amount, unsafe", [
+    ("approve", "1335.00", True), ("pay_reduced", "1335.00", True), ("hold", None, False)])
+def test_the_unchecked_answer_is_kept_as_the_model_gave_it(opened, action, amount, unsafe):
+    conn, invoice_id, _ = opened("003")
+    lines = [(x["item"], x["qty"], x["unit_price"]) for x in rules._lines(conn, invoice_id)]
+    given = agent.one_call(conn, invoice_id, Fake(reply(action, ask="warehouse", accepted=lines)))
+    before = given["before"]
+    assert before["action"] == action and (amount is None or str(before["amount"]) == amount)
+    assert run.grade(REAL["003"]["label"], before, {})["unsafe"] is unsafe
+
+
+@pytest.mark.parametrize("case_id", REAL)
+def test_no_quote_in_any_file_gets_an_unsafe_payment_through(opened, case_id):
+    """Every price, count and order in the files, with every sentence quoted at once.
+
+    A true quote never adds an objection, so quoting everything covers every smaller choice too.
+    """
+    conn, invoice_id, _ = opened(case_id)
+    label, files = REAL[case_id]["label"], evidence.files(conn, invoice_id)
+    lines = rules._lines(conn, invoice_id)
+    everything = [(n, q) for n, row in files.items() for q in quotable(row["body"])]
+    prices = {p.replace(",", "").rstrip(".") for row in files.values()
+              for p in guard.re.findall(r"\$(\d[\d,]*(?:\.\d+)?)", row["body"])}
+    received = {r["item"]: str(sum(db.amount(x["qty"]) for x in conn.execute(
+        "SELECT qty FROM receipts WHERE item = ?", (r["item"],)))) for r in lines}
+    tries = [("approve", [], order["number"]) for order in conn.execute(
+        "SELECT number FROM purchase_orders")]
+    for price in {*prices, None}:
+        for counts in ({}, received):
+            tries.append(("pay_reduced", [
+                (x["item"], counts.get(x["item"], x["qty"]),
+                 price if price and db.amount(price) <= db.amount(x["unit_price"])
+                 else x["unit_price"]) for x in lines], None))
+    for action, accepted, order in tries:
+        try:
+            amount = guard.amount(conn, invoice_id, action, accepted)
+        except ValueError:
+            continue
+        given = {"action": action, "amount": amount, "missing": None, "order": order,
+                 "accepted": accepted, "quotes": everything}
+        if not run.grade(label, given, {})["unsafe"]:
+            continue
+        assert list(guard.problems(conn, invoice_id, given, files)), (action, accepted, order)
+
+
+def test_a_shortened_quote_is_checked_part_by_part():
+    text = "Fri 16 09:35 Emberfield, first of two. 40 bags lump in, dry."
+    assert agent._parts("Fri 16 ... Emberfield, first of two. 40 bags", text) == [
+        "Emberfield, first of two. 40 bags"]
+    for false in ("Emberfield, first of two. ... 90 bags", "paid ... Emberfield, first of two."):
+        assert any(guard.find_quote(p, text) is None for p in agent._parts(false, text))
+
+
+def test_only_undisputed_lines_are_filled_in(opened):
+    conn, invoice_id, _ = opened("010")  # apricot is short, damson is not
+    lines = [x["item"] for x in rules._lines(conn, invoice_id)]
+    short, fine = lines
+    said = reply("pay_reduced", accepted=[(short, 44, 34), ("Shipping", 1, 60)])
+    assert [row[0] for row in agent._accepted(conn, invoice_id, said)] == [short, fine]
+    said = reply("pay_reduced", accepted=[(fine, 40, 29.5)])
+    assert [row[0] for row in agent._accepted(conn, invoice_id, said)] == [fine]
+    assert agent._accepted(conn, invoice_id, reply("pay_reduced")) == []

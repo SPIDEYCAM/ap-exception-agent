@@ -96,7 +96,7 @@ def facts(conn, invoice_id):
                      f"{f.expected} {'delivered' if f.rule == 'P11' else 'ordered'}")
         elif f.rule == "P13":
             text += f": ${f.actual} on all invoices together, ${f.expected} agreed"
-        elif f.expected is not None and f.rule not in ("P6", "P10"):
+        elif f.expected is not None and f.rule not in ("P1", "P6", "P10"):  # P1 holds bank details
             text += f": expected {f.expected}, found {f.actual}"
         out.append(text)
     order = rules.find_order(conn, invoice["po_number"])
