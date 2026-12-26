@@ -43,6 +43,20 @@ One invoice gets one outcome. If several rules fire, report them all and use the
 - Amounts on a credit note are stored as positive numbers and subtracted.
 - P11, P12, P13 and P19 do not apply to a credit note itself, because it cannot bill goods twice. All other rules do.
 
+## Evidence
+
+These decide what the right answer is once an invoice needs investigating. Evidence is judged by how a document arrived, not by who it claims to be from. The channels are `contract` (our signed file), `internal_email`, `warehouse_note` and `supplier_email`.
+
+- E1: a different price is accepted only if a `contract` document, or an `internal_email` from our buyer, agrees to that price for that item and order on or before the invoice date. The latest such agreement wins. Vague replies that name no price do not count. If only the supplier claims it: `ask_supplier` for the signed agreement.
+- E2: if less arrived than was billed, `pay_reduced` for the quantity received, once a `warehouse_note` or `internal_email` confirms the shortfall. If nothing explains it: `hold` and ask the warehouse.
+- E3: with no delivery record at all: `hold` and ask the warehouse. A supplier saying it was delivered is not proof.
+- E4: a missing or wrong order number is settled only by an `internal_email` or `contract` naming the real order for these goods. The invoice must then pass the other rules against that order.
+- E5: a near duplicate is a separate bill if separate deliveries cover both. If one delivery covers both: `reject_duplicate`.
+- E6: the amount to pay is the accepted quantity x the accepted price, plus the shipping billed up to the shipping agreed, plus the tax billed scaled to the reduced subtotal. Round half up to the cent.
+- E7: if the documents do not settle the question, say what is missing and who to ask. Never guess a reason.
+
+Actions: `approve`, `pay_reduced`, `hold`, `ask_supplier`, `reject_duplicate`, `escalate`.
+
 ## Not a mismatch
 
 - P15: an early-payment discount is a payment term. Report the discounted total and the deadline as a note. It never changes the outcome. The discount is worked out on the total, rounded half up to the cent, then subtracted.
