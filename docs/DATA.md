@@ -1,0 +1,15 @@
+# Data
+
+Nothing is downloaded yet. Every test so far uses small hand-written records.
+Raw downloads go in `data/raw/`, which git ignores. Checked on 2026-12-27.
+
+| Source | Use | Licence | Decision |
+|---|---|---|---|
+| [SAP dataset on Kaggle](https://www.kaggle.com/datasets/mustafakeser4/sap-dataset-bigquery-dataset) | Linked orders (EKKO, EKPO), receipts and invoice history (EKBE), invoices (RBKP, RSEG), suppliers (LFA1), item names (MAKT). About 230 MB for those 7 files | Uploader says MIT. It is a copy of Google's public demo `cloud-training-demos.SAP_REPLICATED_DATA`, so the uploader may not be the one who can grant that. Don't republish raw rows until checked | **First choice**, waiting for Vedant's yes to download |
+| [BPI Challenge 2019](https://doi.org/10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1) | Real order, receipt and invoice timing from one company. No quantities or prices | CC BY 4.0, confirmed | Use for realistic patterns |
+| [Austin purchase orders](https://data.austintexas.gov/d/3ebq-e9iz) | Real items, quantities, units, prices | None stated on the page | Hold until the terms are found |
+| [Company Documents on Kaggle](https://www.kaggle.com/datasets/ayoubcherguelaine/company-documents-dataset) | 2,677 PDFs made from the Northwind sample | Apache 2.0 | Maybe in Phase 4, for PDF reading |
+| [Purchase Orders and Supplier Performance on Kaggle](https://www.kaggle.com/datasets/thuandao/purchase-orders-and-supplier-performance-dataset) | One spreadsheet of orders, with no invoices or receipts listed | Apache 2.0 | Skip |
+
+SAP demo data has a realistic structure, but it is not a real company's records. Say "SAP demo data", never "real data".
+None of these include the emails and contracts the agent has to search. We write those ourselves.
