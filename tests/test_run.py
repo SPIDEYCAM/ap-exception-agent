@@ -84,6 +84,9 @@ def test_code_only_on_records_no_case_covers(shop):
     assert fallback(shop.conn, shop.invoice(bank_account="ACC-X")) == ("escalate", "buyer")
     assert fallback(shop.conn, shop.invoice(po_number="PO-6")) == ("hold", "buyer")
     assert fallback(shop.conn, shop.invoice([("gadget", "1", "1.00")])) == ("escalate", "buyer")
+    mixed = shop.invoice([("gadget", "1", "1.00"), ("widget", "9", "15.00")])
+    assert shop.fired(mixed) == {"P8", "P10"}
+    assert fallback(shop.conn, mixed) == ("escalate", "buyer")
 
 
 def test_code_only_holds_a_near_duplicate_with_no_delivery_at_all(shop):
