@@ -101,10 +101,11 @@ def payable(conn, invoice_id, accepted):
         if price > prices[item]:
             raise ValueError(f"{item}: price is above the billed price")
         subtotal += qty * price
-    if not subtotal:
+    if not subtotal.quantize(CENT, ROUND_HALF_UP) or not amount(invoice["subtotal"]):
         raise ValueError("nothing is accepted, so there is no reduced amount to pay")
     tax = amount(invoice["tax"]) * subtotal / amount(invoice["subtotal"])
-    return (subtotal + shipping + tax).quantize(CENT, ROUND_HALF_UP)
+    # P4 forgives small rounding on each line, which can add up to more than the bill.
+    return min((subtotal + shipping + tax).quantize(CENT, ROUND_HALF_UP), amount(invoice["total"]))
 
 
 def _header(conn, invoice, fail):

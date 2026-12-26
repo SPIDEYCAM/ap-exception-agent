@@ -93,6 +93,9 @@ def _problems(case):
     if (label["missing"] is not None) != (actions <= WAITING):
         yield "missing must be set exactly when every acceptable action waits for more"
 
+    if label["missing"] and not all(text.strip() for text in label["missing"].values()):
+        yield "missing must say what is missing and who to ask"
+
     for name in ("vendors", "documents"):
         if len({row["key"] for row in case[name]}) != len(case[name]):
             yield f"{name}: duplicate key"

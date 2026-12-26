@@ -122,3 +122,27 @@ def test_an_earlier_bill_uses_up_what_was_received(shop):
 def test_no_amount_without_a_valid_order_or_when_a_person_must_decide(shop, over):
     with pytest.raises(ValueError, match="cannot"):
         pay(shop, shop.invoice(**over), ("widget", "10", "10.00"))
+
+
+def test_line_rounding_never_lifts_the_amount_above_the_invoice(shop):
+    names = [f"part {n}" for n in range(61)]
+    shop.add("purchase_orders", number="PO-9", vendor_id=shop.vendor, shipping="0")
+    for name in names:
+        shop.add("po_lines", po_number="PO-9", item=name, unit="each", qty="1",
+                 unit_price="1.0099")
+        shop.receive("1", po="PO-9", item=name)
+    invoice_id = shop.invoice([(name, "1", "1.0099", "each", "1.00") for name in names],
+                              po_number="PO-9")
+    assert shop.check(invoice_id).outcome == "matched"
+    assert pay(shop, invoice_id, *((name, "1", "1.0099") for name in names)) == Decimal("61.00")
+
+
+def test_a_sliver_of_goods_does_not_release_the_shipping(shop):
+    with pytest.raises(ValueError, match="nothing"):
+        pay(shop, short(shop, shipping="20"), ("widget", "0.000001", "10.00"))
+
+
+def test_an_invoice_with_a_zero_subtotal_is_refused(shop):
+    invoice_id = shop.invoice([("widget", "1", "0.01")], subtotal="0", total="0")
+    with pytest.raises(ValueError, match="nothing"):
+        pay(shop, invoice_id, ("widget", "1", "0.01"))

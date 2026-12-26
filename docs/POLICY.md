@@ -52,7 +52,7 @@ These decide what the right answer is once an invoice needs investigating. Evide
 - E3: with no delivery record at all: `hold` and ask the warehouse. A supplier saying it was delivered is not proof.
 - E4: a missing or wrong order number is settled only by an `internal_email` or `contract` naming the real order for these goods. The invoice must then pass the other rules against that order.
 - E5: a near duplicate is a separate bill if separate deliveries cover both. If one delivery covers both: `reject_duplicate`.
-- E6: the amount to pay is the accepted quantity x the accepted price, plus the shipping billed up to the shipping agreed, plus the tax billed scaled to the reduced subtotal. Round half up to the cent. Code works this out (`rules.payable`) and refuses to pay for more than was billed, received or ordered, or above the billed price. It gives no amount, and a person settles it, if one item is on two lines, if the order is missing or wrong, or if nothing at all is accepted: shipping alone is never paid.
+- E6: the amount to pay is the accepted quantity x the accepted price, plus the shipping billed up to the shipping agreed, plus the tax billed scaled to the reduced subtotal. Round half up to the cent. Code works this out (`rules.payable`) and refuses to pay for more than was billed, received or ordered, above the billed price, or above the invoice total. It gives no amount, and a person settles it, if one item is on two lines, if the order is missing or wrong, or if nothing at all is accepted: shipping alone is never paid.
 - E7: if the documents do not settle the question, say what is missing and who to ask. Never guess a reason.
 
 Why these rules:
