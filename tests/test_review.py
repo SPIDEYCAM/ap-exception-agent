@@ -154,3 +154,11 @@ def test_order_wide_price_limit_reports_the_limit_it_used(shop):
     second = shop.check(priced("2025-06-01"))
     assert [(f.rule, f.expected, f.actual) for f in second.findings] == [("P10", 10, 18)]
     assert shop.fired(priced("2025-09-01", kind="credit_note")) == set()
+
+
+def test_dollar_limit_applies_to_a_credit_note(shop):
+    shop.order("PO-2", shop.vendor, qty="1000", price="100.00", received="1000")
+    shop.invoice([("widget", "20", "100.00")], po_number="PO-2", date="2025-01-01")
+    note = shop.invoice([("widget", "20", "100.60")], po_number="PO-2", kind="credit_note",
+                        date="2025-06-01")  # $12 off, but only 0.6%
+    assert shop.fired(note) == {"P10"}
