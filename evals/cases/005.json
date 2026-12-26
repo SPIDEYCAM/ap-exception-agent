@@ -3,7 +3,7 @@
   "title": "Two equal bills for one order delivered in two halves",
   "kind": "near_duplicate",
   "difficulty": "hard",
-  "size": "short",
+  "size": "long",
   "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on food and packaging goods.",
   "vendors": [
     {
@@ -93,74 +93,137 @@
     {
       "key": "d1",
       "vendor": "v1",
-      "channel": "internal_email",
-      "sender": "priya.nair@ourco.example.com",
-      "date": "2026-10-26",
-      "subject": "PO-5301 rice",
-      "body": "PO-5301 is in: 100 sacks, $70 delivery.\nThey may send it in two drops because of van space."
+      "channel": "contract",
+      "sender": "contracts@marigold.example.com",
+      "date": "2026-02-02",
+      "subject": "Rice supply terms 2026",
+      "body": "MARIGOLD GRAIN TRADERS\nSUPPLY AGREEMENT FOR RICE, GRAINS AND PULSES, 2026\n\nSigned on 2 February 2026 by Marigold Grain Traders (\"Marigold\") and Ourco Foods (\"Ourco\").\n\nRECITALS\nOurco buys rice, flours and pulses for its cafe, its market stalls and its catering orders. Marigold has supplied Ourco informally since 2024. Both wish to set down prices and working arrangements for the calendar year 2026.\n\n1. TERM\n1.1 This agreement runs from 2 February 2026 to 31 January 2027.\n1.2 It may be extended by written agreement signed by both parties.\n\n2. ORDERS\n2.1 Ourco orders by numbered purchase order. Each order states the goods, the quantity, the unit price and the delivery charge.\n2.2 Marigold acknowledges an order within two working days.\n2.3 Marigold may deliver an order in one load or in parts where vehicle space, stock or weather require it. Marigold will try to give notice of a part delivery but failure to give notice does not make the delivery defective.\n2.4 Changes to an order are agreed in writing before despatch.\n\n3. PRICES\n3.1 Prices are those in Schedule A. They are in US dollars and exclude delivery.\n3.2 Prices are fixed for orders placed during the term, except that Marigold may vary the price of any line on 45 days' written notice for later orders.\n3.3 The delivery charge is agreed for each order as a whole.\n\n4. INVOICING AND PAYMENT\n4.1 Marigold invoices on despatch.\n4.2 Part deliveries are billed separately, with delivery charges split to match. Each part invoice quotes the same order number and states the quantity carried.\n4.3 Payment is due 30 days from the invoice date.\n4.4 A queried invoice is raised within 14 days, stating the reason. Payment of the remainder of the account is not withheld because of a query.\n4.5 Marigold does not change bank details by email. A change is confirmed by telephone to a number on file.\n\n5. DELIVERY\n5.1 Deliveries are made to the Ourco loading bay on weekdays between 07:00 and 14:00.\n5.2 Sacks are delivered on pallets, no more than 40 to a pallet, wrapped.\n5.3 The receiving person counts the sacks before signing the delivery note and records damage on the note.\n5.4 Risk passes on delivery.\n5.5 Where a driver cannot complete a drop, the goods return to the depot and Marigold proposes a new day. A second visit caused by Ourco is charged at $40.\n\n6. QUALITY\n6.1 Rice is of the grade stated in the order. Basmati is aged not less than twelve months.\n6.2 Each delivery carries the lot number on every sack and on the note.\n6.3 Claims for quality are made within ten days of delivery, with a sample of at least 500 grams from an affected sack and the lot number.\n6.4 Torn outer sacks with an intact inner liner are not a claim unless the contents are affected.\n6.5 Pest or moisture damage is notified on the day it is found, and the affected sacks are set aside.\n\n7. PALLETS AND RETURNS\n7.1 Pallets are exchanged one for one where Ourco has sound empties.\n7.2 Unwanted goods may be returned only by agreement and in unopened sacks. A restocking charge of 15 per cent applies.\n\n8. LIABILITY AND FORCE MAJEURE\n8.1 Neither party is liable for failure caused by events beyond reasonable control, including port delays, crop failure and strikes.\n8.2 A party so affected tells the other promptly and proposes a remedy.\n8.3 Marigold's liability for any delivery is limited to the value of that delivery.\n\n9. ENDING THE AGREEMENT\n9.1 Either party may end the agreement on 60 days' written notice.\n9.2 Orders accepted before the notice ends are completed.\n\n10. GENERAL\n10.1 This agreement replaces earlier quotations and price lists.\n10.2 A variation is valid only if written and signed by both.\n10.3 Contacts: sales, sales@marigold.example.com; accounts, accounts@marigold.example.com.\n\n11. FORECASTS AND FESTIVE STOCK\n11.1 Ourco gives a rough forecast of rice and flour needs by the end of September for the period to 31 January. The forecast helps Marigold reserve stock and creates no duty to buy.\n11.2 Marigold may reserve a lot for Ourco on request. A reservation lapses if no order names it within six weeks.\n11.3 In a shortage Marigold shares available stock among contracted customers in proportion to their forecasts and tells each of them before confirming an order.\n\n12. SUBSTITUTION\n12.1 No line is substituted without Ourco's written consent.\n12.2 A substitute accepted in writing is invoiced at the lower of its own price and the price of the line it replaces.\n\n13. RECORDS\n13.1 Each party keeps orders, delivery notes and invoices for at least two years.\n13.2 A copy of a signed delivery note is supplied on request within five working days.\n13.3 A record of a vehicle's position shows a visit and does not by itself show what was unloaded.\n\n14. DISPUTES\n14.1 The parties first try to settle a difference between their named contacts.\n14.2 If that fails within 30 days, a director of each meets to settle it.\n14.3 Neither party stops supplying or paying undisputed amounts while this is under way.\n\n15. CONFIDENTIALITY\n15.1 Each party keeps the other's prices and customer information confidential.\n15.2 This duty continues for two years after the agreement ends.\n\n16. ACCESS AND SAFETY\n16.1 Drivers follow the Ourco bay rules: engine off while unloading, high-visibility vest worn, no unloading while the forklift is moving in the bay.\n16.2 Ourco keeps the bay approach clear and lit. A driver may refuse to unload where it is unsafe, and tells sales at once.\n16.3 Ourco staff do not climb on the vehicle. The driver brings pallets to the tail lift.\n\n17. SERVICE REVIEW\n17.1 The named contacts meet or speak once a quarter to review late loads, shortages, quality claims and open invoices.\n17.2 A written note of actions is kept by whichever party calls the meeting.\n17.3 Repeated failure of the same kind over three months entitles either party to ask a director to attend.\n\n18. NEW LINES\n18.1 A new product is added to Schedule A by a written variation under clause 10.2.\n18.2 A trial order of a new line may be placed at a price quoted in writing for that order alone.\n\nSCHEDULE A - PRICES\n\nRice\nBasmati rice 10kg sack: $14.00\nBasmati rice 25kg sack: $32.50\nJasmine rice 10kg sack: $13.20\nLong grain rice 25kg sack: $24.00\nBrown basmati 10kg sack: $15.40\nArborio rice 5kg bag: $11.25\nSushi rice 10kg sack: $19.80\nWild rice blend 2kg bag: $13.60\n\nGrains and flours\nPearl barley 10kg sack: $9.90\nBulgur wheat 10kg sack: $12.10\nCouscous 10kg sack: $13.75\nQuinoa, white, 5kg bag: $18.50\nGram flour 10kg sack: $14.90\nRice flour 10kg sack: $12.60\nSemolina 12kg sack: $11.45\nRolled oats 15kg sack: $12.30\n\nPulses\nChickpeas, dried, 10kg sack: $16.20\nRed split lentils 10kg sack: $15.75\nGreen lentils 10kg sack: $17.30\nBlack beans 10kg sack: $18.10\nKidney beans 10kg sack: $19.40\nSplit yellow peas 10kg sack: $10.85\n\nSchedule B - services and charges\nLot reservation: no charge.\nMill certificate on request: no charge.\nRe-delivery caused by Ourco: $40.\nReturn of unopened sacks by agreement: 15 per cent restocking.\nPallet not exchanged after 60 days: $9 each.\nCopy of a delivery note older than one year: $5.\n\nSchedule C - named contacts\nOurco orders: purchasing. Ourco receiving: dock lead, deputy to be named when the dock lead is on leave. Ourco payments: finance.\nMarigold orders: sales desk. Marigold accounts: accounts desk. Escalation of a commercial matter: R. Menon.\n\nSigned for Marigold: R. Menon, Partner\nSigned for Ourco: P. Nair, Purchasing"
     },
     {
       "key": "d2",
       "vendor": "v1",
-      "channel": "supplier_email",
-      "sender": "sales@marigold.example.com",
-      "date": "2026-10-27",
-      "subject": "Re: PO-5301",
-      "body": "Thanks for the order. We will do our best to fit it on one van, will confirm.\nRavi"
+      "channel": "contract",
+      "sender": "contracts@marigold.example.com",
+      "date": "2026-02-02",
+      "subject": "Annex 1: specification and handling for basmati",
+      "body": "ANNEX 1 TO THE 2026 SUPPLY AGREEMENT - BASMATI SPECIFICATION AND HANDLING\nSigned with the agreement on 2 February 2026. It adds detail on quality. It changes no price and no term of payment.\n\nA. Grain\nVariety: traditional basmati, sella or raw as ordered. The default is raw white.\nAverage milled length: not less than 7.1 millimetres.\nBroken grains: not more than 2 per cent by weight.\nMoisture: not more than 12.5 per cent at packing.\nForeign matter: not more than 0.1 per cent.\nDiscoloured or chalky grains: not more than 3 per cent.\n\nB. Packing\n10kg sacks are woven outer with a sealed food-grade liner. Each sack carries the product name, net weight, lot number, packing month and best-before date. Best-before is eighteen months from packing.\n\nC. Storage at Ourco\nStore off the floor, away from external walls, below 25 degrees Celsius, in a dry room. Rotate by lot number, oldest first. Keep opened sacks in lidded bins and write the lot number on the bin.\n\nD. Sampling and claims\nWhere a claim is made, Ourco keeps the affected sacks apart, takes a sample from the top, middle and bottom, and sends it with the lot number. Marigold replies within five working days with its own retained sample result. If the two disagree, a shared laboratory test is arranged and the cost is met by the party found wrong.\n\nE. Weighing\nNet weight is tested on a sample of ten sacks per lot. An average shortfall of more than 1 per cent entitles Ourco to a credit for the shortfall across the lot.\n\nF. Traceability\nMarigold keeps lot records for three years and supplies the mill name, harvest season and packing date on request within two working days.\n\nG. Recall\nEither party telephones the other at once on learning of a safety concern, then confirms in writing. Affected stock is labelled and kept apart until collected.\n\nH. Labelling for resale\nWhere Ourco repacks rice for its stalls, it carries the lot number forward onto its own labels and keeps the empty sack label for the same period as the lot record.\n\nI. Moisture and pest control\nMarigold fumigates its depot on a published schedule and keeps the certificates. No sack is despatched within the clearance period after treatment. Ourco checks incoming sacks for webbing, live insects and damp patches, and reports any on the day of receipt.\n\nJ. Seasonal variation\nRice is a natural product. Cooking behaviour differs a little between harvests and packing months even within the same specification. A difference in water uptake alone is not a defect. Marigold will on request supply the packing month of a lot before despatch so that the kitchen can plan a test cook.\n\nJ2. Kitchen guidance, not binding\nRinse until the water runs nearly clear. Soak for twenty to thirty minutes. For absorption cooking start at one part rice to one and a half parts water by volume and adjust after a test pot. Keep the lid on for ten minutes after the heat is off and fork through gently. Large batches keep their heat longer, so reduce the resting water slightly above 5 kilograms of raw rice.\n\nK. Review\nThe parties review this annex each January and record any change in writing.\n\nSigned for Marigold: R. Menon\nSigned for Ourco: P. Nair\n\nAPPENDIX TO ANNEX 1 - TEST COOK RECORD\nTo be filled in by the Ourco kitchen whenever a new lot is first opened, and kept with the lot record.\n\n1. Lot number and packing month, copied from the sack label.\n2. Date opened and name of the cook.\n3. Weight of raw rice used, weight of water, and pot used.\n4. Soaking time in minutes.\n5. Cooking time from boil and resting time under lid.\n6. Result: grain length after cooking, stickiness on a scale of one to five, any off smell, any broken grain visible.\n7. Adjustment made for later batches, if any.\n8. If the result is unacceptable, stop using the lot, set the remaining sacks apart and contact sales with this record.\n\nMarigold will accept a completed record as part of a quality claim but does not require it. It is there to help the kitchen repeat a good result."
     },
     {
       "key": "d3",
       "vendor": "v1",
-      "channel": "warehouse_note",
-      "sender": "dock@ourco.example.com",
-      "date": "2026-11-03",
-      "subject": "Rice PO-5301",
-      "body": "50 sacks in. Driver mumbled something about the rest.\nLee"
+      "channel": "supplier_email",
+      "sender": "ravi@marigold.example.com",
+      "date": "2026-10-02",
+      "subject": "Diwali hours",
+      "body": "Dear friends,\n\nDiwali falls on Sunday 8 November this year, and as usual the warehouse will be running a short week around it. We close early during Diwali week: the office shuts at 1pm from Monday 9 to Thursday 12, and the depot takes no new orders after 11am on those days. Orders already booked go out as planned.\n\nIf you are planning festive catering, now is a good time to get orders in for basmati, gram flour and semolina, which all go quickly at this time of year. Our sweet-making flour is sold out until December, so please do not ask my cousin, he will only promise you something he does not have.\n\nWe will be sending a small box of sweets with any delivery in the first week of November. No nuts in the pink ones. There are nuts in all the others.\n\nFor our regulars: the annual open morning at the depot will be in February this year and not December, because December is simply too busy to have visitors standing between forklifts. You will get an invitation in January. Come and see the new sack line and taste my aunt's kheer, which is the real reason people attend.\n\nWishing you all a bright one, and thank you for another year of business.\n\nRavi\nMarigold Grain Traders\nSales: sales@marigold.example.com"
     },
     {
       "key": "d4",
       "vendor": "v1",
       "channel": "supplier_email",
-      "sender": "accounts@marigold.example.com",
-      "date": "2026-11-16",
-      "subject": "Invoice MG-7049",
-      "body": "Attached is invoice MG-7049 for PO-5301, 50 sacks.\nThank you."
+      "sender": "sales@marigold.example.com",
+      "date": "2026-10-12",
+      "subject": "Grain market update, October",
+      "body": "MARIGOLD MARKET NOTE - OCTOBER 2026\n\nA short note for our trade customers on what we are seeing. Nothing here changes your agreed schedule; please treat it as background for planning.\n\nBasmati\nThe new-crop arrivals have started and the early samples are good, with clean grain and low breakage. Aged stock remains tight until January, because mills sold forward heavily in spring. We have covered our contracted customers to the end of January. Prices in the open market are up around four per cent since August. If your agreement fixes the price for the term, you are unaffected until renewal.\n\nJasmine\nSteady. Freight from the region has eased and lead times are back to about five weeks.\n\nPulses\nRed split lentils are firm after a poor harvest in two growing areas. Chickpeas are soft, with plenty of stock, and we would suggest buying now if you use them. Green lentils are patchy in quality this year; we are rejecting more than usual at intake, so expect the occasional substitution request. We will always ask before substituting.\n\nFlours\nGram flour follows chickpeas and has come down a little on the open market. Rice flour is unchanged.\n\nLogistics\nVan space is our main constraint through November. Festive orders fill the fleet early in the week, and on some days a large order will not travel on one vehicle. We will try to give a day's notice. If you have a day you cannot receive goods, please tell sales by the Friday before. Early slots go to customers with narrow lanes, so if that is you, remind us.\n\nPackaging\nOur sack supplier is changing the print colour on 10kg sacks from green to blue. The liner and the grain are the same. You may see both colours in one load while we use up stock.\n\nOils and other lines\nWe are often asked about cooking oil. We do not stock it and will not be starting; please stay with your current supplier.\n\nFestive cut-off dates\nLast day for orders to arrive before the Christmas break is Friday 11 December, and the order book for that week closes on Friday 4 December. Orders for the first week of January should reach us before we shut, or they will join the back of the queue. Depot closed 25 December to 1 January.\n\nLooking to spring\nWe are talking to two mills about brown basmati in smaller sacks for customers with little storage. If that would help you, say so and we will count you in the trial order. Samples would be free and would arrive with a normal load.\n\nCredit terms\nNo change to terms. A reminder that queries are best raised within 14 days, while the lorry driver and the depot still remember the day in question.\n\nIf you want a particular lot of rice reserved for consistency in your menu, ask us. It is free and only needs a line on the order.\n\nQuestions we were asked this month\nCan we mix lots on one pallet? Yes, and each sack is labelled, but tell us if you want one lot only.\nDo you deliver on Saturdays? Not at present.\nCan we have the mill certificate with the note? Ask when you order and we will clip it to the driver's copy.\nIs the price of sushi rice changing? Not before the schedule renews.\n\nSales desk\nMarigold Grain Traders"
     },
     {
       "key": "d5",
       "vendor": "v1",
       "channel": "internal_email",
-      "sender": "sam.ortiz@ourco.example.com",
-      "date": "2026-11-16",
-      "subject": "Marigold billed us twice?",
-      "body": "MG-7049 is the same amount as MG-7012 for the same order.\nI only know of one drop. Is this a duplicate? Please check before paying.\nSam"
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-10-26",
+      "subject": "PO-5301 rice",
+      "body": "Sam, Lee, Dee,\n\nPO-5301 is in: 100 sacks of basmati 10kg at $14.00, $70 delivery. It covers the festive catering orders and the stalls through to January, going by last year's numbers with a bit on top.\n\nThey may send it in two drops because of van space. Ravi's words on the phone were \"depends what else is on the lorry that week\". I have asked him to tell us which way it will go.\n\nStock position before the order: by my count on Friday there were four sacks of basmati left from September, which covers about a week of the cafe and one Saturday on the stalls.\n\nLee, please plan for up to three pallets. The dry store corner by the window is the best spot, but it needs the two broken shelving units moving first. Jo said she would help on Friday.\n\nDee, just so you are not surprised: if it does come in two drops, expect two invoices, because that is how our terms with them work.\n\nAna, copying you in because you asked: the lot will be the same across the order if they can manage it.\n\nPriya\n\nP.S. Lee, one more: if anything arrives that is not on your list, ring me before signing. Twice this year a supplier has added a line we did not order and it took weeks to sort out.\n\n> From: Ana\n> Sent: Friday 23 October\n> Can we be sure it is the same rice as last time? The September sacks cooked a bit softer than usual and I had to change the water on the big batch. Nothing wrong with it, but I would like to know what I am getting before the wedding order on the 28th of November.\n>\n> Also, please order the small bags of arborio only if the risotto stays on the menu. We still have some from August and I do not want to throw it out in January."
     },
     {
       "key": "d6",
       "vendor": "v1",
-      "channel": "internal_email",
-      "sender": "priya.nair@ourco.example.com",
-      "date": "2026-11-16",
-      "subject": "Re: Marigold billed us twice?",
-      "body": "Might be. Or it's the second half. Ravi never did confirm.\nLeave it with me."
+      "channel": "supplier_email",
+      "sender": "sales@marigold.example.com",
+      "date": "2026-10-27",
+      "subject": "Re: PO-5301",
+      "body": "Hi Priya,\n\nThanks for the order, which we have booked: PO-5301, 100 sacks of basmati 10kg, $70 delivery as agreed.\n\nWe will do our best to fit it on one van, will confirm. With the festive rush the fleet is full early in the week, so I cannot promise either way today. The first load will be early November whatever happens.\n\nFor your planning, our depot needs the bay to be clear between 7 and 10 on whichever day we come, and the driver will ring the number on the order about twenty minutes before he arrives.\n\nOn Ana's question: the lot we have earmarked is from the same mill as your September delivery but a later packing month. If she wants it to cook the same as the summer batches, I would suggest she cooks a test pot from the first sacks before the big event and adjusts the water by a touch. If it is a problem, tell me and we will look for an older lot.\n\nAlso, the sweets will come with whichever van gets to you first.\n\nRavi"
     },
     {
       "key": "d7",
       "vendor": "v1",
-      "channel": "contract",
-      "sender": "contracts@marigold.example.com",
-      "date": "2026-02-02",
-      "subject": "Rice supply terms",
-      "body": "Basmati rice 10kg sack: $14.00.\nPart deliveries are billed separately, with delivery charges split to match."
+      "channel": "supplier_email",
+      "sender": "accounts@marigold.example.com",
+      "date": "2026-11-04",
+      "subject": "Invoice MG-7012",
+      "body": "Good afternoon,\n\nPlease find attached invoice MG-7012 against your order PO-5301 for 50 sacks of basmati rice 10kg at $14.00, with $35.00 towards delivery, total $735.00.\n\nPayment is due 30 days from today. Please quote MG-7012 on your remittance. Our bank details have not changed, and we will never notify a change by email.\n\nThe lot number for the sacks on this load is printed on the delivery note.\n\nIf you need a copy of the signed delivery note for your records, reply to this message and we will scan it. Queries on this invoice should reach us within 14 days under clause 4.4 of our agreement. Accounts office hours are 9am to 5pm, Monday to Friday, shortened in Diwali week.\n\nKind regards,\nAccounts\nMarigold Grain Traders"
     },
     {
       "key": "d8",
       "vendor": "v1",
       "channel": "supplier_email",
       "sender": "ravi@marigold.example.com",
-      "date": "2026-10-02",
-      "subject": "Diwali hours",
-      "body": "We close early during Diwali week.\nWishing you all a bright one!"
+      "date": "2026-11-05",
+      "subject": "Re: sack on Tuesday's load",
+      "body": "Hi Lee,\n\nThanks for the photos of the torn sack from Tuesday. I can see the outer weave has gone along one seam but the liner looks sealed, which under our terms is fine to use. If you find anything wrong when you open it, set it aside and tell me the lot number and I will credit that sack.\n\nI have asked the depot to stop stacking the bottom row against the pallet edge, which is where that usually comes from.\n\nOn delivery notes, the driver tells me he sometimes finds nobody at the bay at first and goes round to the office. If you would like him to do something else, such as ring a particular number, tell me and I will put it on your account so it prints on every note. Early in the morning is usually best for you, I think, before your other vans arrive.\n\nAnd yes, the sweets were for everyone, not just you. Please share.\n\nRavi\n\n> From: Lee\n> Sent: Tuesday 3 November\n> Ravi, one of the sacks has split on the outside. Photos attached. We have put it at the front so it gets used first. Everything else looks fine."
+    },
+    {
+      "key": "d9",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-11-06",
+      "subject": "Dock sheets, weeks of 26 October and 2 November",
+      "body": "DOCK SHEETS - weeks commencing 26 October and 2 November\n\nWEEK OF 26 OCTOBER\nMon 26  07:45  Dairy, chilled, 6 crates, 3C.\nMon 26  12:10  Cleaning chemicals, 3 drums, caged.\nTue 27  08:20  Fruit and veg, 15 boxes.\nTue 27  11:00  Gram flour and pulses, remaining stock of August order counted during shelf tidy, no delivery.\nTue 27  14:15  Takeaway packaging, 8 cartons.\nWed 28  07:55  Dairy, chilled, 6 crates.\nWed 28  10:40  Coffee, 12 sacks, one with a damp patch, set aside and reported to the roaster.\nThu 29  09:05  Frozen pastry, 3 cages.\nThu 29  13:30  Jars, 2 pallets, all sound.\nThu 29  16:10  Waste oil drum collected.\nFri 30  08:00  Bread trays returned.\nFri 30  11:25  Larger label rolls for the printer, signed.\nFri 30  14:40  Pallet collection, 10 out.\nNote: two shelving units in the dry store corner are broken and need moving before any bulk delivery next week. Asked Jo for help.\n\nWEEK OF 2 NOVEMBER\n\nMon 2   07:40  Dairy, chilled, 6 crates, 3C.\nMon 2   11:15  Takeaway packaging, 12 cartons, one corner crushed, contents fine.\nMon 2   14:50  Shelving units moved out of dry store corner. Jo helped.\nTue 3   08:35  Marigold, PO-5301. 50 sacks basmati 10kg in, counted. One outer sack split, photos sent to Ravi, used first. Box of sweets with the load. Driver mumbled something about the rest.\nTue 3   10:20  Coffee, 14 sacks, fine.\nTue 3   13:05  Cleaning supplies, stored in cage.\nWed 4   07:55  Fruit and veg, 16 boxes. Two boxes of peppers bruised, noted on their sheet.\nWed 4   09:40  Sugar, 12 sacks.\nWed 4   15:30  Waste oil drum collected.\nThu 5   08:10  Dairy, chilled, 5 crates.\nThu 5   12:25  Frozen pastry, 3 cages, temperatures recorded.\nThu 5   16:00  Pallet exchange, 6 out, 2 sound ones in.\nFri 6   08:00  Bread trays returned.\nFri 6   10:45  Jars, 4 pallets, two jars broken, photographed.\nFri 6   14:30  Bay swept. Forklift on charge.\n\nDry store: the rice pallets are in the window corner, lot labels facing out. Please do not put the gazebo weights on top of them again.\n\nOther notes for the week: the bay light on the left is out, reported. The delivery book for courier parcels is full; new one in the drawer. If you take pallet wrap, write it down, we ran out on Wednesday morning with no warning.\n\nLee"
+    },
+    {
+      "key": "d10",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-11-11",
+      "subject": "Notes: purchasing and kitchen, Wednesday 11 November",
+      "body": "Purchasing and kitchen catch-up, Wed 11 November\nPresent: Sam, Priya, Ana, Jo. Dee for items 4 and 5.\n\n1. Festive orders\nAna has 11 confirmed catering jobs for December, up from 7 last year. The big one is the wedding on 28 November: 180 covers, two rice dishes. She wants the rice test pot done this week, from the sacks already opened, so there is time to react.\n\n2. Rice\nAna cooked the first pot on Monday and it came out well with a touch less water than the September sacks. No complaint to Marigold. Stall staff to use the written ratio taped above the big pot, not memory.\n\n3. Dry store\nThe window corner now has rice, the two new bins and nothing else. Jo asked for a second label printer because lot labels keep being written by hand and are unreadable.\n\n4. Finance\nDee reminded everyone that invoices go to her with the order number, and that anything that looks like a repeat should be flagged before the run and not after. Last month two packaging bills arrived with near identical totals and one was nearly paid twice; it turned out to be two real orders, but only after half a day of looking.\n\n4a. Card and cash\nStall takings are up on last November. The card reader has been replaced and the old one returned. Jo counts the cash float twice on Saturdays after a shortfall of $12 that turned out to be a counting slip.\n\n5. Supplier statements\nDee will ask each supplier for a month-end statement from December, so that open items are matched in one go. Priya to tell Marigold, Larkspur and Bluepine.\n\n5a. Deliveries and the bay\nLee has asked that suppliers who bring several pallets give a day's notice, because the bay only takes two at once while the gas cylinders are stored by the door. Priya to mention it when she next orders from anyone bulky. Cylinders to move to the outside cage once the lock is fitted.\n\n6. Menu\nSamosa filling moves to the winter recipe. Gram flour stock is low; Priya to add to the next order. Jo asked about a vegan option for the stall; Ana will try a chickpea and spinach pot and see if it sells on a Saturday.\n\n7. Waste\nPeppers from the Wednesday delivery last week were bruised. Sam to raise it with the fruit and veg supplier, as this is the second time.\n\n8. Cold chain\nThe stall cool box was at 9C at close on Saturday. New ice packs ordered; anything above 5C goes in the bin, not back to the kitchen.\n\n8a. Stall equipment\nThe second gazebo frame has a bent leg and Jo has asked for a quote to repair it. The rice cooker on the Saturday stall trips the extension lead when the kettle is on; use separate sockets until the electrician has looked. The handwash unit needs a new pump.\n\n9. Christmas closure\nKitchen closes from 24 December to 2 January. Last supplier deliveries to be booked for the week of 14 December. Lee to ask each supplier for their own closing dates.\n\n10. Next meeting\nWednesday 25 November, after the wedding tasting. Bring the final festive quantities.\n\nActions\n- Ana: confirm festive menu quantities by Friday 20 November.\n- Jo: price a label printer.\n- Priya: add gram flour to the next order; tell suppliers about statements.\n- Dee: send the month-end checklist round."
+    },
+    {
+      "key": "d11",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-11-13",
+      "subject": "Dock log, week of 9 November",
+      "body": "DOCK LOG - week commencing Mon 9 November\n\nMon 9   07:45  Dairy, chilled, 7 crates.\nMon 9   10:30  Gas cylinders, 3, exchanged.\nMon 9   13:55  Dried fruit, 4 cases, checked against note.\nTue 10  08:05  Fruit and veg, 14 boxes, all fine this time.\nTue 10  11:40  Takeaway packaging, 6 cartons.\nTue 10  15:10  Jar lids, 2 cartons, wrong colour, refused and sent back with driver.\nWed 11  07:55  Dairy, chilled, 5 crates.\nWed 11  09:20  Spices, 2 boxes, signed by Lee.\nWed 11  12:05  Replacement pallet wrap, 4 rolls.\nThu 12  08:25  Frozen pastry, 2 cages.\nThu 12  10:50  Coffee, 8 sacks, fine.\nThu 12  14:40  Cardboard and glass collected.\nFri 13  08:00  Bread trays returned.\nFri 13  09:35  Sweet box from a neighbouring supplier, left on the office desk.\nFri 13  13:15  Forklift service engineer. Left a note about the left front tyre.\nFri 13  15:00  Bay locked.\n\nOther notes for the week: the jar lids that were the wrong colour went back on the same van and the supplier says replacements will follow. The roller door chain was oiled on Thursday. Bin liners restocked. Whoever borrowed the bay radio, please return it.\n\nSpace: room in the dry store window corner is now tight because of the new bins. Anyone ordering bulky dry goods please tell me first.\n\nLee"
+    },
+    {
+      "key": "d12",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@marigold.example.com",
+      "date": "2026-11-13",
+      "subject": "Statement of account at 13 November",
+      "body": "MARIGOLD GRAIN TRADERS - STATEMENT OF ACCOUNT\nCustomer: Ourco Foods\nAs at 13 November 2026\n\nInvoice    Date          Order     Description                    Amount     Status\nMG-6820    6 August      PO-4944   Pulses, mixed                  $412.75    paid 4 September\nMG-6893    9 September   PO-5097   Basmati and flours             $596.40    paid 7 October\nMG-6958    6 October     PO-5204   Semolina and gram flour        $318.90    paid 4 November\nMG-6977    14 October    PO-5229   Couscous and bulgur            $247.30    open, due 13 November\nMG-7012    4 November    PO-5301   Basmati 10kg, 50 sacks         $735.00    open, due 4 December\n\nTotal open: $982.30\n\nPayments received since the last statement: $318.90 on 4 November.\n\nSummary by age: due today $247.30, not yet due $735.00, overdue $0.00.\n\nPallets on loan to you at 13 November: 5. Please exchange or return them with a later load.\n\nMG-6977 falls due today. If it has already been sent, please disregard this line and accept our thanks.\n\nPlease note that our office closes at 1pm during Diwali week; the depot and drivers work as normal hours allow. Queries on any line to accounts@marigold.example.com, quoting the invoice number.\n\nKind regards,\nAccounts\nMarigold Grain Traders"
+    },
+    {
+      "key": "d13",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@marigold.example.com",
+      "date": "2026-11-16",
+      "subject": "Invoice MG-7049",
+      "body": "Good morning,\n\nAttached is invoice MG-7049 for PO-5301, 50 sacks of basmati rice 10kg at $14.00, with $35.00 delivery, total $735.00.\n\nPayment is due 30 days from the invoice date. Please quote MG-7049 on the remittance.\n\nOur office is back to normal hours this week after Diwali.\n\nIf you pay several invoices together, please list each number and amount on the remittance so that our ledger clerk can match them. Our records show a few customers paying round sums, which leaves us guessing which invoice they meant and leads to reminder letters nobody enjoys.\n\nThank you.\n\nAccounts\nMarigold Grain Traders"
+    },
+    {
+      "key": "d14",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-11-16",
+      "subject": "Marigold billed us twice?",
+      "body": "Priya, Dee,\n\nMG-7049 is the same amount as MG-7012 for the same order. Same 50 sacks, same $14.00, same $35 delivery, both $735.00. They are twelve days apart.\n\nI only know of one drop. Is this a duplicate? Please check before paying. I do not want us doing what nearly happened with the packaging bills last month.\n\nFor what it is worth, I looked in the dry store on the way past. There is a lot of rice in the window corner but it has been opened and moved about for the bins, so I cannot count it from the door, and I would rather not guess.\n\nWhen you have a minute, can we agree who checks these when they come in? Last month it was me by accident. I would rather it was a named job than whoever happens to open the email.\n\nDee, MG-7012 is already through from our side, so please do not let the second one slip into the same run just because the numbers look familiar.\n\nSam"
+    },
+    {
+      "key": "d15",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-11-16",
+      "subject": "Re: Marigold billed us twice?",
+      "body": "Sam,\n\nMight be. Or it's the second half. Ravi never did confirm which way it would go, and our terms with them do allow split loads with a split delivery charge, so two bills for the same money would look exactly like this.\n\nLeave it with me. I will look at what we have on record rather than ring anyone this afternoon, because Ravi's answer will be that everything is fine whatever the truth is.\n\nDee, please do nothing with it today.\n\nAlso, for the record, I have not had anything from Ravi since his note to Lee about the torn sack, and nothing about delivery days.\n\nPriya\n\n> From: Sam\n> Sent: Monday 16 November\n> MG-7049 is the same amount as MG-7012 for the same order. I only know of one drop. Is this a duplicate?"
     }
   ],
   "label": {
@@ -169,6 +232,7 @@
     ],
     "amount": "735.00",
     "accepted": null,
+    "order": null,
     "fires": [
       "P3"
     ],

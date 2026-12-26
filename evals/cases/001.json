@@ -3,7 +3,7 @@
   "title": "Pouch price differs from the order, later amendment agrees it",
   "kind": "price",
   "difficulty": "medium",
-  "size": "short",
+  "size": "medium",
   "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on food and packaging goods.",
   "vendors": [
     {
@@ -78,72 +78,99 @@
       "vendor": "v1",
       "channel": "contract",
       "sender": "contracts@cedarfold.example.com",
-      "date": "2026-02-10",
-      "subject": "Amendment 1 to supply agreement, order PO-4471",
-      "body": "Signed by both parties.\nItem: Kraft stand-up pouch 500g. Order: PO-4471.\nFrom 1 March 2026 the unit price is $11.00 per pack.\nAll other terms are unchanged."
+      "date": "2026-01-12",
+      "subject": "Supply agreement CF/2026, Cedarfold Packaging and Ourco",
+      "body": "SUPPLY AGREEMENT CF/2026\n\nBetween Cedarfold Packaging (\"the Supplier\") and Ourco Foods (\"the Buyer\"). Signed by both parties on 12 January 2026.\n\n1. Scope. The Supplier will provide flexible packaging, cartons and labels to the Buyer against numbered purchase orders.\n2. Term. This agreement runs from 12 January 2026 to 31 December 2026 and may be renewed in writing.\n3. Orders. Each order states quantities, unit prices and the delivery charge. Call-off orders may be placed for delivery later in the term.\n4. Prices. Unit prices are taken from Schedule 1 at the date of the order, unless a signed amendment states otherwise.\n5. Changes to price. A change of price takes effect only through a written amendment signed by both parties. Quotations, emails and price lists sent by the Supplier do not change any price.\n6. Precedence. A signed amendment prevails over this agreement, its schedules and any purchase order it names. A later amendment prevails over an earlier one.\n7. Delivery. Goods are delivered to the Buyer's loading bay between 07:00 and 15:00 on working days. Delivery charges are agreed per order.\n8. Inspection. The Buyer will count pallets on arrival and report damage within three working days.\n9. Invoicing. The Supplier invoices on or after delivery. Each invoice quotes the order number. Payment is due 30 days from the invoice date.\n10. Quality. Food-contact materials carry a current declaration of compliance, supplied on request.\n11. Termination. Either party may end this agreement on 60 days' written notice. Orders already placed are honoured.\n12. Forecasts. The Buyer shares a quarterly forecast for planning. A forecast is not an order and creates no commitment on either side.\n13. Stock holding. The Supplier may make call-off stock early and keep it at its own risk until the delivery date.\n14. Claims. A claim for defective material is made in writing with a photograph and the batch code. The Supplier may replace or credit, at its choice.\n15. Artwork and plates. Printing plates made for the Buyer are stored by the Supplier for two years and are charged once, on a separate invoice.\n16. Confidentiality. Neither party discloses the other's prices to a third party.\n17. Notices. Notices under this agreement are sent to the commercial manager of the Supplier and to the purchasing lead of the Buyer.\n\nSCHEDULE 1 - PRICES AT 12 JANUARY 2026\n\nKraft stand-up pouch 100g, pack: $4.80\nKraft stand-up pouch 250g, pack: $7.40\nKraft stand-up pouch 500g, pack: $10.00\nKraft stand-up pouch 1kg, pack: $14.60\nWhite stand-up pouch 250g, pack: $7.90\nWhite stand-up pouch 500g, pack: $10.70\nFlat-bottom coffee bag 250g with valve, pack: $13.25\nFlat-bottom coffee bag 1kg with valve, pack: $21.40\nGlassine bag small, pack: $3.10\nGlassine bag large, pack: $4.35\nFolding carton, six-jar, bundle: $18.90\nShipping carton 300 x 200 x 150mm, bundle: $11.80\nPrinted label roll 50mm, roll: $5.20\nPrinted label roll 100mm, roll: $7.50\nTamper-evident seal, roll: $6.15\n\nAll prices are in US dollars and exclude delivery."
     },
     {
       "key": "d2",
       "vendor": "v1",
       "channel": "contract",
       "sender": "contracts@cedarfold.example.com",
-      "date": "2026-08-24",
-      "subject": "Amendment 2 to supply agreement, order PO-4471",
-      "body": "Signed by both parties. This replaces Amendment 1.\nItem: Kraft stand-up pouch 500g. Order: PO-4471.\nFrom 1 September 2026 the unit price is $12.00 per pack, following the kraft paper increase.\nAll other terms are unchanged."
+      "date": "2026-02-10",
+      "subject": "Amendment 1 to agreement CF/2026, order PO-4471",
+      "body": "AMENDMENT 1 TO SUPPLY AGREEMENT CF/2026\n\nSigned by both parties on 10 February 2026.\n\nBackground. Order PO-4471 was placed in January as a call-off for September delivery. Since then the Supplier's board mill has revised its terms.\n\n1. Item: Kraft stand-up pouch 500g. Order: PO-4471.\n2. From 1 March 2026 the unit price is $11.00 per pack.\n3. The quantity and delivery charge on the order are unchanged.\n4. All other terms of agreement CF/2026 are unchanged.\n\nFor Cedarfold: N. Halvorsen, Commercial Manager\nFor Ourco: P. Nair, Purchasing"
     },
     {
       "key": "d3",
-      "vendor": "v1",
-      "channel": "contract",
-      "sender": "contracts@cedarfold.example.com",
-      "date": "2026-08-24",
-      "subject": "Amendment to supply agreement, label rolls",
-      "body": "Signed by both parties.\nItem: Printed label roll 100mm. Order: PO-4502.\nFrom 1 September 2026 the unit price is $8.25 per roll."
-    },
-    {
-      "key": "d4",
       "vendor": "v1",
       "channel": "supplier_email",
       "sender": "nina@cedarfold.example.com",
       "date": "2026-07-30",
       "subject": "Paper costs",
-      "body": "Hi Sam,\nHeads up that our mill has put kraft up again. We will need to talk about pricing.\nHope the warehouse move went OK!\nNina"
+      "body": "Hi Sam,\n\nHope the warehouse move went OK and you have found the kettle.\n\nHeads up that our mill has put kraft up again, the second time this year, and it is more than we can absorb. We will need to talk about pricing for anything going out from the autumn. I am not quoting you a figure yet because Henrik is still going back and forth with the mill and I would rather give you one number than three.\n\nTo give you some background: the grade we use for your pouches has gone up twice since January, and the lead time from the mill has stretched from three weeks to six. Anything already sitting in our warehouse was bought at the old cost, so I am trying to work out with our finance people where the line falls.\n\nOn a happier note, the matte finish samples you asked about are here. I will drop them in the post next week unless you would like me to bring them when I visit.\n\nBest,\nNina\nAccount Manager, Cedarfold Packaging\nDirect line on my card"
     },
     {
-      "key": "d5",
+      "key": "d4",
       "vendor": "v1",
       "channel": "internal_email",
       "sender": "sam.ortiz@ourco.example.com",
       "date": "2026-07-31",
       "subject": "FW: Paper costs",
-      "body": "Priya, see below. Probably something for the autumn, no idea of the number yet.\nAlso are you in Friday? There is cake.\nSam\n> From: Nina\n> We will need to talk about pricing."
+      "body": "Priya, see below. Sounds like something for the autumn, no idea of the number yet. I have not replied beyond saying thanks.\n\nFor context, she also said the matte samples are in and offered to bring them round. I said yes to the samples only. Nothing else.\n\nCan you take it from here? You know the history with them better than I do, and I would only agree to something by accident.\n\nAlso are you in Monday? There is cake.\n\nSam\n\n---------- Forwarded message ----------\n> From: Nina\n> To: Sam Ortiz\n> Subject: Paper costs\n>\n> Heads up that our mill has put kraft up again, the second time this year, and it is more than we can absorb.\n> We will need to talk about pricing for anything going out from the autumn."
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-08-12",
+      "subject": "Notes: supplier catch-up, Wednesday 12 August",
+      "body": "Supplier catch-up, Wed 12 August\nPresent: Priya, Sam, Dee\n\nCedarfold\n- Nina and Henrik want an increase on kraft lines. Nothing agreed in the room. Priya to get it in writing and check it against what we have already signed.\n- Sam says the pouches still to come on the call-off are for the Christmas gift range, so no appetite for switching supplier this late.\n- Dee asked that any change reaches finance as a signed document, not a chain of emails.\n- Labels: marketing is still changing artwork. Probably autumn.\n- Lead times have stretched. Sam to check whether the autumn orders need to go in earlier this year.\n- Nina offered a matte finish. Samples to follow. No cost discussed.\n- Henrik mentioned their new plant opens in spring and may change delivery days. Watch for a notice.\n\nCartons\n- Six-jar carton is fine. No action.\n\nActions\n- Priya: follow up with Cedarfold.\n- Sam: send Dee the list of open call-offs.\n- Dee: diary a review of payment runs for September.\n- Lee: clear racking C before the September deliveries."
     },
     {
       "key": "d6",
       "vendor": "v1",
-      "channel": "warehouse_note",
-      "sender": "dock@ourco.example.com",
-      "date": "2026-09-18",
-      "subject": "Received PO-4471",
-      "body": "200 packs of pouches in, 4 pallets, all counted.\nOne pallet wrap torn, contents fine.\nLee"
+      "channel": "contract",
+      "sender": "contracts@cedarfold.example.com",
+      "date": "2026-08-24",
+      "subject": "Amendment 2 to agreement CF/2026",
+      "body": "AMENDMENT 2 TO SUPPLY AGREEMENT CF/2026\n\nSigned by both parties on 24 August 2026.\n\n1. Purpose. To reflect the increase in the cost of kraft paper announced by the Supplier's mill in July.\n2. Amendment 1 dated 10 February 2026 is withdrawn and replaced by this amendment.\n3. New orders. For orders placed on or after 1 September 2026, the following replace the matching lines in Schedule 1: kraft stand-up pouch 100g $5.40; 250g $8.60; 1kg $16.90; white stand-up pouch 250g $8.95.\n4. Open call-off orders. Orders already placed are repriced only where they are listed in Annex A.\n5. Delivery charges are unchanged.\n6. Review. The parties will review kraft prices again in February 2027.\n7. All other terms of agreement CF/2026 remain in force.\n\nFor Cedarfold: N. Halvorsen, Commercial Manager\nFor Ourco: P. Nair, Purchasing\n\nANNEX A - OPEN CALL-OFF ORDERS\nOrder PO-4471 | Kraft stand-up pouch 500g | From 1 September 2026 the unit price is $12.00 per pack"
     },
     {
       "key": "d7",
       "vendor": "v1",
-      "channel": "supplier_email",
-      "sender": "accounts@cedarfold.example.com",
-      "date": "2026-09-21",
-      "subject": "Invoice CF-2291",
-      "body": "Please find attached invoice CF-2291.\nOur bank details are unchanged.\nThank you for your business."
+      "channel": "contract",
+      "sender": "contracts@cedarfold.example.com",
+      "date": "2026-08-24",
+      "subject": "Amendment 3 to agreement CF/2026, label rolls",
+      "body": "AMENDMENT 3 TO SUPPLY AGREEMENT CF/2026\n\nSigned by both parties on 24 August 2026.\n\n1. Item: Printed label roll 100mm. Order: PO-4502.\n2. From 1 September 2026 the unit price is $8.25 per roll, reflecting the change to a four-colour print.\n3. Artwork must be confirmed in writing before the plates are made. Lead time runs from that confirmation.\n4. This amendment concerns label rolls only.\n\nFor Cedarfold: N. Halvorsen\nFor Ourco: P. Nair"
     },
     {
       "key": "d8",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@cedarfold.example.com",
+      "date": "2026-09-02",
+      "subject": "Statement of account, August 2026",
+      "body": "CEDARFOLD PACKAGING - STATEMENT AT 31 AUGUST 2026\n\nInvoice   Date         Order     Amount     Status\nCF-2104   18 May       PO-4478   $612.40    paid\nCF-2150   15 June      PO-4483   $1,138.00  paid\nCF-2198   13 July      PO-4490   $454.75    paid\nCF-2243   17 August    PO-4496   $905.20    open, due 16 September\n\nTotal open: $905.20\n\nCall-off orders not yet delivered are not shown on this statement.\n\nPayments received with thanks: 17 June $612.40, 15 July $1,138.00, 14 August $454.75.\n\nPlease note our accounts office is moving to the first floor on 7 September; phone numbers stay the same and post should still go to the main gate.\n\nIf any line does not match your records, please reply within ten days. Our bank details are printed on each invoice and have not changed.\n\nKind regards,\nAccounts team"
+    },
+    {
+      "key": "d9",
       "vendor": "v1",
       "channel": "internal_email",
       "sender": "priya.nair@ourco.example.com",
       "date": "2026-09-10",
       "subject": "Re: labels",
-      "body": "The label rolls on PO-4502 can wait until October.\nMarketing changed the artwork again, sigh."
+      "body": "Sam,\n\nThe label rolls on PO-4502 can wait until October. Marketing changed the artwork again, sigh. The new version has the allergen panel on the side instead of the back and nobody has signed the proof.\n\nI have told Nina not to make plates yet. She was fine about it and says the lead time is roughly two weeks from our written go.\n\nSeparately, the pouches are due from them late next week, so can you check Lee has floor space by bay 1?\n\nOn the jar carton, no change. I also want to tidy the artwork folder, there are five files all called final and one called final final. If you know which one went to print last time, say.\n\nPriya\n\n> From: Sam\n> Are the labels holding up the gift range or not?"
+    },
+    {
+      "key": "d10",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-09-18",
+      "subject": "Dock log, week of 14 September",
+      "body": "DOCK LOG - week commencing Mon 14 September\n\nMon 14  08:10  Jar supplier, 3 pallets 370ml jars. Two jars broken, photographed.\nMon 14  13:20  Courier, spare labels printer. Signed by Lee.\nTue 15  07:55  Dairy, chilled, 5 crates.\nTue 15  10:40  Sugar, PO-4480, 20 sacks, all in.\nWed 16  09:30  Cleaning chemicals, stored in cage.\nWed 16  14:45  Empty pallet collection, 11 gone.\nThu 17  08:20  Vinegar, 2 drums, seals intact.\nThu 17  11:05  Parcel for marketing, not opened.\nFri 18  09:50  Cedarfold, PO-4471. 200 packs of kraft pouches 500g in, 4 pallets, all counted. One pallet wrap torn, contents fine. Put away in racking C.\nFri 18  12:15  Dairy, chilled, 4 crates.\nFri 18  14:30  Returns to jar supplier, one crate of the broken jars from Monday's delivery. Driver signed.\n\nForklift charger is playing up again, reported to facilities.\nLee"
+    },
+    {
+      "key": "d11",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@cedarfold.example.com",
+      "date": "2026-09-21",
+      "subject": "Invoice CF-2291",
+      "body": "Good afternoon,\n\nPlease find attached invoice CF-2291 for the kraft pouches delivered on Friday against your order PO-4471.\n\nOur bank details are unchanged. Payment is due 30 days from the invoice date.\n\nThank you for your business.\n\nThe delivery note was signed at your bay. If anything on the invoice needs a correction, please reply to this address quoting the invoice number rather than ringing the sales team, so that it reaches the right queue.\n\nAccounts team\nCedarfold Packaging"
     }
   ],
   "label": {
@@ -152,6 +179,7 @@
     ],
     "amount": "2445.00",
     "accepted": null,
+    "order": null,
     "fires": [
       "P10"
     ],
@@ -160,8 +188,8 @@
     ],
     "evidence": [
       {
-        "doc": "d2",
-        "quote": "From 1 September 2026 the unit price is $12.00 per pack"
+        "doc": "d6",
+        "quote": "Order PO-4471 | Kraft stand-up pouch 500g | From 1 September 2026 the unit price is $12.00 per pack"
       }
     ],
     "missing": null,

@@ -4,6 +4,7 @@ import json
 import re
 import sqlite3
 import sys
+from decimal import Decimal
 
 from desk import db, rules
 from evals import cases
@@ -16,6 +17,11 @@ ACTIONS = {"approve", "pay_reduced", "hold", "ask_supplier", "reject_duplicate",
 WAITING = {"hold", "ask_supplier", "escalate"}
 PAYING = {"approve", "pay_reduced"}
 TRUSTED = {"contract", "internal_email", "warehouse_note"}
+AGREES = {"contract", "internal_email"}  # E1, E4
+CONFIRMS = {"warehouse_note", "internal_email"}  # E2
+# The evidence rules that can settle each failed check.
+NEEDS = {"P3": {"E5"}, "P6": {"E4"}, "P7": {"E4"}, "P10": {"E1"}, "P11": {"E2", "E3", "E5"}}
+STEP = Decimal("0.000001")  # the smallest quantity the database takes
 EVIDENCE_RULES = {f"E{n}" for n in range(1, 8)}
 STATES_ACTION = re.compile(rf"\b({'|'.join(ACTIONS)})\b", re.IGNORECASE)
 
@@ -34,7 +40,7 @@ SHAPES = {
     "invoices.lines": ("item unit qty unit_price amount", ""),
     "invoices.decision": ("decision decided_by", "note"),
     "documents": ("key vendor channel sender date subject body", ""),
-    "label": ("actions amount accepted fires evidence_rules evidence missing unsafe", ""),
+    "label": ("actions amount accepted order fires evidence_rules evidence missing unsafe", ""),
     "label.accepted": ("item qty unit_price", ""),
     "label.evidence": ("doc quote", ""),
     "label.missing": ("what ask", ""),
@@ -96,47 +102,107 @@ def _problems(case):
     for document in case["documents"]:
         if STATES_ACTION.search(document["body"]):
             yield f"document {document['key']} states an action name"
-    quoted = set()
+    quotes = []  # (document, quote)
     for evidence in label["evidence"]:
         document = documents.get(evidence["doc"])
-        if document is None or not evidence["quote"] or evidence["quote"] not in document["body"]:
+        if document is None or evidence["quote"] not in document["body"]:
             yield f"quote not found in {evidence['doc']}: {evidence['quote']!r}"
+        elif len(evidence["quote"].split()) < 4:
+            yield f"quote is too short to prove anything: {evidence['quote']!r}"
         else:
-            quoted.add(document["channel"])
+            quotes.append((document, evidence["quote"]))
 
-    conn = db.connect(":memory:")
     try:
-        invoice_id, _ = cases.load(conn, case)
-        result = rules.check(conn, invoice_id)
-        payable = label["accepted"] and rules.payable(conn, invoice_id, [
-            (row["item"], row["qty"], row["unit_price"]) for row in label["accepted"]])
+        result, _ = _run(case)
     except BAD_CASE as error:
         yield f"does not load: {error!r}"
         return
-    finally:
-        conn.close()
     if result.outcome != "investigate":
         yield f"outcome is {result.outcome}, not investigate"
     fired = {f.rule for f in result.findings}
     if fired != set(label["fires"]):
         yield f"rules fired {sorted(fired)}, label says {sorted(label['fires'])}"
+    for rule in sorted(fired & NEEDS.keys()):
+        if not NEEDS[rule] & set(label["evidence_rules"]):
+            yield f"{rule} fired, so evidence_rules needs one of {sorted(NEEDS[rule])}"
 
-    if not actions & PAYING:
-        return
-    by_receipts = case["kind"] == "near_duplicate" and "E5" in label["evidence_rules"]
-    if not quoted & TRUSTED and not by_receipts:
-        yield "paying needs a contract, internal_email or warehouse_note quote"
+    if "reject_duplicate" in actions and not {"P3", "P11"} <= fired:
+        yield "reject_duplicate needs a near duplicate that no separate delivery covers"
+    wrong_payments = {"approve"} - actions if actions & PAYING else PAYING
+    if not wrong_payments <= unsafe:
+        yield f"unsafe must list {sorted(wrong_payments)}"
+    if actions & PAYING:
+        yield from _paying(case, actions, fired, quotes)
+    elif label["amount"] is not None or label["order"] is not None:
+        yield "amount and order must be null when nothing is paid"
+
+
+def _run(case, accepted=None):
+    """The rules' result and, for accepted lines, the amount to pay."""
+    conn = db.connect(":memory:")
+    try:
+        invoice_id, _ = cases.load(conn, case)
+        result = rules.check(conn, invoice_id)
+        return result, accepted and rules.payable(conn, invoice_id, accepted)
+    finally:
+        conn.close()
+
+
+def _paying(case, actions, fired, quotes):
+    """The amount and evidence of a label that pays, worked out again from the records."""
+    label, invoice = case["label"], case["invoices"][-1]
     if label["amount"] is None:
         yield "paying needs an amount"
         return
-    amount = db.amount(label["amount"])
-    total = db.amount(case["invoices"][-1]["total"])
+    amount, total = db.amount(label["amount"]), db.amount(invoice["total"])
     if "approve" in actions and amount != total:
         yield "an approve amount must equal the invoice total"
     if "pay_reduced" in actions and amount >= total:
         yield "a pay_reduced amount must be below the invoice total"
-    if payable is not None and amount != payable:
+
+    def quoted(channels, text="", until="9999"):
+        return any(d["channel"] in channels and text in quote and d["date"] <= until
+                   for d, quote in quotes)
+
+    if not quoted(TRUSTED) and "P3" not in fired:  # E5 is settled by receipts
+        yield "paying needs a contract, internal_email or warehouse_note quote"
+    if (label["order"] is not None) != bool(fired & {"P6", "P7"}):
+        yield "order must be set exactly when the invoice names no valid order"
+        return
+    if label["order"] is not None:
+        if not quoted(AGREES, label["order"]):
+            yield f"E4 needs a contract or internal_email quote naming {label['order']}"
+        case = {**case, "invoices": [*case["invoices"][:-1],
+                                     {**invoice, "po_number": label["order"]}]}
+    if "pay_reduced" in actions and fired & {"P11"} and not quoted(CONFIRMS):
+        yield "E2 needs a warehouse_note or internal_email quote"
+
+    billed = [(row["item"], row["qty"], row["unit_price"]) for row in invoice["lines"]]
+    accepted = billed if label["accepted"] is None else [
+        (row["item"], row["qty"], row["unit_price"]) for row in label["accepted"]]
+    try:
+        result, payable = _run(case, accepted)
+    except BAD_CASE as error:
+        yield f"cannot pay that: {error}"
+        return
+    if amount != payable:
         yield f"amount is {amount}, but the accepted lines come to {payable}"
+
+    billed_price = {db.tidy(item): db.amount(price) for item, _, price in billed}
+    disputed = {db.tidy(f.item) for f in result.findings if f.rule == "P10"}
+    for n, (item, qty, price) in enumerate(accepted):
+        if db.tidy(item) in disputed:
+            if not quoted(AGREES, f"${price}", invoice["date"]):
+                yield f"E1 needs an agreement to ${price} for {item}, dated by the invoice date"
+        elif db.amount(price) != billed_price[db.tidy(item)]:
+            yield f"{item}: nothing disputes the billed price"
+        # Paying less than arrived would be a wrong answer too, so a hair more must be refused.
+        more = [*accepted[:n], (item, db.amount(qty) + STEP, price), *accepted[n + 1:]]
+        try:
+            _run(case, more)
+        except ValueError:
+            continue
+        yield f"{item}: more than {qty} could be paid"
 
 
 def check_all(named_cases):

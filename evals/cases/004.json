@@ -3,7 +3,7 @@
   "title": "Invoice without an order number, buyer names the order",
   "kind": "order_number",
   "difficulty": "medium",
-  "size": "short",
+  "size": "medium",
   "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on food and packaging goods.",
   "vendors": [
     {
@@ -76,65 +76,92 @@
     {
       "key": "d1",
       "vendor": "v1",
-      "channel": "supplier_email",
-      "sender": "billing@bluepine.example.com",
-      "date": "2026-08-13",
-      "subject": "Invoice BP-660",
-      "body": "Invoice attached. Sorry, the order number box came out blank on our side.\nCheers, Mo"
+      "channel": "contract",
+      "sender": "contracts@bluepine.example.com",
+      "date": "2026-03-01",
+      "subject": "Price schedule and terms 2026",
+      "body": "BLUEPINE DISPOSABLES - PRICE SCHEDULE 2026\nAgreed with Ourco Foods, 1 March 2026. Valid to 28 February 2027.\n\nPaper cup 4oz, sleeve of 50: $1.60\nPaper cup 8oz, sleeve of 50: $2.40\nPaper cup 12oz, sleeve of 50: $2.90\nPaper cup 16oz, sleeve of 50: $3.55\nSip lid 8oz, sleeve of 100: $2.20\nSip lid 12oz and 16oz, sleeve of 100: $2.45\nWooden stirrer, box of 1,000: $4.10\nNapkin, two ply, case of 2,000: $19.50\nBagasse clamshell small, pack of 125: $11.75\nBagasse clamshell large, pack of 125: $15.20\nCompostable fork, box of 500: $13.90\nCompostable spoon, box of 500: $13.40\nKraft takeaway bag small, bundle of 250: $14.20\nKraft takeaway bag large, bundle of 250: $19.80\nCup carrier, two hole, pack of 100: $8.60\nCup carrier, four hole, pack of 100: $11.30\nGreaseproof sheet 30cm, ream: $9.95\nDeli container 500ml with lid, case of 200: $24.75\n\nTerms\n1. Delivery $25 per order.\n2. Orders placed before noon on a Monday are normally despatched the following week; printed or unstocked lines take longer.\n3. Invoices are raised on despatch and are payable within 30 days.\n4. Invoices should carry the Ourco order number. Where it is missing, Ourco will match the invoice internally before payment.\n5. Shortages or crushed cartons must be reported within two working days of delivery.\n6. Prices may be changed on 60 days' written notice and only by a new signed schedule.\n7. Cartons may be returned unopened within 14 days, less a restocking charge of 10 per cent. Printed lines cannot be returned.\n8. The supplier will keep a buffer of standard sizes but does not guarantee stock of any line.\n9. Contact the order desk for orders and billing for invoice queries; sales staff cannot amend an invoice."
     },
     {
       "key": "d2",
       "vendor": "v1",
-      "channel": "internal_email",
-      "sender": "sam.ortiz@ourco.example.com",
-      "date": "2026-08-14",
-      "subject": "Re: BP-660 has no PO",
-      "body": "That's mine. BP-660 is for the 8oz cups on PO-5120, the ones for the market stall.\nPO-5133 is the 12oz order and hasn't shipped.\nSam"
+      "channel": "supplier_email",
+      "sender": "mo@bluepine.example.com",
+      "date": "2026-07-29",
+      "subject": "Compostable lids",
+      "body": "Hi both,\n\nWe now stock compostable lids to fit the 8oz and 12oz cups. They are a slightly tighter fit than the standard sip lid, and the baristas at another of our customers like them a lot. Want a sample box? No charge and no obligation.\n\nSeparately, we have had a price letter from our pulp supplier. Nothing changes on your schedule, which runs to February, but I would rather you heard it from me than read it in a trade newsletter.\n\nAlso congrats on the second stall! I walked past on Saturday and the queue was impressive.\n\nCheers,\nMo"
     },
     {
       "key": "d3",
       "vendor": "v1",
       "channel": "internal_email",
-      "sender": "priya.nair@ourco.example.com",
-      "date": "2026-08-14",
-      "subject": "BP-660 has no PO",
-      "body": "Whose is this Bluepine one? No order number on it.\nMaybe the big cups?"
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-08-05",
+      "subject": "12oz cups for the autumn",
+      "body": "Priya,\n\nOrdered 150 sleeves of the 12oz from Bluepine on PO-5133, $2.90 each plus the usual $25. Lead time is about three weeks because they are waiting on stock, so do not expect them before the end of the month.\n\nThese are for the autumn drinks menu. The stalls are still on 8oz only until then.\n\nI went with the bigger size after counting last Saturday: roughly one drink in five was someone asking for a large. If that keeps up we will need more than 150 before Christmas, and I would rather order twice than have boxes under the stairs.\n\nAlso, can someone tell me where the sample lids went?\n\nSam"
     },
     {
       "key": "d4",
       "vendor": "v1",
       "channel": "warehouse_note",
       "sender": "dock@ourco.example.com",
-      "date": "2026-08-12",
-      "subject": "Bluepine cups in",
-      "body": "150 sleeves of 8oz cups received, PO-5120.\nStacked by the window for now."
+      "date": "2026-08-14",
+      "subject": "Dock log, week of 10 August",
+      "body": "DOCK LOG - week commencing Mon 10 August\n\nMon 10  08:05  Dairy, chilled, 6 crates.\nMon 10  11:30  Coffee beans, PO-5101, 12 sacks, fine.\nTue 11  09:10  Jar lids, 2 cartons. One carton dented, contents checked, fine.\nTue 11  15:00  Pallet collection.\nWed 12  10:25  Bluepine. 150 sleeves of 8oz cups received, PO-5120. Three large cartons, stacked by the window for now because racking D is full.\nWed 12  13:40  Cleaning supplies.\nThu 13  07:50  Dairy, chilled, 5 crates.\nThu 13  12:10  Parcel for Sam, left on the office desk.\nFri 14  09:35  Sugar, 15 sacks.\nFri 14  14:20  Nothing else expected, bay swept and locked.\n\nStock walk on Friday: napkins fine, stirrers low, bin liners two rolls left. Please tell me if you take the last one of anything.\n\nNote to all: please do not leave the stall trolleys in front of the roller door.\nLee"
     },
     {
       "key": "d5",
       "vendor": "v1",
-      "channel": "internal_email",
-      "sender": "sam.ortiz@ourco.example.com",
-      "date": "2026-08-05",
-      "subject": "12oz cups",
-      "body": "Ordered 150 sleeves of 12oz on PO-5133.\nLead time is about three weeks."
+      "channel": "supplier_email",
+      "sender": "billing@bluepine.example.com",
+      "date": "2026-08-13",
+      "subject": "Invoice BP-660",
+      "body": "Hello,\n\nInvoice BP-660 attached for cups delivered this week. Sorry, the order number box came out blank on our side. Our system dropped it when the order was re-keyed and I did not notice until it had gone.\n\nIf you need it re-issued let me know, otherwise please just match it your end.\n\nWhile I am writing: our bank holiday dispatch cut-off moves to the Wednesday at the end of the month, so anything you want before the long weekend needs to be in early. The order desk can tell you what is on the shelf.\n\nCheers,\nMo\nBluepine Disposables, Billing"
     },
     {
       "key": "d6",
       "vendor": "v1",
-      "channel": "contract",
-      "sender": "contracts@bluepine.example.com",
-      "date": "2026-03-01",
-      "subject": "Price schedule 2026",
-      "body": "Paper cup 8oz, sleeve of 50: $2.40. Paper cup 12oz, sleeve of 50: $2.90.\nDelivery $25 per order."
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-08-17",
+      "subject": "FW: BP-660 has no PO",
+      "body": "Dee,\n\nPassing the whole thread so finance has it with the invoice. It sat in my inbox over the weekend, sorry. I have not asked Mo for a re-issue.\n\nPriya\n\n-----Original Message-----\nFrom: Priya Nair\nSent: Monday 17 August, 09:02\nTo: Sam Ortiz\n\nThanks. While I have you, are the stalls all right for lids? Someone said they were down to one box.\n\n-----Original Message-----\nFrom: Sam Ortiz\nSent: Friday 14 August, 16:48\nTo: Priya Nair\n\nThat's mine. BP-660 is for the 8oz cups on PO-5120, the ones for the market stall.\nPO-5133 is the 12oz order and hasn't shipped.\nSam\n\n-----Original Message-----\nFrom: Priya Nair\nSent: Friday 14 August, 11:15\nTo: Sam Ortiz\n\nWhose is this Bluepine one? BP-660, $385, no order number anywhere on it. I have two of theirs on my list from this summer and I do not want to guess. Maybe the big cups?"
     },
     {
       "key": "d7",
       "vendor": "v1",
       "channel": "supplier_email",
+      "sender": "orders@bluepine.example.com",
+      "date": "2026-08-07",
+      "subject": "Acknowledgement of your 12oz order",
+      "body": "Thank you for order PO-5133: 150 sleeves of paper cup 12oz at $2.90, delivery $25.\n\nThe 12oz line is on back order with our converter. Our current estimate for despatch is the week of 24 August. We will email a delivery date once the cartons are booked in here.\n\nWe are sorry for the wait. The converter has had a fault on the printing line that feeds our 12oz size, and we would rather send good cups late than poor ones on time.\n\nNothing has left our warehouse against this order so far, and nothing will be invoiced until it does.\n\nIf you need a partial shipment sooner, reply to this message and we will see what can be spared.\n\nFor reference, orders of standard 8oz stock are unaffected by the back order and are shipping on the usual cycle. Delivery drivers will ring the bay bell; if nobody answers within ten minutes the cartons go back on the van and a second delivery charge applies.\n\nBluepine Order Desk"
+    },
+    {
+      "key": "d8",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-08-10",
+      "subject": "Notes: market stall planning, Monday 10 August",
+      "body": "Stall planning, Mon 10 August\nPresent: Sam, Priya, Jo\n\n- Second stall is selling about 90 hot drinks on a Saturday, more than the first one did at the start.\n- Jo wants a proper cup count at close each Saturday so we stop running out. Agreed, Jo to print a tally sheet.\n- Lids: the compostable samples are tighter. Try them for two weekends before deciding anything.\n- Napkins are fine, we have nearly a full case.\n- Autumn menu moves some drinks to the bigger cup. Price board needs redoing.\n- Pitch fee for September is due on the 25th. Sam to send it to the market office.\n- The gazebo weights are cracked. Replace before the wind picks up.\n- Jo asked for a second cash float; agreed, $80 in coins.\n- Takings were up on the previous Saturday, mostly iced drinks. Ice was the limit, not cups.\n- Next meeting after the autumn menu is printed.\n- Card reader battery died at 2pm last week. Priya to buy a spare."
+    },
+    {
+      "key": "d9",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@bluepine.example.com",
+      "date": "2026-08-03",
+      "subject": "Statement, July 2026",
+      "body": "BLUEPINE DISPOSABLES - STATEMENT AT 31 JULY 2026\n\nBP-581  8 May     PO-4902  Napkins, stirrers      $142.60  paid\nBP-604  12 June   PO-4988  8oz cups, 100 sleeves  $265.00  paid\nBP-633  10 July   PO-5041  Sip lids, clamshells   $318.45  paid\n\nBalance: $0.00\n\nPayments received: 5 June $142.60, 10 July $265.00, 31 July $318.45.\n\nCredit limit: $2,500. Available: $2,500.\nIf you pay by transfer, allow two working days for it to show.\n\nThank you. Please use the invoice number as your payment reference."
+    },
+    {
+      "key": "d10",
+      "vendor": "v1",
+      "channel": "supplier_email",
       "sender": "mo@bluepine.example.com",
-      "date": "2026-07-29",
-      "subject": "Compostable lids",
-      "body": "We now stock compostable lids. Want a sample box?\nAlso congrats on the second stall!"
+      "date": "2026-08-18",
+      "subject": "Re: cartons",
+      "body": "Hi Sam,\n\nYou asked about carton sizes for your shelving. The 8oz cartons are roughly 60 x 40 x 45cm and the 12oz ones are a bit taller at about 52cm, so check your racking before the autumn delivery.\n\nWe can also pack in half cartons if that is easier for the stalls, same price per sleeve.\n\nOn the lids question, the samples went out by parcel at the start of the month, so they should be somewhere near your desk. Tell me what the baristas think when they have used them on a busy day, not just a quiet one.\n\nMo"
     }
   ],
   "label": {
@@ -143,6 +170,7 @@
     ],
     "amount": "385.00",
     "accepted": null,
+    "order": "PO-5120",
     "fires": [
       "P6"
     ],
@@ -151,7 +179,7 @@
     ],
     "evidence": [
       {
-        "doc": "d2",
+        "doc": "d6",
         "quote": "BP-660 is for the 8oz cups on PO-5120"
       }
     ],

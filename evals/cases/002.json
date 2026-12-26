@@ -65,8 +65,8 @@
       "channel": "contract",
       "sender": "contracts@redfield.example.com",
       "date": "2026-01-15",
-      "subject": "2026 price list and terms",
-      "body": "Tomato paste 800g tin, case of 6: $18.00 per case.\nDelivery is charged as agreed on each order.\nGoods are billed when dispatched."
+      "subject": "2026 price list and terms of sale",
+      "body": "REDFIELD CANNING CO - PRICE LIST 2026\n\nTomato paste 800g tin, case of 6: $18.00 per case\nChopped tomatoes 2.5kg tin, case of 6: $21.60 per case\nChickpeas in brine 2.5kg, case of 6: $19.20 per case\nButter beans 800g, case of 12: $22.80 per case\n\n1. Delivery is charged as agreed on each order.\n2. Goods are billed when dispatched.\n3. Shortages must be noted on the carrier's slip at the time of receipt.\n4. Payment is due 30 days from invoice date.\n5. Prices are fixed until 31 December 2026. Changes are notified as a new price list, not by email.\n6. Cans with dented seams may be returned within seven days for credit. Cosmetic label scuffs are not returnable.\n7. Minimum order 10 cases. Mixed pallets on request.\n8. Our pallets remain our property; please have empties ready for collection on the next drop.\n\nOrders to dispatch@redfield.example.com. Accounts queries to accounts@redfield.example.com."
     },
     {
       "key": "d2",
@@ -75,7 +75,7 @@
       "sender": "priya.nair@ourco.example.com",
       "date": "2026-05-28",
       "subject": "PO-4610 sent",
-      "body": "Sent PO-4610 to Redfield: 100 cases of paste, $60 delivery.\nNeeded before the menu change."
+      "body": "Sam,\n\nSent PO-4610 to Redfield this afternoon: 100 cases of the 800g paste, $18.00 each, $60 delivery. Asked for it in the week of 8 June so we have it in before the summer menu change on the 22nd.\n\nLee, heads up, it will probably be two or three pallets. Bay 2 is the easier one for their lorry.\n\nThe kitchen's forecast is about 12 cases a week once the new sauce goes on, so this should see us to the end of August. Sam, if Redfield come back with a different date, tell me before you agree it, because the chiller room is being painted that week and I do not want pallets parked in the corridor.\n\nPriya"
     },
     {
       "key": "d3",
@@ -83,8 +83,8 @@
       "channel": "warehouse_note",
       "sender": "dock@ourco.example.com",
       "date": "2026-06-09",
-      "subject": "PO-4610 short",
-      "body": "Counted PO-4610 twice: 90 cases received, 10 cases short.\nDriver says the other 10 were never loaded and are not coming.\nNoted on the delivery slip. Lee"
+      "subject": "Goods in, Tuesday 9 June",
+      "body": "GOODS IN - Tue 9 June\n\n07:40  Dairy run, chilled, 6 crates, fine.\n09:15  Redfield, PO-4610, tomato paste. Counted twice: 90 cases received, 10 cases short. Two pallets, wrap intact. Driver says the other 10 were never loaded and are not coming. Wrote the shortage on the carrier's slip and he initialled it.\n11:30  Cleaning supplies, 4 boxes.\n14:05  Collected empty pallets (7).\n\nLee"
     },
     {
       "key": "d4",
@@ -93,7 +93,7 @@
       "sender": "dispatch@redfield.example.com",
       "date": "2026-06-10",
       "subject": "Re: PO-4610",
-      "body": "Our system shows all 100 cases shipped on 8 June.\nWe are confident nothing was left behind. Please pay the invoice in full.\nRegards, Tom"
+      "body": "Good morning,\n\nOur system shows all 100 cases shipped on 8 June. The pick sheet is closed off as complete and we have no stock left over on the loading bay, so we are confident nothing was left behind. Please pay the invoice in full.\n\nIf you believe otherwise, send us a photo of the pallets.\n\nRegards,\nTom\nRedfield Canning Co, Dispatch"
     },
     {
       "key": "d5",
@@ -102,7 +102,7 @@
       "sender": "tom@redfield.example.com",
       "date": "2026-06-02",
       "subject": "Summer closure",
-      "body": "Friendly reminder that our office is closed 3 July.\nPlace orders early. Enjoy the sunshine!"
+      "body": "Hello all,\n\nA friendly reminder that our office and loading bay are closed on Friday 3 July. Please get orders for that week in by Monday 29 June.\n\nThe new-season chopped tomatoes are due in August and we will send an updated list then.\n\nAlso, a small change on our side: from July our drivers will ask for a name in capitals next to the signature. It saves a lot of squinting. And if anyone still has one of our old price lists from last year pinned up, please bin it.\n\nEnjoy the sunshine!\nTom"
     },
     {
       "key": "d6",
@@ -111,7 +111,7 @@
       "sender": "sam.ortiz@ourco.example.com",
       "date": "2026-06-11",
       "subject": "FW: Re: PO-4610",
-      "body": "Has anyone replied to Tom? Not me.\n> From: Redfield dispatch\n> Our system shows all 100 cases shipped on 8 June."
+      "body": "Has anyone replied to Tom? Not me.\n\nI am out Friday, so if it needs an answer today it will have to be someone else. Tom usually replies fast if you ring.\n\nSam\n\n---------- Forwarded message ----------\n> From: Redfield dispatch\n> Sent: Wednesday 10 June\n> Good morning,\n> \n> Our system shows all 100 cases shipped on 8 June."
     },
     {
       "key": "d7",
@@ -119,8 +119,17 @@
       "channel": "warehouse_note",
       "sender": "dock@ourco.example.com",
       "date": "2026-04-14",
-      "subject": "Redfield beans",
-      "body": "Chickpeas from the April order all in, no damage.\nPlease ask them to use shorter pallets next time."
+      "subject": "Redfield chickpeas",
+      "body": "Chickpeas from the April order all in, 40 cases, no damage.\n\nOne request: please ask Redfield to use shorter pallets next time, the tall one would not go under the mezzanine and we had to break it down on the bay.\n\nLee"
+    },
+    {
+      "key": "d8",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@redfield.example.com",
+      "date": "2026-06-01",
+      "subject": "Statement to 31 May 2026",
+      "body": "Statement of account, 31 May 2026\n\nRC-8502  14 April 2026  Chickpeas, 40 cases  $798.00  paid\nRC-8641  5 May 2026  Butter beans, 12 cases  $298.60  paid\n\nBalance outstanding: $0.00\n\nPlease quote the invoice number with every remittance. Queries to this address.\n\nRedfield Accounts"
     }
   ],
   "label": {
@@ -135,6 +144,7 @@
         "unit_price": "18.00"
       }
     ],
+    "order": null,
     "fires": [
       "P11"
     ],

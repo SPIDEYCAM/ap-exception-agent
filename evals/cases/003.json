@@ -3,7 +3,7 @@
   "title": "No delivery record at all",
   "kind": "no_receipt",
   "difficulty": "hard",
-  "size": "short",
+  "size": "long",
   "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on food and packaging goods.",
   "vendors": [
     {
@@ -76,74 +76,137 @@
     {
       "key": "d1",
       "vendor": "v1",
-      "channel": "internal_email",
-      "sender": "priya.nair@ourco.example.com",
-      "date": "2026-10-01",
-      "subject": "Oil order",
-      "body": "Raised PO-4725 with Larkspur for 40 cans of olive oil.\nThey quoted delivery for week of 12 October."
+      "channel": "contract",
+      "sender": "contracts@larkspur.example.com",
+      "date": "2026-01-20",
+      "subject": "Supply terms 2026, Larkspur Foods and Ourco",
+      "body": "LARKSPUR FOODS - TERMS OF SUPPLY, 2026\n\nThis agreement is made on 20 January 2026 between Larkspur Foods (\"Larkspur\") and Ourco Foods (\"the Customer\"). It governs every purchase order the Customer places with Larkspur until 31 December 2026.\n\nBackground. The Customer runs a cafe and a market catering business and has bought oils and pantry goods from Larkspur since 2023. The parties wish to put the terms on which they have been trading into one document, to fix prices for the 2026 harvest, and to make clear how goods are ordered, received and paid for. Earlier quotations and price lists are replaced by this agreement from the date of signature.\n\nPART A - DEFINITIONS\n\n1.1 \"Order\" means a numbered purchase order issued by the Customer and accepted by Larkspur.\n1.2 \"Goods\" means the products listed in the Price Schedule, and any other product Larkspur agrees in writing to supply.\n1.3 \"Working day\" means Monday to Friday, excluding public holidays.\n1.4 \"Delivery point\" means the Customer's loading bay, unless an order states another place.\n\nPART B - ORDERS\n\n2.1 Each order states the goods, quantity, unit, unit price and delivery charge.\n2.2 Larkspur confirms an order within two working days. A confirmation may propose a delivery week. A proposed week is an estimate and not a guarantee.\n2.3 The Customer may cancel an order in writing up to five working days before the proposed week at no cost. After that, a cancellation fee of 10 per cent of the goods value applies.\n2.4 Substitutions are made only with the Customer's written consent.\n2.5 Minimum order value is $150 before delivery.\n\nPART C - DELIVERY\n\n3.1 Deliveries are made between 08:00 and 16:00 on working days.\n3.2 The driver presents a delivery note in two copies. The receiving person checks the count against the note, signs both, and prints their name.\n3.3 Where nobody is able to check the goods, the driver records this on the note. A note recorded in that way does not show that the quantity was checked.\n3.4 Shortages and visible damage are written on the delivery note before signature and reported to Larkspur within 48 hours.\n3.5 Risk passes on delivery at the delivery point. Title passes on payment.\n3.6 Returnable cans and crates remain the property of Larkspur and are collected on the following delivery.\n\nPART D - PRICES AND PAYMENT\n\n4.1 Prices are those in the Price Schedule unless a signed amendment states otherwise.\n4.2 Prices exclude delivery. The delivery charge is the one stated on the order.\n4.3 Invoices are raised on despatch and quote the order number.\n4.4 Payment is due 30 days after delivery.\n4.5 A disputed amount is notified in writing with reasons. Undisputed amounts are paid on time.\n4.6 Changes to bank details are confirmed only by telephone to a number already held on file, and never by email alone.\n\nPART E - QUALITY\n\n5.1 Olive oils are cold extracted and supplied with a batch certificate stating harvest year, free acidity and peroxide value.\n5.2 Oils are stored and transported away from direct sunlight and above 10 degrees Celsius.\n5.3 Vinegars are supplied at not less than 6 per cent acidity.\n5.4 A recall notice is acted upon the same day by both parties.\n5.5 Best-before dates are at least nine months from delivery for oils and twelve for vinegars.\n\nPART F - GENERAL\n\n6.1 Neither party is liable for delay caused by events outside its reasonable control, including weather, road closure and failure of a carrier. The party affected tells the other promptly.\n6.2 Either party may end this agreement on 30 days' written notice.\n6.3 This agreement is the whole agreement. Representations made by sales staff do not vary it.\n6.4 Neither party may assign this agreement without consent.\n6.5 The agreement is governed by the law of the Customer's place of business.\n\nPART G - PACKAGING, RETURNS AND CLAIMS\n\n7.1 Oils and vinegars in 5L size are supplied in cans, four to a layer, on a shared pallet unless a full pallet is ordered.\n7.2 Pallets are exchanged one for one where the Customer has sound empties available. Otherwise they are left and collected later without charge.\n7.3 Damaged cans are photographed with the batch code visible and reported within 48 hours. Larkspur may credit or replace at its choice.\n7.4 A claim for taste or quality is made within fourteen days of opening and is accompanied by a sealed sample from the same batch where one remains.\n7.5 Goods ordered in error may be returned unopened within seven days, at the Customer's cost, less a handling charge of $20.\n7.6 Credits are applied to the next invoice unless the Customer asks in writing for repayment.\n\nPART H - SEASONAL SUPPLY\n\n8.1 New harvest oil is released from late November. Larkspur gives notice before the changeover.\n8.2 Prices in the Price Schedule are fixed for the current harvest and are not changed for orders placed before 31 December 2026.\n8.3 If the harvest is short, Larkspur may allocate stock in proportion to each customer's purchases over the previous twelve months, and will say so before accepting an order.\n8.4 Samples are provided free on reasonable request and are not goods for the purposes of this agreement.\n\nPART I - RECORDS AND CONTACTS\n\n9.1 Each party names a person for orders and a person for accounts, and tells the other when either changes.\n9.2 Orders: the order desk at orders@larkspur.example.com. Accounts: accounts@larkspur.example.com. Commercial: the director.\n9.3 Customer orders: purchasing. Customer receiving: the dock lead. Customer invoices: finance.\n9.4 Each party keeps records of orders, deliveries and payments for at least two years.\n9.5 A request for records under this agreement is answered within five working days, or with a reason why it cannot be.\n\nPRICE SCHEDULE\n\nOils\nExtra virgin olive oil 250ml bottle: $3.85\nExtra virgin olive oil 750ml bottle: $8.40\nExtra virgin olive oil 5L: $32.00 per can\nPure olive oil 5L: $24.50 per can\nLemon-infused olive oil 250ml: $4.60\nBasil-infused olive oil 250ml: $4.60\nRapeseed oil 5L: $14.75\nSunflower oil 20L drum: $31.90\nSesame oil 1L: $9.20\n\nVinegars\nWhite wine vinegar 5L: $9.00 per can\nRed wine vinegar 5L: $9.40 per can\nCider vinegar 5L: $10.20 per can\nBalsamic vinegar 5L: $22.80 per can\nSherry vinegar 1L: $7.65\n\nPreserves and pantry\nGreen olives, pitted, 3kg tub: $18.30\nBlack olives, whole, 3kg tub: $17.10\nSun-dried tomatoes in oil, 2kg jar: $21.55\nCapers in salt, 1kg: $11.90\nAnchovy fillets, 720g tin: $16.45\nArtichoke hearts, 2.5kg tin: $13.60\nRoasted red peppers, 2.6kg jar: $12.95\nWholegrain mustard, 5kg pail: $19.75\nSea salt flakes, 1.4kg box: $8.15\nDried oregano, 500g: $7.30\n\nSigned for Larkspur Foods: R. Aldana, Director\nSigned for Ourco Foods: P. Nair, Purchasing"
     },
     {
       "key": "d2",
       "vendor": "v1",
-      "channel": "warehouse_note",
-      "sender": "dock@ourco.example.com",
-      "date": "2026-10-06",
-      "subject": "Larkspur delivery PO-4698",
-      "body": "24 cans vinegar received on PO-4698, all good.\nLee"
+      "channel": "contract",
+      "sender": "contracts@larkspur.example.com",
+      "date": "2026-03-17",
+      "subject": "Addendum 1: delivery arrangements and proof of receipt",
+      "body": "ADDENDUM 1 TO THE TERMS OF SUPPLY, 2026\n\nSigned on 17 March 2026 following the Customer's request to tidy up how goods are received.\n\n1. Purpose. This addendum adds to Part C of the terms. It changes no price.\n2. Delivery slot. Larkspur will give a half-day slot by 16:00 on the working day before delivery where its carrier provides one.\n3. Access. Drivers use the rear door and ring the bell. If the rear door is out of service, the Customer tells Larkspur and names another entrance.\n4. Who may receive. Goods may be received by the Customer's dock staff or by a manager the Customer names. Kitchen and front-of-house staff may accept goods only if dock staff are absent, and must say so on the note.\n5. Delivery note. The signed note carries the printed name, the date and the time of arrival and the number of units counted.\n6. Proof of delivery. Larkspur keeps the signed note or an electronic image of it for twelve months and supplies a copy on request within five working days.\n7. Disputes. Where the parties differ about whether goods arrived, each makes its records available. A carrier's tracking entry showing a vehicle at the address is evidence of a visit, not of what was handed over.\n8. Credit. Larkspur credits any quantity it cannot show was handed over.\n9. Cans and crates. A count of returnable cans collected is written on the note at the same time.\n\n10. Named receivers. At the date of signing the Customer names its dock lead and its purchasing lead as receivers, with the head chef for chilled and fresh goods only. Changes are sent in writing to the order desk.\n11. Agency and temporary staff. Temporary dock staff may receive goods under clause 4 if they print their name and write \"agency\" beside it.\n12. Partial deliveries. Where only part of an order is carried, the note states the number carried and the balance is confirmed in writing with a new proposed week. Larkspur invoices only what it despatches.\n13. Refused deliveries. Goods refused at the door for damage are recorded with the reason on both copies. A refusal is not a cancellation of the order.\n14. Review. The parties will look at this addendum again when the delivery carrier changes.\n\nSigned for Larkspur Foods: R. Aldana\nSigned for Ourco Foods: P. Nair"
     },
     {
       "key": "d3",
       "vendor": "v1",
       "channel": "supplier_email",
-      "sender": "orders@larkspur.example.com",
-      "date": "2026-10-14",
-      "subject": "Invoice LF-1043 and delivery",
-      "body": "Invoice attached.\nYour goods were delivered on Monday and signed for at the back door.\nKind regards, Dana"
+      "sender": "dana@larkspur.example.com",
+      "date": "2026-09-22",
+      "subject": "Harvest update",
+      "body": "Hello everyone,\n\nI am just back from two weeks with our growers and wanted to share the good news before the order desk gets busy. The new harvest is looking lovely this year. The early olives are clean, the groves had rain at the right time and the pressing crew are cheerful, which is always the best sign. We expect the first oil from the new season in late November, with a peppery finish that should suit dipping and dressings.\n\nA few practical notes while I have your attention.\n\nThe current season's 5L cans are still in good supply, so there is no need to stock up in a hurry. If you do want to lay in oil before the changeover, the price on your schedule applies and we will not move it before the end of the year.\n\nSamples of the new oil will be available on request from early December. I would love to hear what your chefs think before we fix the labels.\n\nWe have also started using a lighter can with a better pouring spout. Same five litres, a little less metal, and no more drips down the side of the shelf. The first pallets will carry both types while we use up stock.\n\nI also want to say a word about the growers, because it is easy to forget they exist between a price list and an invoice. The family we buy the early-harvest oil from had a fire near the top terraces in August. Nobody was hurt and the trees on the lower slopes are fine, but they lost a shed and two nets. We have sent a little help. If you would like to add a line to the card, send it to me by Friday week.\n\nFor anyone who likes numbers, the certificates on this year's oil showed free acidity well under the limit on every batch, and the peroxide values were the best we have had in four years. The certificates travel with the delivery and we can email copies on request.\n\nWe will be at the regional food show on 24 and 25 November if anyone fancies a day out. I have a few tickets. Our stand will have the new oil, the sherry vinegar and, against my better judgement, a chocolate and olive oil cake that Tom in the warehouse insists is a triumph.\n\nOne practical request. When cans are empty, please replace the cap before putting them in the cage. An open can attracts wasps in September and the driver has strong feelings about it.\n\nA short recipe, since you always ask: warm a little of the oil with a strip of lemon peel and a crushed bay leaf, let it sit for an hour, and spoon it over white beans while they are still hot. It costs almost nothing and people think you have been busy all day.\n\nOn the vinegar side, the cider vinegar has had a slow summer and I have some to spare if you have a use for it.\n\nAnd, on a personal note, how is the new cafe doing? Last time we spoke you were choosing between two shades of green for the front, and I voted for the darker one.\n\nWarm regards,\nDana\nLarkspur Foods"
     },
     {
       "key": "d4",
       "vendor": "v1",
       "channel": "internal_email",
-      "sender": "sam.ortiz@ourco.example.com",
-      "date": "2026-10-15",
-      "subject": "FW: Invoice LF-1043 and delivery",
-      "body": "Did this turn up? I was off Monday.\n> From: Dana\n> Your goods were delivered on Monday and signed for at the back door."
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-10-01",
+      "subject": "Oil order",
+      "body": "Sam, Lee,\n\nRaised PO-4725 with Larkspur this morning for 40 cans of extra virgin olive oil, 5L, at the schedule price of $32.00, with $55 delivery. That takes us through to the new harvest.\n\nThey quoted delivery for week of 12 October. I asked for a morning slot and they said they would let us know the day before, which is what the addendum says anyway.\n\nSome notes so nobody is surprised:\n\n- The cans are heavy, about 4.8kg each, so please stack no more than four high.\n- Dry store shelf 3 was cleared last week for this. If it has filled up again, say so.\n- Kitchen say they have roughly enough to get to the 16th if the salad orders stay as they are, so this is not urgent but it is not optional either.\n- There is also the vinegar on PO-4698, which should be here first.\n\nIf the driver turns up while Lee is out, whoever takes it in needs to count the cans, write the number on the note and email me a photo the same day. I mean that.\n\nPriya\n\n> From: Sam\n> Sent: Wednesday 30 September\n> We are down to the last few cans in the dry store. Can you order before the weekend?\n>\n> Also Ana has been asking whether we can have the same oil as last year rather than the blend we tried in spring. The blend was cheaper but she says it goes flat in the dressing, and she would rather pay the extra. I said I would pass it on.\n>\n> One more thing: the last Larkspur driver left the empties behind because nobody told him which pile was ours. Can we label the cage?"
     },
     {
       "key": "d5",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "orders@larkspur.example.com",
+      "date": "2026-10-02",
+      "subject": "Order confirmation PO-4725",
+      "body": "Dear Priya,\n\nThank you for your order. We confirm the following.\n\nYour reference: PO-4725\nProduct: Extra virgin olive oil 5L\nQuantity: 40 cans\nUnit price: $32.00\nGoods value: $1,280.00\nDelivery: $55.00\nProposed delivery: week of 12 October\nDelivery point: your loading bay, rear door\n\nFor your records, the cancellation and change terms in clause 2.3 apply. Substitutions will not be made without your written consent. We have 40 cans reserved from current-harvest stock, batch details to follow on the certificate with the goods. Cans are the new lighter type where stock allows and may be mixed with the older type on the same pallet; contents and price are the same.\n\nIf you would like the empties from the previous order collected on the same visit, stack them by the door and the driver will count them onto the note.\n\nA few things to note. Our carrier for your area now runs a mixed route, so it will give us a day rather than a time. Please make sure the rear door is in working order, or tell us the entrance to use. As the addendum requires, the driver will ask for a printed name as well as a signature.\n\nThe vinegar on your earlier order PO-4698 is being picked today and should reach you early next week.\n\nIf anything above is wrong, reply before 6 October and we will correct it.\n\nOur bank details are unchanged and are printed on your file copy of the terms. If anyone writes to you saying otherwise, treat it as suspect and ring us.\n\nKind regards,\nOrder desk\nLarkspur Foods"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-10-09",
+      "subject": "Dock sheets, 7 September to 9 October",
+      "body": "DOCK LOG - 7 September to 9 October\n\nWEEK OF 7 SEPTEMBER (carried over, filed late)\nMon 7 Sep   10:10  Public holiday, bay shut except for bread at 07:30.\nTue 8 Sep   08:15  Dairy, chilled, 8 crates, double order after the holiday.\nTue 8 Sep   11:40  Rice, PO-4588, 15 sacks, counted.\nWed 9 Sep   09:20  Takeaway packaging, 6 cartons.\nWed 9 Sep   14:30  Fire extinguisher service, engineer signed in at the desk.\nThu 10 Sep  08:05  Fruit and veg, 15 boxes.\nThu 10 Sep  12:45  Sun-dried tomatoes and pantry goods, mixed, checked against note.\nFri 11 Sep  07:55  Dairy, chilled, 5 crates.\nFri 11 Sep  15:20  Empty crates and two gas cylinders collected.\n\nWEEK OF 14 SEPTEMBER (carried over, filed late)\nMon 14 Sep  08:05  Dairy, chilled, 6 crates, temperature 4C.\nMon 14 Sep  13:45  Office chairs, 2, signed by Jo.\nTue 15 Sep  09:30  Flour, PO-4611, 20 sacks, all sound.\nTue 15 Sep  14:00  Cardboard collection.\nWed 16 Sep  07:50  Fruit and veg, 12 boxes, one box of herbs wilted, photographed.\nWed 16 Sep  11:25  Dry goods, mixed pallet, 9 lines, checked against the note.\nThu 17 Sep  08:40  Bread trays returned.\nThu 17 Sep  12:10  Cleaning chemicals, 4 drums, stored in cage.\nFri 18 Sep  09:15  Fish, on ice, 3 boxes.\nFri 18 Sep  15:40  Pallet collection, 11 pallets.\n\nWEEK OF 21 SEPTEMBER\nMon 21 Sep  08:00  Dairy, chilled, 6 crates.\nMon 21 Sep  10:35  Coffee, PO-4622, 14 sacks, fine.\nTue 22 Sep  07:55  Takeaway packaging, 7 cartons.\nTue 22 Sep  13:20  Jar lids returned to supplier, wrong size, driver signed.\nWed 23 Sep  09:05  Frozen goods, 2 cages.\nWed 23 Sep  16:10  Waste oil drum collected by recycler.\nThu 24 Sep  08:30  Sugar, PO-4480, first part, 10 sacks.\nThu 24 Sep  11:50  Courier, spare parts for the dishwasher, taken straight to maintenance.\nFri 25 Sep  08:10  Bread trays returned.\nFri 25 Sep  14:05  Dry store tidied. Cans of vinegar consolidated onto shelf 2.\n\nWEEK OF 28 SEPTEMBER\nMon 28 Sep  07:45  Dairy, chilled, 6 crates, temperature 3C.\nMon 28 Sep  11:20  Dry goods: flour, PO-4650, 30 sacks. One sack split, photographed, set aside.\nMon 28 Sep  15:10  Courier, two parcels for the office.\nTue 29 Sep  08:30  Bread trays returned.\nTue 29 Sep  10:05  Coffee, PO-4661, 16 sacks, all sound.\nTue 29 Sep  14:40  Waste collection, cardboard and glass.\nWed 30 Sep  07:55  Dairy, chilled, 5 crates.\nWed 30 Sep  12:30  Cleaning supplies, stored in cage.\nWed 30 Sep  13:15  Rear door bell not ringing reliably. Reported to facilities.\nThu 1 Oct   09:40  Takeaway packaging, 9 cartons, two crushed corners, contents fine.\nThu 1 Oct   11:00  Fish, on ice, 2 boxes, straight to chiller.\nThu 1 Oct   15:35  Empty crates to bread supplier.\nFri 2 Oct   08:10  Fruit and veg, 14 boxes. One box of tomatoes soft, sent back.\nFri 2 Oct   10:50  Sugar, PO-4480, final part, 10 sacks.\nFri 2 Oct   13:00  Stock count of dry store. Olive oil: 6 cans.\n\nWEEK OF 5 OCTOBER\nMon 5 Oct   07:50  Dairy, chilled, 6 crates.\nMon 5 Oct   10:15  Frozen goods, 3 cages, temperatures fine.\nMon 5 Oct   14:20  Gas cylinders exchanged, 2.\nTue 6 Oct   09:05  Larkspur, PO-4698. 24 cans white wine vinegar 5L received, counted, all good. Driver left two empty crates.\nTue 6 Oct   11:45  Rice, 12 sacks, one torn outer, inner intact.\nTue 6 Oct   16:00  Pallet collection, 8 pallets.\nWed 7 Oct   07:45  Dairy, chilled, 5 crates.\nWed 7 Oct   10:30  Paper goods, 6 cartons.\nWed 7 Oct   12:15  Replacement fridge seal dropped off for maintenance.\nThu 8 Oct   08:25  Fruit and veg, 12 boxes.\nThu 8 Oct   11:10  Jar lids, 2 cartons.\nThu 8 Oct   15:05  Waste oil drum collected by recycler.\nFri 9 Oct   08:00  Bread trays returned.\nFri 9 Oct   09:45  Spices, one box, signed.\nFri 9 Oct   13:30  Bay deep cleaned, floor still wet until 15:00.\n\nNotes for Priya: the racking on the left is at weight limit, please do not send anything heavy there. Two of our trolleys have a flat wheel. The door to the dry store does not latch unless you lift it.\n\nSheets signed off by Lee, Friday 9 October."
+    },
+    {
+      "key": "d7",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-10-07",
+      "subject": "Notes: kitchen and purchasing, Wednesday 7 October",
+      "body": "Kitchen and purchasing catch-up, Wed 7 October\nPresent: Sam, Priya, Ana (head chef), Jo\n\n1. Autumn menu\nAna wants the roasted squash salad and the white bean dish on from the 19th. Both use more olive oil than the summer menu did, mostly in dressing. She reckons about one and a half cans a week extra across both sites.\n\n2. Oil\nAna says the current cans are fine but the new spouts look better and she hopes the next lot has them. Priya said the order is placed and due in the week of the 12th. Jo asked whether we should order a second lot before the harvest changeover; agreed to look again in November.\n\n3. Vinegar\nThe white wine vinegar arrived yesterday and has been moved to the dry store. Ana will use the cider vinegar sample from Dana in the slaw if it turns up.\n\n4. Waste\nFront-of-house bins are being mixed again. Jo to put up new labels. Waste oil collection is now fortnightly.\n\n5. Rear door\nThe bell has been unreliable for a week. Facilities have a ticket. Priya to ask them for a date, because three suppliers use that door.\n\n6. Staffing\nLee is on leave Monday 12 to Wednesday 14 October. Agency cover is booked for the dock. Sam to leave a note on the clipboard about counting and signing.\n\n7. Christmas\nToo early, but Ana has opinions about panettone. Parked.\n\n7a. Suppliers\nJo has asked whether we can move fruit and veg to a second supplier for Fridays. Sam to get two quotes. Priya would like dried goods kept with one supplier where possible because the paperwork is half the cost.\n\n8. Deliveries generally\nSam raised that drivers have been leaving notes in odd places, and two from August turned up in the bread trays. Agreed that anything signed goes into the folder by the roller door the same day, with the clipboard sheet on top, and finance gets a scan once a week. Priya will remind the agency of this. Lee to order a second clipboard.\n\n9. Allergens\nAna reminded everyone that the new dressing contains mustard, so the menu cards need the symbol before the 19th. Jo to check the printed cards, not the draft ones.\n\n10. Stock rotation\nOlder cans at the front of shelf 3, newer at the back. Write the delivery date on the top of each can with a marker. Ana found two undated ones last week.\n\n11. Delivery slots\nPriya said two suppliers now offer morning or afternoon slots and one does not. Jo will keep a board by the door showing who is expected each day, updated on Friday for the following week.\n\nActions\n- Priya: chase facilities about the door.\n- Sam: leave dock instructions for agency cover.\n- Jo: bin labels.\n- Ana: costed menu sheet by Friday."
+    },
+    {
+      "key": "d8",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-10-09",
+      "subject": "Instructions for agency cover, 12 to 14 October",
+      "body": "Hi,\n\nYou will be covering the loading bay Monday to Wednesday while Lee is away. A few things so you are not stuck.\n\n- Keep the sheet for the week on the clipboard by the roller door. Write every delivery as it arrives: time, who, what, order number and count.\n- Count before you sign. If you cannot count, write \"not checked\" on the driver's note and keep our copy.\n- Chilled goods go to the chiller first and are logged afterwards.\n- We are expecting several things, including packaging on PO-4712, flour on PO-4709 and olive oil on PO-4725. Order numbers are on the printed list pinned by the door.\n- The rear door bell is unreliable. Look out of the window if you hear a van.\n- Anything odd, ring Priya.\n- Do not let drivers leave pallets outside the roller door, even for five minutes. The lane floods when it rains.\n- Returnable crates and empty cans go in the cage on the left. Count them onto the driver's note before he takes them.\n- Temperature probe is in the drawer under the printer. Chilled deliveries above 5C are refused; write why.\n- If a driver asks for a printed name, print yours. A scribble is no use to anyone later.\n- Lunch cover is 12:30 to 13:00, and the kitchen will send someone down.\n\nLee is back on Thursday and will file the sheet.\n\nThanks,\nSam"
+    },
+    {
+      "key": "d9",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "orders@larkspur.example.com",
+      "date": "2026-10-14",
+      "subject": "Invoice LF-1043 and delivery",
+      "body": "Good morning,\n\nPlease find attached invoice LF-1043 for your order PO-4725: 40 cans of extra virgin olive oil 5L at $32.00, plus $55.00 delivery, total $1,335.00.\n\nYour goods were delivered on Monday and signed for at the back door. The carrier's route sheet shows the stop as complete.\n\nPayment is due 30 days after delivery under clause 4.4. If you have any questions about the invoice, reply to this address.\n\nThe 24 cans of vinegar on your earlier order went out last week; we hope they arrived well.\n\nKind regards,\nDana\nLarkspur Foods"
+    },
+    {
+      "key": "d10",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-10-15",
+      "subject": "FW: Invoice LF-1043 and delivery",
+      "body": "Did this turn up? I was off Monday and I have not been down to the dry store.\n\nPriya, the invoice has landed with accounts and Dee wants to know whether to put it in the run.\n\nFor background, Dee's run closes on Tuesday, and she says she would rather leave it out than chase a refund later. The agency cover has gone and I do not have a number for them; the agency office opens at nine.\n\nSam\n\n---------- Forwarded message ----------\n> From: Dana, Larkspur Foods\n> Sent: Wednesday 14 October\n> To: Sam Ortiz\n> Subject: Invoice LF-1043 and delivery\n>\n> Please find attached invoice LF-1043 for your order PO-4725: 40 cans of extra virgin olive oil 5L at $32.00, plus $55.00 delivery, total $1,335.00.\n>\n> Your goods were delivered on Monday and signed for at the back door. The carrier's route sheet shows the stop as complete."
+    },
+    {
+      "key": "d11",
       "vendor": "v1",
       "channel": "internal_email",
       "sender": "priya.nair@ourco.example.com",
       "date": "2026-10-15",
       "subject": "Re: FW: Invoice LF-1043 and delivery",
-      "body": "Not sure, I think something came in from them?\nCould have been the vinegar. Will check when I get a sec."
+      "body": "Sam, Dee,\n\nI don't know. I have been in the other site all week and have not seen a note for it. The last Larkspur paperwork I handled myself was the vinegar.\n\nLee is back today, so I will ask when I get a sec. Please do not reply to Dana yet. If she sends a signed copy, forward it to me, because I want to see whose name is printed on it before we say anything either way.\n\nWhile I am writing, Dee has asked that nothing for Larkspur goes into a payment run without someone on our side saying what arrived. That is the same rule as for everyone else, so do not take it personally.\n\nAlso, facilities still have not given me a date for the bell.\n\nPriya"
     },
     {
-      "key": "d6",
-      "vendor": "v1",
-      "channel": "contract",
-      "sender": "contracts@larkspur.example.com",
-      "date": "2026-01-20",
-      "subject": "Supply terms 2026",
-      "body": "Extra virgin olive oil 5L: $32.00 per can.\nPayment 30 days after delivery."
-    },
-    {
-      "key": "d7",
-      "vendor": "v1",
-      "channel": "supplier_email",
-      "sender": "dana@larkspur.example.com",
-      "date": "2026-09-22",
-      "subject": "Harvest update",
-      "body": "The new harvest is looking lovely this year.\nSamples on request. How is the new cafe doing?"
-    },
-    {
-      "key": "d8",
+      "key": "d12",
       "vendor": "v1",
       "channel": "warehouse_note",
       "sender": "dock@ourco.example.com",
-      "date": "2026-10-13",
-      "subject": "Back door",
-      "body": "Back door buzzer is broken again, drivers please use the front.\nFacilities told."
+      "date": "2026-10-16",
+      "subject": "Re: Larkspur, where is this week's sheet",
+      "body": "Priya,\n\nI got back from leave yesterday. The dock sheet for the week of 12 October is not in the folder and it is not on the clipboard either. The clipboard itself is missing; the agency person may have put it somewhere, or it may have gone out with the recycling on Wednesday. I have asked the agency for a contact number.\n\nThe second clipboard I was meant to order has not arrived yet, so there was only ever the one.\n\nI have not done a count of the dry store yet. I will not be able to until Monday because we are short on the bay today. So I cannot tell you anything about PO-4725 from paperwork or from the shelves at the moment. Nothing from this week has been entered on the system, for any supplier, because I normally key it in from the sheet.\n\nWhat I can tell you is that the bell was fixed this morning, which I had not realised until the electrician told me.\n\nLee\n\n> From: Priya\n> Sent: Thursday 15 October\n> Lee, have we had the Larkspur oil? LF-1043 has come in."
+    },
+    {
+      "key": "d13",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "dana@larkspur.example.com",
+      "date": "2026-10-16",
+      "subject": "Re: LF-1043 signed note",
+      "body": "Hi Priya,\n\nI have asked the carrier for the signed note. What I have from them so far is a tracking entry showing the van at your address at 11:52 on Monday and a signature captured on the driver's handset. The name field is blank and the signature itself is just a loop, so I cannot tell you who it was. I appreciate that is not as helpful as it should be, particularly given the wording of our addendum.\n\nI have asked them for the original paper note, if the driver took one, and for the count of returnable cans. They have five working days.\n\nFrom our side the order was picked in full on Friday 9 October and the pallet left our yard that afternoon, and we have nothing back in the returns bay. I do not doubt it reached you.\n\nWe have had two other complaints about the handset this month, both where the driver was running late on a mixed route. I have told the carrier that the name field has to be completed. It does not help you with this one.\n\nIf it turns out anything is short or damaged, tell me and we will deal with it under clause 3.4 and our addendum, even though the 48 hours have technically run; I would not hide behind that while our own paperwork is so thin.\n\nI am sorry for the muddle. Please let me know if your own records help.\n\nBest,\nDana"
+    },
+    {
+      "key": "d14",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@larkspur.example.com",
+      "date": "2026-10-01",
+      "subject": "Statement of account, September 2026",
+      "body": "LARKSPUR FOODS - STATEMENT AT 30 SEPTEMBER 2026\n\nCustomer: Ourco Foods\n\nInvoice    Date          Order     Description               Amount      Status\nLF-0902    11 June       PO-4390   Pantry goods              $486.20     paid 9 July\nLF-0951    14 July       PO-4466   Olives and capers         $221.35     paid 12 August\nLF-0998    19 August     PO-4558   Vinegars, mixed           $174.90     paid 16 September\nLF-1017    10 September  PO-4603   Sun-dried tomatoes        $301.70     open, due 10 October\n\nBalance outstanding at 30 September: $301.70\n\nAgeing: current $0.00, overdue 0 to 30 days $0.00, not yet due $301.70.\n\nReturnable items held by you at 30 September: 4 crates, 6 empty 5L cans.\n\nNote: statements are prepared from our sales ledger and do not include orders placed but not yet despatched.\n\nPayments received during September: $174.90 (16 September).\n\nPlease pay by transfer to the account already held on your file. We will never ask you to change bank details by email. Queries about this statement should reach us within fourteen days, quoting the invoice number.\n\nThank you for your custom.\nAccounts, Larkspur Foods"
+    },
+    {
+      "key": "d15",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "orders@larkspur.example.com",
+      "date": "2026-09-28",
+      "subject": "Changes to our delivery service from 1 November",
+      "body": "Dear customers,\n\nWe are changing carriers for the autumn and want to give you plenty of notice.\n\nFrom Monday 2 November our deliveries in your area will travel with a new firm. Here is what changes and what does not.\n\nWhat changes\n- Drivers will carry a handheld device and capture the printed name, signature and a photograph of the stacked goods at the door.\n- You will be able to receive an email with that record within an hour of delivery, if you give us an address.\n- Morning and afternoon slots will be offered for every order.\n- There will be a small charge of $12 for redelivery after a failed attempt.\n\nHow the changeover works\nThe last delivery under the old arrangement will be on Friday 30 October. Anything despatched after that date travels with the new firm, even if it was ordered before. If an order is split across the change, each part is noted and invoiced for what it carries. We will email you a slot for the first delivery with the new firm so that someone can be ready for it.\n\nWhat does not change\n- Your terms of supply and prices.\n- The delivery charge stated on each order.\n- The returnable crate scheme.\n\nUntil the changeover, orders travel as they do now, on a paper note where the driver has one and a handset signature where not. We know the handset signatures are hard to read and that the name field is often skipped; this is one of the reasons for moving.\n\nPlease tell us by 16 October if your delivery entrance or opening hours have changed, so the new carrier has them from the first day. If you would like the delivery email, send us the address to use.\n\nFrequently asked\n\nWill the new firm know where our door is? Yes, if you tell us. Please include access notes, height limits and any buzzer or bell instructions.\n\nWhat if nobody is available? The driver will wait ten minutes, photograph the closed entrance and bring the goods back. They will not leave pallets unattended.\n\nCan we name who may sign? Yes. Send up to four names and roles and the driver's device will show them. Anyone not on the list can still sign, but will be asked for their role.\n\nWho do we contact about a delivery that has gone wrong? The order desk, with the order number. Please do not ring the carrier directly; they cannot see your prices or your terms and tend to guess.\n\nWill old delivery notes still be available? Yes, for twelve months, under our existing addendum.\n\nWith thanks,\nLarkspur Foods order desk"
     }
   ],
   "label": {
@@ -152,6 +215,7 @@
     ],
     "amount": null,
     "accepted": null,
+    "order": null,
     "fires": [
       "P11"
     ],

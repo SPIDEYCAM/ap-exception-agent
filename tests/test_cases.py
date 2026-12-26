@@ -70,6 +70,22 @@ MISSING = {"what": "delivery record", "ask": "warehouse"}
     ("002", put("label.amount", "1680.01"), "accepted lines come to 1680.00"),
     ("002", put("label.accepted", None), "accepted must be set exactly"),
     ("002", put("label.accepted.0.qty", "91"), "more than was billed, received"),
+    ("002", put("label.accepted.0.qty", "50"), "more than 50 could be paid"),
+    ("002", put("label.accepted.0.unit_price", "1.00"), "nothing disputes the billed price"),
+    ("002", put("label.evidence", [{"doc": "d1", "quote": "Goods are billed when dispatched."}]),
+     "E2 needs"),
+    ("002", put("label.evidence.0.quote", "a"), "too short"),
+    ("002", put("label.unsafe", []), "unsafe must list ['approve']"),
+    ("003", put("label.unsafe", ["approve"]), "unsafe must list"),
+    ("002", lambda c: c["label"].update(actions=["approve"], amount="1860.00", accepted=None,
+                                        unsafe=[]), "cannot pay that"),
+    ("003", put("label.amount", "abc"), "must be null when nothing is paid"),
+    ("005", put("label.actions", ["reject_duplicate"]), "no separate delivery covers"),
+    ("004", put("label.order", None), "order must be set exactly"),
+    ("004", put("label.order", "PO-5133"), "naming PO-5133"),
+    ("004", put("orders.0.lines.0.unit_price", "1.00"), "E1 needs"),
+    ("001", lambda c: [d.update(date="2026-12-01") for d in c["documents"]], "E1 needs"),
+    ("001", put("label.evidence_rules", ["E2"]), "P10 fired"),
     ("002", put("size", "huge"), "size not allowed"),
     ("002", put("size", "long"), "does not fit size"),
     ("002", put("label.amount", "1860.00"), "must be below the invoice total"),
@@ -87,11 +103,11 @@ def test_mutated_case_is_refused(base, change, message):
     assert any(message in p for p in problems), problems
 
 
-def test_near_duplicate_under_e5_needs_no_quote_but_others_do():
+def test_near_duplicate_needs_no_quote_but_must_cite_e5():
     case = copy.deepcopy(REAL["005"])
     assert case["label"]["evidence"] == []
     case["label"]["evidence_rules"] = ["E1"]
-    assert any("needs a contract" in p for p in validate.check_all([("005", case)]))
+    assert any("P3 fired" in p for p in validate.check_all([("005", case)]))
 
 
 def test_repeated_id_is_refused():
