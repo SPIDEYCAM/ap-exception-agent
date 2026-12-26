@@ -106,15 +106,19 @@ CASES = [
 ]
 
 
-def _post(path, body=None):
+def _post(path, body=None, timeout=60):
     data = None if body is None else json.dumps(body).encode()
     request = urllib.request.Request(URL + path, data, {"Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=180) as response:
+    with urllib.request.urlopen(request, timeout=timeout) as response:
         return json.load(response)
 
 
 def main(model=MODEL):
     passed, tokens, seconds = 0, 0, 0.0
+    start = time.perf_counter()
+    # Load first: the very first run on a new GPU setup took over three minutes.
+    _post("generate", {"model": model, "options": {"num_ctx": CONTEXT}}, timeout=900)
+    print(f"loaded in {time.perf_counter() - start:.0f}s", flush=True)
     for number, (messages, name, expected) in enumerate(CASES, 1):
         start = time.perf_counter()
         reply = _post("chat", {
@@ -126,7 +130,7 @@ def main(model=MODEL):
         tokens += reply["eval_count"]
         seconds += reply["eval_duration"] / 1e9
         print(f"{number:2} {'ok  ' if why is None else 'FAIL'} "
-              f"{time.perf_counter() - start:5.1f}s {name} {why or ''}")
+              f"{time.perf_counter() - start:5.1f}s {name} {why or ''}", flush=True)
     loaded = next(m for m in _post("ps")["models"] if m["model"] == model)
     print(f"{passed}/{len(CASES)} valid | {tokens / seconds:.0f} tokens/s | context {CONTEXT} | "
           f"{100 * loaded['size_vram'] / loaded['size']:.0f}% on GPU "
