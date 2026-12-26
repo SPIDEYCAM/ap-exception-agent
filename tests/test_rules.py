@@ -172,4 +172,4 @@ def test_duplicate_of_a_rejected_invoice_is_still_caught(shop, qty, rule):
 
 def test_p3_ignores_order_number_spelling(shop):
     shop.invoice(po_number="po 1")
-    assert shop.fired(shop.invoice()) == {"P3"}
+    assert shop.fired(shop.invoice()) == {"P3", "P19"}

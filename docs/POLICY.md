@@ -21,15 +21,15 @@ One invoice gets one outcome. If several rules fire, report them all and use the
 | P3 | No near duplicate of the same kind, rejected or not: same supplier and number with a different total at any date, or same supplier, order and total with a different number, dated within 30 days | investigate |
 | P4 | The invoice has at least one line. Quantity x unit price equals the line amount, within $0.01. Lines add up to the subtotal, and subtotal + tax + shipping equals the total, each within $0.01 times the number of lines | escalate |
 | P5 | Currency is USD | escalate |
-| P6 | The order number is present and exists. Case, spaces and punctuation are ignored, unless that fits more than one order | investigate |
+| P6 | The order number is present and exists. Only capitals and extra spaces are ignored, and not if that fits more than one order | investigate |
 | P7 | The order belongs to the supplier on the invoice. If P6 or P7 fails, P8 to P14 and P19 are skipped, so one supplier's prices never appear in another's case | investigate |
-| P8 | Every item is on the order. Spelling differences are ignored as in P6 | investigate |
+| P8 | Every item is on the order, compared as in P6, so 5.5mm never passes as 55mm. If it fails for an item, P9 to P12 and P14 are skipped for that item | investigate |
 | P9 | The unit on the invoice equals the unit on the order. A case of 12 is not one item | escalate |
 | P10 | The unit price equals the order price. A difference is ignored if its effect is at most $10 and at most 1% of the value at order price, adding up all lines for the same item. Applies in both directions | investigate |
 | P11 | Quantity billed so far is not more than quantity received so far, per item | investigate |
 | P12 | Quantity billed so far is not more than quantity ordered, per item | investigate |
 | P13 | Shipping billed so far on the order is not more than the shipping agreed on the order | investigate |
-| P19 | No earlier invoice from this supplier, unless rejected, billed the same item without fitting a line on a valid order of its own. It may be a bill for the same goods | investigate |
+| P19 | No earlier invoice from this supplier, unless rejected, billed the same item (ignoring case, spaces and punctuation) without fitting a line on a valid order of its own. It may be a bill for the same goods | investigate |
 | P18 | Tax is at most 15% of subtotal plus shipping. A sanity limit, not a tax calculation | escalate |
 
 "Billed so far" is this invoice plus every earlier invoice on the same order that was not rejected, minus earlier credit notes that were approved. Waiting invoices count, so two invoices cannot both claim the same goods. Waiting credit notes do not, so an unchecked one cannot free up room.

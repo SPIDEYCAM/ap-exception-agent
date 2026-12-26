@@ -105,7 +105,7 @@ def test_p14_shipping_below_zero(shop):
     assert shop.fired(note) == {"P14"}
 
 
-@pytest.mark.parametrize("po", ["po-1", "PO 1", "PO-1 "])
+@pytest.mark.parametrize("po", ["po-1", "PO-1 "])
 def test_order_number_spelling_does_not_hide_billing(shop, po):
     first = bill(shop, "100", po_number=po, date="2025-01-01")
     assert shop.fired(first) == set()
@@ -113,12 +113,12 @@ def test_order_number_spelling_does_not_hide_billing(shop, po):
 
 
 def test_order_number_spelling_that_fits_two_orders_is_not_guessed(shop):
-    shop.order("PO1", shop.vendor)
-    assert shop.fired(bill(shop, "1", po_number="po 1")) == {"P6"}
-    assert shop.fired(bill(shop, "1", po_number="PO1", date="2026-06-01")) == {"P19"}
+    shop.order("po-1", shop.vendor)
+    assert shop.fired(bill(shop, "1", po_number="Po-1")) == {"P6"}
+    assert shop.fired(bill(shop, "1", po_number="po-1", date="2026-06-01")) == {"P19"}
 
 
-@pytest.mark.parametrize("po", [None, "PO-999", "PO-2"])  # missing, unknown, another supplier's
+@pytest.mark.parametrize("po", [None, "PO-999", "PO 1", "PO-2"])  # the last is another supplier's
 def test_p19_earlier_bill_without_a_valid_order(shop, po):
     shop.order("PO-2", shop.add("vendors", name="Other"))
     first = bill(shop, "100", po_number=po, date="2025-01-01")
@@ -133,14 +133,14 @@ def test_p19_ignores_rejected_and_unrelated_bills(shop):
 
 
 def test_item_spelling_does_not_hide_billing(shop):
-    first = shop.invoice([("Widget ", "60", "10.00"), ("WID-GET", "40", "10.00")],
+    first = shop.invoice([("Widget ", "60", "10.00"), ("WIDGET", "40", "10.00")],
                          date="2025-01-01")
     assert shop.fired(first) == set()
     assert shop.fired(bill(shop, "100", date="2025-06-01")) == {"P11", "P12"}
 
 
 def test_item_spelling_that_fits_two_items_is_not_guessed(shop):
-    shop.add("po_lines", po_number="PO-1", item="wid-get", unit="each", qty="5",
+    shop.add("po_lines", po_number="PO-1", item="Widget", unit="each", qty="5",
              unit_price="10.00")
     first = shop.invoice([("WIDGET", "100", "10.00")], date="2025-01-01")
     assert shop.fired(first) == {"P8"}
@@ -160,3 +160,11 @@ def test_billing_on_an_order_with_a_similar_number_is_not_mixed_in(shop):
     shop.order("PO1", shop.vendor)
     bill(shop, "100", po_number="PO1", date="2025-01-01")
     assert shop.fired(bill(shop, "100", date="2025-06-01")) == set()
+
+
+@pytest.mark.parametrize("item", ["wid-get", "wid get", "w.idget"])
+def test_punctuation_never_passes_but_is_remembered(shop, item):
+    first = shop.invoice([(item, "100", "10.00")], date="2025-01-01")
+    assert shop.fired(first) == {"P8"}
+    shop.reject(first, "approve")
+    assert shop.fired(bill(shop, "100", date="2025-06-01")) == {"P19"}

@@ -69,9 +69,16 @@ def _header(conn, invoice, fail):
         fail("P5", "USD", invoice["currency"], "currency is not USD")
 
 
+def _tidy(text):
+    return " ".join(text.split()).casefold()
+
+
 def _match(rows, key, text):
-    """The row with this exact text, or the only one that differs just in spelling."""
-    alike = [row for row in rows if text is not None and normal(row[key]) == normal(text)]
+    """The row with this exact text, or the only one that differs just in case or extra spaces.
+
+    Stricter than normal(), which is for suspecting duplicates: 5.5mm must never pass as 55mm.
+    """
+    alike = [row for row in rows if text is not None and _tidy(row[key]) == _tidy(text)]
     exact = [row for row in alike if row[key] == text]
     if exact:
         return exact[0]
