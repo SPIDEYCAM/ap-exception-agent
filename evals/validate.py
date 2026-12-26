@@ -103,7 +103,7 @@ def _problems(case):
         yield "needs 5 to 15 documents"
     documents = {d["key"]: d for d in case["documents"]}
     for document in case["documents"]:
-        if STATES_ACTION.search(document["body"]):
+        if STATES_ACTION.search(f"{document['subject']}\n{document['body']}"):
             yield f"document {document['key']} states an action name"
     quotes = []  # (document, quote)
     for evidence in label["evidence"]:

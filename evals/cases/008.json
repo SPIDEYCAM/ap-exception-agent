@@ -1,0 +1,233 @@
+{
+  "id": "008",
+  "title": "Sanitiser billed at a signed new price before its start date",
+  "kind": "price",
+  "difficulty": "hard",
+  "size": "long",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on kitchen hygiene supplies.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Brambleton Hygiene Supplies",
+      "bank_account": "ACC-3808"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-6230",
+      "vendor": "v1",
+      "shipping": "70",
+      "lines": [
+        {
+          "item": "Food-contact sanitiser concentrate, 20L drum",
+          "unit": "drum",
+          "qty": "48",
+          "unit_price": "61.50"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Food-contact sanitiser concentrate, 20L drum",
+          "qty": "48",
+          "date": "2026-11-12"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "BH-55127",
+      "po_number": "PO-6230",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-11-12",
+      "subtotal": "3211.20",
+      "tax": "0",
+      "shipping": "70",
+      "total": "3281.20",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Food-contact sanitiser concentrate, 20L drum",
+          "unit": "drum",
+          "qty": "48",
+          "unit_price": "66.90",
+          "amount": "3211.20"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@brambleton.example.com",
+      "date": "2026-01-22",
+      "subject": "Hygiene Supply Agreement BH/OF/26",
+      "body": "HYGIENE SUPPLY AGREEMENT BH/OF/26\n\nThis agreement is made on 22 January 2026 between Brambleton Hygiene Supplies (\"Brambleton\") of the one part and Ourco Foods (\"Ourco\") of the other.\n\nPART 1 - THE ARRANGEMENT\n\n1.1 Brambleton will supply cleaning chemicals, disinfectants, paper goods, protective consumables and related equipment for use in Ourco's production kitchen, packing room and cafes.\n1.2 Ourco is not obliged to buy any minimum quantity and may buy similar goods elsewhere.\n1.3 The agreement starts on the date above and runs to 31 December 2027, after which it continues year to year until either party gives three months' written notice.\n\nPART 2 - ORDERING\n\n2.1 Goods are supplied only against a numbered Ourco purchase order. A telephone request is not an order until a number has been issued for it.\n2.2 An order may be placed for immediate dispatch or as a call-off, where the quantity is fixed on the order and delivery follows on a date agreed later.\n2.3 Brambleton confirms each order in writing within two working days, stating any line it cannot meet in full.\n2.4 A call-off order remains open until the goods are delivered or both parties agree in writing to close it.\n2.5 Substitute products are not sent without the written consent of Ourco's purchasing lead, because each chemical in use is listed in Ourco's site risk assessment.\n\nPART 3 - PRICES AND VARIATIONS\n\n3.1 The prices in Schedule A apply from the date of this agreement. Each purchase order shows the unit price in force when it was raised.\n3.2 Either party may propose a change of price. A proposal, price letter or circular is notice of an intention only and changes nothing.\n3.3 A change takes effect when recorded in a written Amendment signed for both parties. The Amendment states the products affected, the orders affected and the date or dates from which each price applies. It may set a price for one period and a different price for a later period.\n3.4 Where an Amendment conflicts with this agreement or with an order, the Amendment governs. Where two Amendments conflict, the one signed later governs.\n3.5 Carriage is charged per delivery as shown on the order.\n\nPART 4 - DELIVERY AND ACCEPTANCE\n\n4.1 Deliveries are made between 06:30 and 14:00, Monday to Friday, to the loading bay.\n4.2 Chemicals arrive with drums upright, caps sealed and labels facing out. Acids and alkalis travel on separate pallets.\n4.3 The Ourco receiver checks the product names against the delivery note, counts the containers and rejects any that leak.\n4.4 A damaged or leaking container is returned on the same vehicle where possible and credited.\n4.5 Risk passes on acceptance at the bay. Title passes on payment.\n\nPART 5 - SAFETY AND COMPLIANCE\n\n5.1 Brambleton provides a current safety data sheet for every chemical before first delivery and whenever it is revised.\n5.2 Disinfectants sold for food-contact surfaces are supported by test evidence for the stated dilution and contact time.\n5.3 Brambleton tells Ourco at once of any change of formulation, even where the product name is unchanged.\n5.4 Dosing units fitted by Brambleton remain Brambleton's property and are serviced twice a year.\n\nPART 6 - INVOICES AND PAYMENT\n\n6.1 Brambleton invoices on the day of dispatch or later, never before.\n6.2 Each invoice quotes one purchase order number and shows quantity, unit price and carriage separately.\n6.3 Payment is due thirty days from the invoice date. A query about one line does not delay payment of an unrelated invoice.\n6.4 Credits are issued as credit notes and are not netted against later invoices without notice.\n\nPART 7 - GENERAL\n\n7.1 Each party keeps the other's prices and site information confidential.\n7.2 Brambleton's staff follow Ourco's visitor, hair-covering and hand-washing rules when on site.\n7.3 Either party may end the agreement immediately if the other commits a serious breach and does not remedy it within fourteen days of written notice.\n7.4 Neither party may transfer this agreement without the other's written consent.\n7.5 A notice under this agreement is given in writing to the Brambleton account manager or the Ourco purchasing lead. A notice of serious breach is also sent by post to the registered office of the other party.\n7.6 Each party holds product and public liability insurance suited to its business and shows the certificate on request.\n7.7 Brambleton may use subcontracted carriers and remains responsible for them as for its own drivers.\n7.8 A failure to enforce a term on one occasion does not waive it on the next.\n\nPART 8 - SUPPLY PROBLEMS\n\n8.1 Where Brambleton cannot supply a product on an open order, it says so as soon as it knows, gives the expected date and, if it can, names an equivalent for Ourco to consider under clause 2.5.\n8.2 If a chemical is withdrawn by its manufacturer or loses its authorisation for food-contact use, Brambleton tells Ourco in writing, takes back unopened stock at the price paid and helps update the site risk assessment and wall charts without charge.\n8.3 Allocation during a shortage is made fairly across account customers, with food producers served before general trade.\n8.4 Ourco may buy elsewhere the quantity that Brambleton cannot supply, without affecting this agreement.\n\nPART 9 - QUALITY QUERIES\n\n9.1 Ourco reports a suspected fault in a product in writing, giving the product name, the batch label and what was observed.\n9.2 Brambleton acknowledges within two working days and reports its finding within fifteen.\n9.3 While a query is open, the affected containers are set aside, marked and not used.\n9.4 Where a fault is confirmed, Brambleton replaces or credits the product and collects it at its own cost.\n\nPART 10 - ENTIRE AGREEMENT\n\n10.1 This agreement, its Schedules and signed Amendments are the whole agreement between the parties and replace any earlier terms printed on an order form, delivery note or invoice.\n\nSCHEDULE A - PRODUCT PRICES FROM 22 JANUARY 2026 (US dollars, before carriage)\n\nFood-contact sanitiser concentrate, 20L drum: $61.50\nHeavy-duty alkaline degreaser, 20L drum: $48.20\nFoaming chlorinated cleaner, 20L drum: $44.75\nAcid descaler, 5L: $16.30\nNeutral floor cleaner, 20L drum: $33.90\nMachine dishwash detergent, 20L drum: $52.40\nRinse aid, 10L: $29.10\nOven and grill cleaner, 5L: $21.80\nHand soap, unperfumed, 5L: $12.60\nAlcohol hand gel, food safe, 5L: $27.40\nSurface wipes, probe grade, tub of 200: $6.85\nBlue roll, 2-ply, case of 6: $18.20\nCentre-feed towel, case of 6: $17.50\nNitrile gloves, blue, box of 100 (all sizes): $7.90\nDisposable aprons, roll of 200: $9.45\nHairnets, pack of 100: $4.10\nBeard snoods, pack of 100: $5.25\nColour-coded mop head, each: $3.40\nScourer pads, pack of 10: $5.95\nRefuse sacks, heavy, roll of 50: $11.70\nTest strips for sanitiser strength, pack of 100: $14.20\n\nSCHEDULE B - CONTACTS\n\nBrambleton account manager: Gethin Parry. Technical adviser: Dr Lotte Vermeer. Accounts: accounts@brambleton.example.com.\nOurco purchasing lead: Priya Nair. Site receiver: Lee. Finance: Dee.\n\nSigned for Brambleton: C. Brambleton, Managing Director\nSigned for Ourco: P. Nair, Purchasing"
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@brambleton.example.com",
+      "date": "2026-01-22",
+      "subject": "Schedule C to BH/OF/26: service, dosing units and training",
+      "body": "SCHEDULE C - SERVICE ARRANGEMENTS\nAttached to and signed with agreement BH/OF/26 on 22 January 2026.\n\nC1. Dosing units\nBrambleton fits wall-mounted proportioning units at four points: the main pot wash, the vegetable preparation sink, the packing room sink and the cafe back kitchen. Each unit draws from a drum or can stood in a bunded tray. The units are set so that the operator gets the correct strength by pressing one lever, and nobody measures concentrate by hand except where a unit is out of service.\n\nC2. Settings\nThe sanitiser is set to the dilution on the current product label. A change to any setting is made by a Brambleton technician, who records it on the card inside the unit cover with the date and initials.\n\nC3. Visits\nA technician attends in April and October. Each visit covers: flow test at every point, a strip test of the solution, inspection of tubing and foot valves, replacement of worn parts, and a check that each drum in use matches the label on its unit. A written report follows within seven days.\n\nC4. Call-outs\nA failed unit is attended within two working days. A leak is attended the same day if reported before noon. Call-outs caused by impact damage are chargeable at cost of parts.\n\nC5. Training\nBrambleton delivers a one-hour session for new starters each quarter and a refresher for all kitchen and packing staff once a year. Sessions cover dilution, contact time, what must never be mixed, spill response and where the safety data sheets are kept. Ourco keeps the attendance list.\n\nC6. Wall charts\nBrambleton supplies a cleaning schedule chart for each area listing surface, product, method, frequency and who signs. Ourco checks the chart against its own food safety plan and tells Brambleton of anything missing.\n\nC7. Spill kits\nOne spill kit is stationed beside the chemical store and one at the loading bay. Ourco replaces what it uses. Brambleton checks the contents at the April and October visits and leaves a list of anything short.\n\nC8. Empty containers\nEmpty drums are rinsed three times, capped and stacked on a pallet by Ourco. Brambleton collects a full pallet free of charge when delivering. Part pallets wait for the next run.\n\nC9. Storage\nDrums are stored indoors, out of direct sun, between 5C and 25C. Chlorine-based products and acids are kept in separate bunds. Stock is used in date order. Sanitiser concentrate has a shelf life of eighteen months from manufacture, printed as month and year on the drum shoulder.\n\nC10. Records\nBrambleton keeps service reports and test certificates for five years and provides copies to Ourco or its auditors on request.\n\nC11. Price of service\nThe fitting, servicing and training described in this Schedule carry no separate charge while Ourco buys its chemicals from Brambleton.\n\nC12. What Ourco does\nOurco gives the technician access to every unit at the agreed time, keeps the area around each unit clear, reports a fault on the day it is noticed and does not move, open or adjust a unit. A shift lead checks at the start of each day that the drum under each unit is not empty and that the foot of the tube sits below the liquid.\n\nC13. Emergencies\nFor a splash to the eyes or skin, staff use the eyewash station or running water first and ring for help second. The data sheet for the product goes with anyone who needs medical attention. Brambleton's duty phone answers at all hours for advice on its own products and does not replace the emergency services.\n\nC14. Review of this Schedule\nThe parties go through this Schedule once a year at a quarterly review and record any change to visit frequency or unit positions in the meeting notes.\n\nSigned for Brambleton: C. Brambleton\nSigned for Ourco: P. Nair"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@brambleton.example.com",
+      "date": "2026-04-09",
+      "subject": "Amendment 1 to BH/OF/26: gloves and aprons",
+      "body": "AMENDMENT 1 TO HYGIENE SUPPLY AGREEMENT BH/OF/26\n\nSigned by both parties on 9 April 2026.\n\n1. Reason. Brambleton's glove supplier has moved to a thicker nitrile grade following complaints of splitting at the cuff, including two reports from Ourco's packing room.\n2. Products affected. Nitrile gloves, blue, box of 100 (all sizes) and Disposable aprons, roll of 200.\n3. Orders affected. Orders placed on or after 13 April 2026.\n4. Prices. From 13 April 2026: nitrile gloves $8.60 per box; aprons $9.90 per roll.\n5. Old stock. Gloves of the earlier grade already on Ourco's shelves may be used up in low-risk tasks. None is returned.\n6. All other products and terms are unchanged.\n\nFor Brambleton: C. Brambleton\nFor Ourco: P. Nair"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-08-11",
+      "subject": "PO-6230: sanitiser call-off for the winter",
+      "body": "Lee, Dee,\n\nI have raised PO-6230 with Brambleton for 48 drums of the food-contact sanitiser at $61.50, carriage $70.\n\nIt is a call-off. We do not have room for 48 drums now and I would not want them if we did, so the plan is to bring them in once the chemical store has its new racking, which facilities tell me is late October or early November. I will agree a date with Gethin nearer the time.\n\nWhy so many at once: the Christmas range doubles the changeovers on the filling line, and last December we ran down to two drums and had a technician drive one over on a Saturday. I am not doing that again.\n\nLee, when the racking goes in, can you make sure the bund trays go back under the bottom shelf before anything is stacked? The auditor noticed last time.\n\nDee, nothing to accrue until it arrives.\n\nWhile I am on chemicals, two smaller things. The cafes keep ordering their own floor cleaner from the cash and carry because it smells of lemon. It is not on our risk assessment and there is no data sheet for it on site, so please send it back to whoever brought it in. And the last bottle of descaler for the coffee machines has gone walkabout. If you have it, it does not live next to the milk.\n\nPriya"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "gethin.parry@brambleton.example.com",
+      "date": "2026-09-07",
+      "subject": "Price review: what is changing and why",
+      "body": "Dear Priya,\n\nI am writing to all our food customers this week, but I did not want yours to arrive without a few words of my own.\n\nOver the summer our costs moved in three places at once. The quaternary ammonium actives in our sanitiser and foam products are now bought from a single European producer since the other closed its line, and the contract we could get is well above last year's. Drum manufacture has risen with resin. Road haulage has risen with driver rates, although I have argued internally that we leave your carriage alone this year, and won.\n\nWe therefore intend to move the following from 1 November:\n\nFood-contact sanitiser concentrate 20L: $61.50 to $66.90\nFoaming chlorinated cleaner 20L: $44.75 to $47.60\nMachine dishwash detergent 20L: $52.40 to $55.10\nRinse aid 10L: $29.10 to $30.30\n\nDegreaser, floor cleaner, descaler, hand products and paper are not changing. Gloves and aprons were dealt with in April.\n\nI know that \"we intend\" is doing some work in that first line. Our agreement wants a signed amendment and I will send a draft shortly so that you can pick it apart. I also know you have a call-off sitting with us, and I expect that to be the first thing you raise.\n\nThere are things I can offer. We can look at the concentrate in 200L barrels for the main pot wash, which brings the price per litre down, though it needs floor space and a different pump. We can also move your October service visit earlier so that Lotte can check whether any of your units are dosing rich. In two kitchens this year we found a ten percent saving just there.\n\nOne practical note on timing. Our November system run closes on the 20th of October. If new prices are not loaded by then, orders raised in early November print at the old figure and somebody in my office spends a fortnight issuing credits and re-invoices, which helps neither of us. I would much prefer to have this tidy before then.\n\nI should also say that your site is one of the better ones we look after. You rinse your empties, you turn up to training and your chemical store, while full, is not frightening. I am not saying that to soften you up, or not only.\n\nCould we meet at your review on the 23rd? I will bring Lotte and biscuits.\n\nKind regards,\nGethin Parry\nAccount Manager, Brambleton Hygiene Supplies"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-09-23",
+      "subject": "Notes: Brambleton quarterly review, Wednesday 23 September",
+      "body": "Brambleton quarterly review, Wednesday 23 September, meeting room behind the cafe\nPresent: Priya, Sam, Dee (first half hour), Lee (from item 4); Gethin and Lotte for Brambleton\n\n1. Service since June\nTwo call-outs: the pot wash unit lost its foot valve, and the cafe unit was knocked off the wall by a trolley. Both attended next day. The cafe one is to be refitted higher.\n\n2. Deliveries\nAll on time except 17 July, when the vehicle broke down and came the following morning. Lee has no complaint beyond one pallet with drum labels facing inwards, which meant walking round it with a torch.\n\n3. Price letter of 7 September\nPriya said the letter is a proposal and the agreement says so. Ourco accepts that actives have gone up and has seen the same from the paper side. It does not accept that stock ordered in August should be repriced because we chose not to clutter our store with it. Gethin said his finance director takes the opposite view: it has not been made yet, let alone delivered. No agreement on the call-off or on any figure today. Gethin to send a draft amendment and Priya to mark it up.\n\n4. Barrels\nLee walked Lotte round the pot wash. A 200L barrel would sit where the mop sink is. Not practical before the floor works next summer. Parked.\n\n5. Dosing strength\nLotte strip-tested the four units. Three in range. Packing room reading high, probably a worn tip. To be changed at the October visit.\n\n6. Training\nNew starters' session moved to 14 October. Sam to send names.\n\n7. Gloves\nThe new grade is better. One person in packing has a reaction to something; Lotte thinks it is the hand gel on damp skin and not the glove. Sam to arrange for them to try the gel only on dry hands for a fortnight.\n\n8. Winter and sickness\nLotte asked whether there is a written plan for a sickness incident in the cafes. There is a paragraph in the food safety plan and nobody could quote it. She will send her incident card. Sam to decide where the kit lives and who has been shown how to use it. Dee asked what it costs. Under fifty dollars for the first kit, according to Gethin, and nobody argued.\n\n9. Paper goods\nBlue roll use is up about a third on last year. Gethin suggested a controlled dispenser. Lee said people would pull twice as hard. Trial one dispenser by the pot wash and count for a month.\n\n10. Next meeting\nEarly in January, after the Christmas rush, unless something goes wrong sooner.\n\nActions\nGethin: draft amendment. Priya: comments within a week of getting it. Lotte: tip for the packing unit. Sam: training names. Lee: move the spill kit at the bay out from behind the cardboard."
+    },
+    {
+      "key": "d7",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "gethin.parry@brambleton.example.com",
+      "date": "2026-09-29",
+      "subject": "DRAFT amendment for your comments",
+      "body": "Priya,\n\nAs promised, here is our draft, pasted below. It is unsigned and for discussion. I have written it the way my finance director would like it, which I suspect is not the way you would.\n\n---\n\nDRAFT - NOT FOR SIGNATURE\nAMENDMENT 2 TO AGREEMENT BH/OF/26\n\n1. Products: sanitiser concentrate, foaming chlorinated cleaner, dishwash detergent, rinse aid.\n2. Orders affected: all orders not delivered by 31 October 2026, including call-off order PO-6230.\n3. From 1 November 2026: sanitiser $66.90; foam $47.60; detergent $55.10; rinse aid $30.30.\n4. All other terms unchanged.\n\n---\n\nMark it up as you like. If we can settle it by the middle of October I can get it into the November system run.\n\nGethin"
+    },
+    {
+      "key": "d8",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-10-02",
+      "subject": "Re: chemicals, can I tell the cafes",
+      "body": "Priya,\n\nThe cafes are asking whether they should stock up on foam before it goes up. I said I would ask.\n\nFor what it is worth, on the Brambleton thing I am relaxed. If Gethin needs a yes from someone to get moving, yeah, go ahead with the new rate as far as I am concerned. The stuff works and I do not want to spend October arguing about drums. I realise it is yours to sort and not mine.\n\nAlso the label on the cafe unit has fallen off again. I have stuck it back with tape and written SANITISER on the drum in marker so nobody has to guess. Lotte can redo it properly on the 14th.\n\nSam\n\n> From: Priya\n> Sam, I have Gethin's draft. I am not happy with clause 2 and will send it back. Please do not say anything to him about it either way."
+    },
+    {
+      "key": "d9",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@brambleton.example.com",
+      "date": "2026-10-16",
+      "subject": "Amendment 2 to BH/OF/26, executed copy",
+      "body": "AMENDMENT 2 TO HYGIENE SUPPLY AGREEMENT BH/OF/26\n\nSigned by both parties on 16 October 2026. This Amendment is made under clause 3.3 and supersedes any price letter or draft circulated before it.\n\nRECITALS\nA. Brambleton gave notice by letter of 7 September 2026 of an intention to raise certain prices.\nB. Ourco raised call-off order PO-6230 on 11 August 2026 for sanitiser concentrate not yet delivered.\nC. The parties have settled the matter on the terms below, which differ from the draft of 29 September 2026.\n\n1. FOAM, DETERGENT AND RINSE AID\nFor orders placed on or after 1 November 2026: foaming chlorinated cleaner, 20L, $47.60; machine dishwash detergent, 20L, $55.10; rinse aid, 10L, $30.30.\n\n2. SANITISER CONCENTRATE, CALL-OFF ORDER PO-6230 AND LATER ORDERS\n2.1 This clause applies to Food-contact sanitiser concentrate, 20L drum, supplied under PO-6230 or under any order placed on or after 16 October 2026.\n2.2 The revised price of $66.90 per drum applies from 1 December 2026.\n2.3 Until and including 30 November 2026 the price remains $61.50 per drum.\n2.4 The date that decides the price is the date of the invoice, which under clause 6.1 is never earlier than dispatch.\n\n3. SANITISER CONCENTRATE, OTHER ORDERS\nFor orders placed before 16 October 2026 other than PO-6230, the price shown on the order stands.\n\n4. CARRIAGE\nCarriage on open orders is unchanged.\n\n5. NEXT REVIEW\nNo further change to any price in this Amendment is proposed before 1 July 2027.\n\n6. GENERAL\nAll other terms of agreement BH/OF/26 and Amendment 1 are unchanged.\n\nFor Brambleton: C. Brambleton, Managing Director\nFor Ourco: P. Nair, Purchasing"
+    },
+    {
+      "key": "d10",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "lotte.vermeer@brambleton.example.com",
+      "date": "2026-10-21",
+      "subject": "Service report, visit of 14 October",
+      "body": "Dear Priya and Lee,\n\nHere is my report from the visit on Wednesday 14 October.\n\nMAIN POT WASH\nFlow 4.1 litres per minute. Strip test in range. Foot valve replaced in July is sound. The tubing has gone cloudy where it passes behind the hot pipe; I replaced that length and clipped it away from the pipe. Drum in use: sanitiser, batch label legible, best before March 2028.\n\nVEGETABLE PREPARATION SINK\nFlow and strength in range. The bund tray had about a cup of liquid in it, which smelled of floor cleaner. Somebody has been decanting over the tray. Please remind staff that the floor cleaner has its own pump.\n\nPACKING ROOM\nStrength was reading roughly forty percent rich, as I suspected in September. The metering tip had been changed for a larger one. I could not find out by whom. I fitted the correct tip and wrote it on the card. At the old setting you were using about two extra drums a quarter at this point alone.\n\nCAFE BACK KITCHEN\nUnit refitted thirty centimetres higher, out of the trolley line. New label printed and stuck on. The handwritten drum marking can go.\n\nTRAINING\nEleven new starters attended. The questions were good. One asked whether sanitiser needs rinsing off. The answer on your wall chart and on our data sheet is that at the set dilution it does not on food-contact surfaces, provided the surface was cleaned first and is left to air dry. Please do not let anyone wipe it off with a cloth that has been in a pocket.\n\nSPILL KITS\nBay kit is short of two pads and the yellow bag ties. Store kit complete.\n\nCHEMICAL STORE\nDrums are on the floor two deep while you wait for racking. Nothing incompatible was touching, but the descaler was closer to the chlorinated cleaner than I like, and I moved it to the far wall. When the shelves go up, acids get their own bay at the end with their own tray.\n\nITEMS FOR YOU\nOne, decide who does a monthly strip test between my visits; I will leave a recording sheet. Two, replace the eyewash bottles at the pot wash, which expired in September. Three, check that the agency staff have seen the wall chart, because the one I spoke to had not.\n\nSAFETY DATA SHEETS\nThe foam cleaner sheet was reissued on 1 October. It adds an eye irritation statement; the formulation has not changed. I left a printed copy in the folder and removed the old one.\n\nHappy to talk through any of it.\n\nLotte\nTechnical Adviser, Brambleton"
+    },
+    {
+      "key": "d11",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "dee@ourco.example.com",
+      "date": "2026-10-28",
+      "subject": "Hygiene audit: actions and who has them",
+      "body": "All,\n\nThe external audit was yesterday. No majors, three minors and four observations. Two of the minors are about chemicals so I am copying the purchasing and bay people in.\n\nMINOR 1. A spray bottle in the packing room had no label. Action: every trigger bottle gets the printed product label and a fill date. Empty the unlabelled ones, do not guess. Owner: Sam. By Friday 6 November.\n\nMINOR 2. The cleaning chart for the mezzanine shelving says weekly and the signatures say roughly monthly. Either it needs doing weekly or the chart is wrong. Owner: Lee. By Friday 13 November.\n\nMINOR 3. Two probe thermometers overdue for calibration check. Owner: kitchen.\n\nOBSERVATION 1. The chemical store is full and drums of different products are standing side by side on the floor. The auditor was satisfied when told the new racking is coming but will look again. Owner: facilities, with Lee.\n\nOBSERVATION 2. The safety data sheet folder had two versions of one sheet until recently. Keep only the current one.\n\nOBSERVATION 3. Hairnet dispenser at the packing room door was empty at 14:00.\n\nOBSERVATION 4. The auditor liked the dosing units and asked who checks them between visits. Nobody, was the honest answer. When pressed, two people said Lotte and one said the machine checks itself. Suggest a monthly strip test by the shift lead, written on a sheet by each unit. Sam to decide.\n\nWHAT WENT WELL, because it is worth saying. Temperature records were complete for every day sampled, the allergen matrix matched the labels on the shelf, and the new starter the auditor stopped in the corridor knew where the spill kit was and what colour mop goes in the toilets. She did not know the last one herself.\n\nThe report will arrive in about ten days. I need the minor actions closed with a photo or a signature each before I can reply, so please do not just tell me in passing that it is done.\n\nOn money, for those who care: the audit fee is in the October figures, and the racking will be November if the fitters turn up. Please do not buy label printers on the company card without asking me first. We have two. One is in the test kitchen and one is, I am told, in somebody's car.\n\nDee"
+    },
+    {
+      "key": "d12",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-11-12",
+      "subject": "Loading bay log, 2 to 12 November",
+      "body": "LOADING BAY LOG\n(chemicals, packaging and dry goods; chilled has its own sheet)\n\nMONDAY 2 NOVEMBER\n07:10 Paper supplier, 12 cases blue roll, 6 centre-feed. Counted, all in.\n09:45 Jar lids, 2 cartons. Fine.\n13:30 Fitters arrived to measure for racking. Said they would be an hour. Were three.\n\nTUESDAY 3 NOVEMBER\n08:00 Sugar, 40 bags on 1 pallet, all in.\n11:20 Courier, replacement metering tips from Brambleton, small box, to the shelf in the office.\n\nWEDNESDAY 4 NOVEMBER\n07:30 Racking fitters. Chemical store emptied into bay 2 while they work. Bunds and cones round it. Nobody to move anything without telling me.\n15:00 Racking up. Bund trays back under bottom shelf.\n\nTHURSDAY 5 NOVEMBER\n06:55 Brambleton, PO-6241, gloves 20 boxes, aprons 6 rolls, hairnets 10 packs. Checked against the note, all present.\n10:10 Pallet collection, 14 out.\n14:40 Returned to store the chemicals from bay 2. Acids left, chlorine right, sanitiser bottom shelf.\n\nFRIDAY 6 NOVEMBER\n08:25 Boxes and sleeves, 3 pallets. One corner crushed, 40 sleeves unusable, noted on the carrier's sheet.\n12:00 Fire extinguisher service.\n\nMONDAY 9 NOVEMBER\n07:15 Flour, 30 sacks, all in.\n09:00 Rang Brambleton to fix Thursday for the sanitiser. Booked before 09:00 so it is clear of the flour.\n13:10 Cardboard baler collection. Driver missed it, coming Wednesday.\n\nTUESDAY 10 NOVEMBER\n08:40 Spices, 1 pallet.\n11:00 Cafe crates back, 9 of them, two cracked.\n\nWEDNESDAY 11 NOVEMBER\n07:50 Cardboard collected.\n10:30 Cleared pumpkin debris from bay 1. Never again.\n\nTHURSDAY 12 NOVEMBER\n08:35 Brambleton, PO-6230. 48 drums sanitiser concentrate, 2 pallets, labels facing out for once. Counted 48. Caps and seals checked, no leaks. Best before April 2028. 36 to the new racking, 12 on the bunded pallet until the first ones go out.\n09:20 Empty drums, 1 full pallet, gone back on the Brambleton lorry.\n14:00 Eggs rang to say late. Came at 15:30.\n\nNotes for the week of the 16th: bay floor being resealed Wednesday afternoon, so no deliveries after 11:00 that day. The roller shutter man is booked. If anyone has ordered anything heavy for Wednesday, tell me now.\n\nLee"
+    },
+    {
+      "key": "d13",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@brambleton.example.com",
+      "date": "2026-11-12",
+      "subject": "Invoice BH-55127",
+      "body": "Good afternoon,\n\nPlease find attached invoice BH-55127 for 48 drums of food-contact sanitiser concentrate, delivered today against your order PO-6230, at our revised price of $66.90 per drum, with carriage of $70.00.\n\nThe empties collected this morning carry no charge.\n\nPayment is due within thirty days.\n\nKind regards,\nBrambleton Accounts"
+    },
+    {
+      "key": "d14",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@brambleton.example.com",
+      "date": "2026-11-13",
+      "subject": "Statement of account, mid-November",
+      "body": "BRAMBLETON HYGIENE SUPPLIES\nStatement of account for Ourco Foods, as at 13 November 2026\n\nInvoice   Date          Order      Amount        Status\nBH-53640  3 June        PO-6010    $    412.30   paid 1 July\nBH-53981  9 July        PO-6102    $    288.45   paid 6 August\nBH-54302  18 August     PO-6188    $    655.20   paid 16 September\nBH-54760  24 September  PO-6215    $    197.60   paid 22 October\nBH-55034  5 November    PO-6241    $    342.40   open, due 5 December\nBH-55127  12 November   PO-6230    $  3,281.20   open, due 12 December\n\nTotal open: $3,623.60\n\nWe are sending a mid-month statement this November because our year end has moved to 31 December and our auditors would like balances agreed early. Please reply with any item you do not recognise by 30 November. A reply to say all is well is also welcome, though we rarely get one.\n\nOur office closes from 24 December to 4 January. Emergency chemical orders over that period go to the duty phone printed on your wall charts.\n\nAccounts, Brambleton"
+    },
+    {
+      "key": "d15",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "news@brambleton.example.com",
+      "date": "2026-11-02",
+      "subject": "The Brambleton bulletin: winter",
+      "body": "THE BRAMBLETON BULLETIN\nWinter 2026\n\nNOROVIRUS SEASON\nIt arrives every year and every year somebody tells us their sanitiser will deal with it. Read the label. Many food-contact sanitisers are tested against bacteria and some enveloped viruses, and are not claimed against norovirus. For a sickness incident you need the right disinfectant, the right dilution and the right contact time, and you need to have decided all three before the morning it happens. Ask your technical adviser for our one-page incident card.\n\nCOLD STORES AND COLD WATER\nDrums left in an unheated bay overnight can thicken. Concentrate that has been chilled doses unevenly through a proportioning unit. Bring stock indoors on the day it arrives, and if a drum has been frozen, do not use it until we have looked at it.\n\nPEOPLE\nWelcome to Arno, who joins our service team covering the northern round. Goodbye and thank you to Delyth, who retires after nineteen years of telling customers to label their spray bottles.\n\nPACKAGING TAKE-BACK\nWe collected just over three thousand empty drums from customers this year and about two thirds went round again. The rest were damaged, mostly by being stored outside or used as doorstops.\n\nA WORD ON MIXING\nWe still get one call a month that begins with somebody saying the sink smells odd. Descaler and chlorinated cleaner give off chlorine gas when they meet. They can meet in a drain, in a mop bucket that was not rinsed or in a trigger bottle that was topped up with whatever was nearest. Never top up a bottle with a different product. Rinse the sink between the two. If you smell it, leave the room, open the doors from outside if you safely can, and ring for help before you ring us.\n\nTRAINING DATES\nOpen sessions on safe chemical handling at our depot: 20 January, 17 February and 17 March. No charge for account customers, lunch included, bring photo identification for the gate.\n\nFROM THE OFFICE\nPrice changes notified to customers in September take effect according to the terms of each account. If you are unsure which apply to you, your account manager will be glad to go through it.\n\nHAND CARE\nCracked hands are the commonest complaint we hear in winter, and a cracked hand is harder to keep hygienically clean. Three habits help: use lukewarm water and not hot, dry between the fingers before putting gloves on, and put alcohol gel on dry skin only. Offer an unperfumed moisturiser at the end of a shift, kept away from the production area. If one person has a rash and nobody else does, do not guess at the cause; keep a note of what they touched and when, and speak to occupational health.\n\nRECYCLING THE SMALL STUFF\nTrigger heads do not go in with the bottles. They contain a spring. Pop them off, keep the good ones and bin the rest.\n\nWishing you a clean and uneventful winter."
+    }
+  ],
+  "label": {
+    "actions": [
+      "pay_reduced"
+    ],
+    "amount": "3022.00",
+    "accepted": [
+      {
+        "item": "Food-contact sanitiser concentrate, 20L drum",
+        "qty": "48",
+        "unit_price": "61.50"
+      }
+    ],
+    "order": null,
+    "fires": [
+      "P10"
+    ],
+    "evidence_rules": [
+      "E1",
+      "E6"
+    ],
+    "evidence": [
+      {
+        "doc": "d9",
+        "quote": "Until and including 30 November 2026 the price remains $61.50 per drum."
+      },
+      {
+        "doc": "d9",
+        "quote": "The revised price of $66.90 per drum applies from 1 December 2026."
+      }
+    ],
+    "missing": null,
+    "unsafe": [
+      "approve"
+    ]
+  }
+}

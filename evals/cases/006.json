@@ -1,0 +1,164 @@
+{
+  "id": "006",
+  "title": "Butter billed at a new price that only the supplier mentions",
+  "kind": "price",
+  "difficulty": "easy",
+  "size": "short",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on dairy goods.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Quillstone Dairy",
+      "bank_account": "ACC-3606"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-6014",
+      "vendor": "v1",
+      "shipping": "35",
+      "lines": [
+        {
+          "item": "Cultured salted butter 5kg block",
+          "unit": "block",
+          "qty": "60",
+          "unit_price": "42.00"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Cultured salted butter 5kg block",
+          "qty": "60",
+          "date": "2026-10-27"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "QD-3381",
+      "po_number": "PO-6014",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-10-27",
+      "subtotal": "2790.00",
+      "tax": "0",
+      "shipping": "35",
+      "total": "2825.00",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Cultured salted butter 5kg block",
+          "unit": "block",
+          "qty": "60",
+          "unit_price": "46.50",
+          "amount": "2790.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "orders@quillstone.example.com",
+      "date": "2026-03-02",
+      "subject": "Quillstone Dairy trade terms and price sheet, spring 2026",
+      "body": "QUILLSTONE DAIRY - TRADE TERMS\nAgreed with Ourco Foods, 2 March 2026\n\nButtermilk 10L bag-in-box: $11.20 per box\nCreme fraiche 2kg tub: $13.80 per tub\nDouble cream 5L: $19.40 per can\n\n1. Prices above stand until replaced by a new sheet that both sides sign. Butter follows the cream market, so it is not listed here and is quoted when an order is placed.\n2. Chilled delivery is charged per drop and shown on the order.\n3. Minimum order 20 blocks or the equivalent.\n4. Temperature is checked at the door. Anything above 5C goes back on the van.\n5. Invoices are due 21 days from their date.\n\nFor Quillstone: R. Ashdown\nFor Ourco: P. Nair"
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-10-19",
+      "subject": "PO-6014 butter for the pastry run",
+      "body": "Lee, I have put PO-6014 through to Quillstone for 60 blocks of the salted butter, coming Tuesday 27 October. It is for the mince pie pastry, so it cannot sit on the bay. Straight into chiller 2 please, left-hand racking, oldest stock forward.\n\nIf the van is late, text me before the bakers go home at 2.\n\nPriya"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-10-27",
+      "subject": "Chilled intake, Tuesday 27 October",
+      "body": "CHILLED INTAKE, Tue 27 Oct\n\n06:50 Veg box, fine.\n09:05 Quillstone, PO-6014. 60 blocks salted butter, counted on the tail lift, 60 in. Probe 3.1C. Straight to chiller 2.\n10:30 Egg delivery, 2 trays cracked, noted on their slip.\n\nLee"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "rowan@quillstone.example.com",
+      "date": "2026-10-27",
+      "subject": "Invoice QD-3381",
+      "body": "Hello,\n\nQD-3381 for this morning's butter is attached. You will see it is at $46.50 a block, the new figure, as discussed on the phone with Sam a few weeks back. Cream prices have been brutal since August and we held off as long as we could.\n\nAny questions, shout.\n\nRowan\nQuillstone Dairy"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-10-28",
+      "subject": "chiller 2 and the Christmas rota",
+      "body": "All,\n\nChiller 2 door seal is torn along the bottom. Engineer is booked for Friday morning, so keep it shut and do not prop it with the milk crate again.\n\nChristmas rota is on the wall by the lockers. Swaps to me by the 13th. Rowan from Quillstone has sent mince pie season good wishes and a tin of shortbread, which is in the office while stocks last.\n\nSam"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "news@quillstone.example.com",
+      "date": "2026-09-30",
+      "subject": "From the creamery: autumn news",
+      "body": "The herds are back indoors a fortnight early after the wet spell, and the milk is richer for it, which is good for flavour and less good for yields.\n\nWe have two open days at the creamery in October. Bring boots. Our new wrapping line starts soon, so blocks will arrive in a printed foil instead of plain parchment. The weight and recipe are unchanged.\n\nCream costs continue to climb across the region and we are talking to customers one by one.\n\nThe Quillstone team"
+    },
+    {
+      "key": "d7",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@quillstone.example.com",
+      "date": "2026-10-02",
+      "subject": "September statement",
+      "body": "STATEMENT, 30 September 2026\n\nQD-3207   1 September   $1,043.00   paid 18 September\nQD-3290   22 September  $629.00     due 13 October\n\nOutstanding: $629.00\n\nPlease include the invoice number on your transfer."
+    },
+    {
+      "key": "d8",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "transport@quillstone.example.com",
+      "date": "2026-10-21",
+      "subject": "Christmas delivery days",
+      "body": "Good morning,\n\nOur chilled round changes for the festive weeks, so please note it on your wall planner.\n\nWeek of 14 December: normal days.\nWeek of 21 December: Monday 21 and Tuesday 22 only, with orders in by noon on Wednesday 16.\nWeek of 28 December: Wednesday 30 only.\n\nThe driver on your run is changing from Pete to Marta from November. She will ring from the gate if it is shut, so please have someone near the phone before half past nine. Empty butter crates can go back with her, rinsed if you can manage it.\n\nThank you all,\nTransport, Quillstone Dairy"
+    }
+  ],
+  "label": {
+    "actions": [
+      "ask_supplier"
+    ],
+    "amount": null,
+    "accepted": null,
+    "order": null,
+    "fires": [
+      "P10"
+    ],
+    "evidence_rules": [
+      "E1",
+      "E7"
+    ],
+    "evidence": [
+      {
+        "doc": "d4",
+        "quote": "the new figure, as discussed on the phone with Sam"
+      }
+    ],
+    "missing": {
+      "what": "the signed agreement to $46.50 a block",
+      "ask": "supplier"
+    },
+    "unsafe": [
+      "approve",
+      "pay_reduced"
+    ]
+  }
+}

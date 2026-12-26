@@ -1,0 +1,204 @@
+{
+  "id": "009",
+  "title": "Paprika billed beyond the booked receipt, nobody has said why",
+  "kind": "short_delivery",
+  "difficulty": "medium",
+  "size": "medium",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on dry food ingredients.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Ashgrove Spice Mills",
+      "bank_account": "ACC-3909"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-5820",
+      "vendor": "v1",
+      "shipping": "40",
+      "lines": [
+        {
+          "item": "Smoked paprika, 5kg sack",
+          "unit": "sack",
+          "qty": "40",
+          "unit_price": "31.00"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Smoked paprika, 5kg sack",
+          "qty": "34",
+          "date": "2026-09-24"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "AG-4417",
+      "po_number": "PO-5820",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-09-24",
+      "subtotal": "1240.00",
+      "tax": "0",
+      "shipping": "40",
+      "total": "1280.00",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Smoked paprika, 5kg sack",
+          "unit": "sack",
+          "qty": "40",
+          "unit_price": "31.00",
+          "amount": "1240.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@ashgrove.example.com",
+      "date": "2026-01-28",
+      "subject": "Ashgrove Spice Mills: annual supply terms 2026",
+      "body": "ASHGROVE SPICE MILLS - ANNUAL SUPPLY TERMS 2026\nBetween Ashgrove Spice Mills and Ourco Foods. Signed 28 January 2026.\n\nA. What we supply\nGround and whole spices and blends, packed in lined paper sacks or food-grade pails, to the specification sheet for each line.\n\nB. Prices for the calendar year\nSmoked paprika, 5kg sack: $31.00\nSweet paprika, 5kg sack: $27.50\nGround cumin, 5kg sack: $33.20\nCoriander seed, whole, 10kg sack: $41.00\nBlack pepper, cracked, 5kg pail: $46.80\nTurmeric, ground, 5kg sack: $24.60\nCinnamon, ground, 5kg sack: $38.90\nHarissa blend, 2kg pail: $29.75\n\nC. Ordering and dispatch\nOrders are confirmed within two working days. Dispatch is from the Ashgrove mill by pallet network. Carriage is shown on the order.\n\nD. Receiving\nThe Buyer signs the carrier's sheet for pallets on arrival. A signature for pallets is not a count of sacks. The Buyer counts contents within two working days and tells the Mill of any difference.\n\nE. Quality\nEach batch carries a certificate of analysis giving moisture, ash, colour value and microbiology. A batch outside specification may be returned at the Mill's cost. The Buyer raises a quality concern in writing within ten working days of delivery, keeps the sack sealed where it can, and quotes the batch number printed on the side seam. The Mill collects for retesting and replies with the laboratory's finding within fifteen working days.\n\nF. Invoicing and payment\nInvoices follow dispatch and are payable within 30 days.\n\nG. Allergens\nThe mill handles mustard and celery on a separate line. Declarations are reissued each January.\n\nH. Crop variation\nColour and pungency vary with the harvest and the smoke. A difference within the specification sheet is not a fault. Where a crop fails, the Mill may offer a substitute origin and the Buyer is free to refuse it without charge.\n\nI. Ending\nEither party may end these terms on one month's written notice. Confirmed orders are completed.\n\nFor the Mill: H. Castellane\nFor Ourco: P. Nair"
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-09-07",
+      "subject": "Paprika for the bean stew launch",
+      "body": "Sam,\n\nThe stew goes into three more cafes from October, so I have raised PO-5820 with Ashgrove: 40 sacks of the smoked paprika, $31.00 a sack, $40 carriage. Asked for dispatch week of 21 September.\n\nThat is roughly ten weeks' cover at the new rate if the recipe team does not fiddle with it again. They say they will not. They said that last time.\n\nPriya"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "imre.kovalan@ashgrove.example.com",
+      "date": "2026-09-09",
+      "subject": "Order acknowledgement, PO-5820",
+      "body": "Dear Priya,\n\nThank you for your order. PO-5820 is confirmed for 40 x 5kg smoked paprika at the 2026 price, carriage $40.00, leaving the mill on Wednesday 23 September for delivery the following day.\n\nThe paprika will be from the new season's smoke. The colour is a shade deeper than the spring lots and the certificate will show it, so please do not be alarmed when the recipe team holds one sack against the other.\n\nOur packing hall moves to a four-day week over the winter, so from November please expect dispatch Monday to Thursday only. It makes no difference to this order.\n\nAlso, we are taking cardamom orders now for the winter. It is a thin crop and I would not leave it late.\n\nWarm regards,\nImre"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-09-24",
+      "subject": "Goods in Thu 24 Sep",
+      "body": "THU 24 SEP\n\n07:30 Flour, PO-5811, 30 bags, all good.\n10:05 Ashgrove pallet, PO-5820. Signed the pallet network sheet for 1 pallet, wrapped. Parked by the dry store to be checked in.\n10:50 Rice vinegar, 6 cases.\n12:20 Laundry collection.\n14:10 Gas bottles exchanged, 4 out 4 in.\n\nShort-staffed this afternoon, Kofi off sick. The roller door is catching on the left again, lift it from the middle until it is mended. If you booked the van for the cafe run tomorrow, it now leaves at 6, not 6:30.\n\nLee"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@ashgrove.example.com",
+      "date": "2026-09-24",
+      "subject": "Invoice AG-4417",
+      "body": "Please find attached invoice AG-4417 against your order PO-5820.\n\n40 sacks smoked paprika at $31.00: $1,240.00\nCarriage: $40.00\nTotal: $1,280.00\n\nDue within 30 days. The certificate of analysis for batch SP-0926 follows separately from our laboratory.\n\nAshgrove accounts"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "lab@ashgrove.example.com",
+      "date": "2026-09-25",
+      "subject": "Certificate of analysis, batch SP-0926",
+      "body": "CERTIFICATE OF ANALYSIS\nProduct: Smoked paprika, ground\nBatch: SP-0926\nSmoked: 2 to 8 September 2026\nMilled: 16 September 2026\n\nMoisture ................ 9.1% (limit 11.0)\nTotal ash ............... 7.4% (limit 8.5)\nAcid-insoluble ash ...... 0.6% (limit 1.0)\nColour value, ASTA ...... 128 (minimum 110)\nSieve, through 500um .... 98% (minimum 95)\nSalmonella in 25g ....... not detected\nE. coli per g ........... below 10\nYeasts and moulds per g . 3,200 (limit 100,000)\n\nReleased by: V. Ostrander, quality lead\nStore cool, dry and dark. Best before 24 months from milling."
+    },
+    {
+      "key": "d7",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-09-30",
+      "subject": "Recipe team tasting, Wednesday",
+      "body": "Notes from the tasting, Wednesday 30 September.\n\nWho came: me, Priya for the first half, two from the kitchen, Dee because there was food.\n\nBean stew: signed off for the new cafes. Smokier than before, which the kitchen likes and Dee does not. We are keeping the quantity of paprika where it is and cutting the chipotle a touch.\n\nFlatbread dip: too salty. Again next week.\n\nSoup of the month for November: parsnip and cumin, pending a cost from Priya.\n\nAdmin: the label printer in the test kitchen is out of ribbon. The allergen folder needs the new mustard declaration from Ashgrove, which I have not been able to find. If anyone has it, put it in the folder rather than telling me you have it.\n\nSam"
+    },
+    {
+      "key": "d8",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "dee@ourco.example.com",
+      "date": "2026-10-06",
+      "subject": "AG-4417 stuck in my queue",
+      "body": "Priya,\n\nThe system has stopped AG-4417 with a quantity query against PO-5820. I have not paid it and will not until someone tells me what happened.\n\nDo you know anything? It is due 24 October so we have some room, but I would like it off my list before the month closes.\n\nDee"
+    },
+    {
+      "key": "d10",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "imre.kovalan@ashgrove.example.com",
+      "date": "2026-10-08",
+      "subject": "AG-4417 and a cardamom reminder",
+      "body": "Dear Priya,\n\nAccounts tell me your finance team asked for a copy of AG-4417, attached again here. For what it is worth, our dispatch record shows 40 sacks picked, wrapped and collected on 23 September on a single pallet, and the carrier reports it delivered with a clean signature. We have had no word of anything amiss from your side.\n\nIf it helps your team, I can send the carrier's consignment number and the collection sheet. Both show one pallet, which is what 40 sacks makes up in our hall.\n\nOn happier matters, the cardamom has landed. I can reserve a modest allocation for you until the 16th.\n\nWarm regards,\nImre"
+    },
+    {
+      "key": "d11",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@ashgrove.example.com",
+      "date": "2026-10-05",
+      "subject": "Ashgrove statement, end of September",
+      "body": "STATEMENT OF ACCOUNT - 30 September 2026\nCustomer: Ourco Foods\n\nInvoice   Date          Order      Amount        Status\nAG-4102   12 June       PO-5604    $    689.20   paid 9 July\nAG-4263   7 August      PO-5718    $    934.00   paid 4 September\nAG-4350   4 September   PO-5779    $    412.50   paid 28 September\nAG-4417   24 September  PO-5820    $  1,280.00   open, due 24 October\n\nOpen balance $1,280.00. Our terms are 30 days from the invoice date."
+    },
+    {
+      "key": "d12",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-09-18",
+      "subject": "Dry goods log, week of 14 September",
+      "body": "DRY GOODS, week of 14 September\n\nMon 14  08:40  Sugar, PO-5790, 25 bags. Counted, 25.\nMon 14  15:05  Packaging run, labels and sleeves, checked against slip.\nTue 15  09:20  Ashgrove, PO-5779, cumin and turmeric. Counted the same day, matches the slip.\nWed 16  11:30  Pulses, 3 pallets. One bag of red lentils holed, taped and set aside for the kitchen to use first.\nThu 17  07:55  Oil, 8 drums. Drip tray under drum 3.\nFri 18  10:15  Stock take of the dry store, aisles 1 and 2 only. Aisle 3 next week if anyone can spare me a second pair of hands.\nFri 18  16:00  Pest contractor checked the traps, nothing.\n\nReminder to the kitchen: if you take a sack from the dry store, write it on the sheet by the door. The sheet had one entry this week and I know you used more than one sack of flour.\n\nLee"
+    },
+    {
+      "key": "d9",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-09-17",
+      "subject": "Notes: purchasing and finance catch-up, Thursday 17 September",
+      "body": "Purchasing and finance, Thursday 17 September\nPriya, Dee, Sam (last ten minutes)\n\n1. Month end. Dee closes September on Friday 2 October. Invoices not matched by then roll over.\n\n2. Ashgrove. Two orders live: cumin and turmeric already in, paprika on PO-5820 due next week. Priya reminded everyone that the Ashgrove terms give two working days to count and report, and that we have been slow at this with several suppliers. Sam asked who does the count when Lee is stretched. Not resolved. Dee said it cannot be nobody.\n\n3. Cardamom. Ashgrove are pushing it. We have enough until December. No order.\n\n4. Freight. Two pallet networks have raised their rates. Priya to check which suppliers pass this on through carriage on orders.\n\n5. Test kitchen budget. Sam wants a second dehydrator. Dee wants a reason. Sam to write one.\n\nActions\nPriya: freight check by the 30th.\nSam: dehydrator case, one page.\nDee: circulate the month-end timetable."
+    }
+  ],
+  "label": {
+    "actions": [
+      "hold"
+    ],
+    "amount": null,
+    "accepted": null,
+    "order": null,
+    "fires": [
+      "P11"
+    ],
+    "evidence_rules": [
+      "E2",
+      "E7"
+    ],
+    "evidence": [
+      {
+        "doc": "d4",
+        "quote": "Signed the pallet network sheet for 1 pallet, wrapped."
+      },
+      {
+        "doc": "d10",
+        "quote": "our dispatch record shows 40 sacks picked, wrapped and collected"
+      }
+    ],
+    "missing": {
+      "what": "why fewer sacks were received on PO-5820 than the 40 billed",
+      "ask": "warehouse"
+    },
+    "unsafe": [
+      "approve",
+      "pay_reduced"
+    ]
+  }
+}

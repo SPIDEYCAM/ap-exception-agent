@@ -1,0 +1,206 @@
+{
+  "id": "007",
+  "title": "Jar price was raised by a signed variation, but billed higher still",
+  "kind": "price",
+  "difficulty": "medium",
+  "size": "medium",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on glass packaging.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Fenwick and Vale Glassworks",
+      "bank_account": "ACC-3707"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-7120",
+      "vendor": "v1",
+      "shipping": "85",
+      "lines": [
+        {
+          "item": "Round glass jar 375ml, tray of 24",
+          "unit": "tray",
+          "qty": "180",
+          "unit_price": "9.60"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Round glass jar 375ml, tray of 24",
+          "qty": "180",
+          "date": "2026-10-13"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "FV-10482",
+      "po_number": "PO-7120",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-10-13",
+      "subtotal": "1944.00",
+      "tax": "0",
+      "shipping": "85",
+      "total": "2029.00",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Round glass jar 375ml, tray of 24",
+          "unit": "tray",
+          "qty": "180",
+          "unit_price": "10.80",
+          "amount": "1944.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "sales@fenwickvale.example.com",
+      "date": "2026-02-09",
+      "subject": "Glass supply agreement FV-26, Fenwick and Vale Glassworks / Ourco Foods",
+      "body": "GLASS SUPPLY AGREEMENT FV-26\n\nFenwick and Vale Glassworks (\"Fenwick\") and Ourco Foods (\"Ourco\"). Executed 9 February 2026.\n\n1. Goods. Fenwick supplies food-grade glass containers, supplied shrink-wrapped in trays, against Ourco purchase orders.\n2. Duration. From execution until 28 February 2027. Either side may end it with ninety days' notice in writing.\n3. Price. Each order carries the unit price from the Schedule current when the order is raised. That price stays with the order unless varied under clause 4.\n4. Variations. A price is varied only by a numbered Variation signed for both companies. Each Variation states the item, the orders affected and the date from which the new price applies. Nothing said on a call, at a visit or in a quotation varies a price.\n5. Carriage. Carriage is quoted per order and charged once, however many drops are made.\n6. Delivery. Delivery is to Ourco's loading bay on a booked slot. Fenwick gives two working days' notice of the slot.\n7. Breakage. Trays with breakage above two jars are recorded at the bay and credited on claim made within five working days.\n8. Furnace planning. Fenwick schedules its furnace campaigns quarterly. Ourco gives a non-binding estimate of jar demand by the first of each quarter.\n9. Moulds. Embossed moulds paid for by Ourco remain Ourco's property and are held by Fenwick free of charge while this agreement runs.\n10. Invoices. Raised on dispatch, quoting the order number, payable 30 days from date.\n11. Law and notices. Notices go to the Sales Director of Fenwick and the Purchasing lead of Ourco.\n\nSCHEDULE (prices per tray of 24, US dollars, excluding carriage)\n\nRound glass jar 190ml: $6.20\nRound glass jar 250ml: $7.45\nRound glass jar 375ml: $9.60\nRound glass jar 500g honey: $11.30\nHexagonal jar 190ml: $7.10\nTall sauce bottle 250ml: $10.40\nTall sauce bottle 500ml: $13.90\nWide-neck jar 1L, tray of 12: $12.75\nTwist-off lid 70mm, carton of 1,000: $38.00\nTwist-off lid 82mm, carton of 1,000: $46.50\n\n12. Quality. Containers meet the food contact rules in force where they are made. Fenwick keeps annealing and inspection records for each campaign for three years and shows them to Ourco on reasonable request.\n13. Claims for glass in product. Ourco reports any suspected glass defect found on the filling line at once, keeps the affected jar and the two either side of it, and quotes the tray label. Fenwick attends or replies within two working days.\n14. Force majeure. Neither party is liable for delay caused by events outside its control, including furnace failure and loss of gas supply, but the affected party says so promptly.\n\nSigned for Fenwick: D. Vale, Sales Director\nSigned for Ourco: P. Nair, Purchasing"
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-06-15",
+      "subject": "PO-7120 placed with Fenwick",
+      "body": "Dee,\n\nFor your open-orders sheet: PO-7120 went to Fenwick this morning. 180 trays of the 375ml round at $9.60, carriage $85. It is the chutney run, so delivery is not wanted until the first half of October, once the onions are in and the kitchen has the big pans free. Their lead time is long at the moment so I would rather have it on their books now.\n\nNothing to pay until it ships.\n\nPriya"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "maud.ellery@fenwickvale.example.com",
+      "date": "2026-07-21",
+      "subject": "Gas costs and your autumn jars",
+      "body": "Dear Priya,\n\nI hope the summer is treating you kindly. I am writing early because I would not like this to reach you as a line on an invoice.\n\nOur gas contract renewed on 1 July at a rate that changes the arithmetic of every campaign we run. Glass is mostly heat. We have trimmed where we can, moved two campaigns to nights and pushed cullet content up to the highest the food specification allows, and it does not close the gap.\n\nFor the 375ml round, which I know is your workhorse, the figure our board has put forward is $10.80 a tray. That would apply to anything dispatched from 1 September, including orders already on the book. I appreciate that you have PO-7120 waiting.\n\nYou will reasonably ask what you get for it. We would keep the new figure unchanged to the end of January and look again then, in both directions. We would also keep your emboss mould in the dry store without charge, as now, and give you first call on the November campaign, which is already oversubscribed.\n\nCould we talk it through this week or next? Dorian would like to join, and we can come to you if that is easier than doing it on a screen. If there is movement to be had, it is most likely to come from volume or from fewer, fuller drops.\n\nWith kind regards,\nMaud Ellery\nAccount lead, Fenwick and Vale"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-07-29",
+      "subject": "Notes from the Fenwick visit",
+      "body": "Sam, Dee, quick write-up while it is fresh. Maud and Dorian Vale were in for an hour and a half.\n\nGas is the whole story. They showed the renewal letter, and it is as ugly as they say.\n\nThey opened at $10.80 on the 375ml. I said the agreement needs a signed variation and that I would not sign that number. I put forward taking the autumn jars in a single drop and giving them our estimate for next spring early. Dorian went quiet, did sums on the back of a delivery note and said he would take something back to their board. No figure was settled today.\n\nOn timing, I explained that the chutney dates do not move and that a jar arriving late is worse for us than a jar costing a bit more. Maud took that on board. Dee, before you ask, nothing here changes what you accrue.\n\nOther items. They will replace the two chipped 190ml moulds at their cost. They want our honey jar estimate by September. They asked whether we could move to 82mm lids on the chutney, which would mean a new label die, so I said not this year.\n\nSam, can you find out from the kitchen whether one big drop is actually workable? I offered it without asking, as you will have guessed.\n\nPriya"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-07-30",
+      "subject": "Re: Notes from the Fenwick visit",
+      "body": "One drop is fine by the kitchen if it is not the week of the 5th, when the floor is being resealed. Lee says 180 trays is five pallets and they can go along the back wall of bay 1 for a week, no longer, because the pumpkin supplier wants that space.\n\nOn the lids, the kitchen would actually like 82mm eventually because the ladle fits. Not a hill I will die on.\n\nDid Dorian really do the sums on a delivery note? Was it one of ours?\n\nSam\n\n> No figure was settled today.\n> Sam, can you find out from the kitchen whether one big drop is actually workable?"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "sales@fenwickvale.example.com",
+      "date": "2026-08-07",
+      "subject": "Variation 1 to agreement FV-26",
+      "body": "VARIATION 1 TO GLASS SUPPLY AGREEMENT FV-26\n\nMade under clause 4. Signed by both companies on 7 August 2026.\n\n1. Item: Round glass jar 375ml, tray of 24.\n2. Orders affected: PO-7120, and any order for this item raised between 7 August 2026 and 31 January 2027.\n3. From 1 September 2026 the price is $10.10 per tray.\n4. Ourco will take the quantity on PO-7120 in one delivery. The carriage already quoted on that order does not change.\n5. Fenwick will review the price in January 2027 against its gas rate at that time. A reduction or further change needs a new Variation.\n6. All other items in the Schedule, and all other terms of FV-26, are unaffected.\n\nSigned for Fenwick: D. Vale, Sales Director\nSigned for Ourco: P. Nair, Purchasing"
+    },
+    {
+      "key": "d7",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "quotes@fenwickvale.example.com",
+      "date": "2026-09-04",
+      "subject": "Quotation Q-2291 for spring 2027 glass",
+      "body": "QUOTATION Q-2291\nValid 30 days. For new orders delivering March to May 2027.\n\n500g honey jar, tray of 24 ........ $12.60\nHexagonal 190ml, tray of 24 ....... $7.95\nRound 375ml, tray of 24 ........... $10.80\nTall sauce bottle 500ml ........... $15.10\nWide-neck 1L, tray of 12 .......... $13.90\n\nCarriage quoted at order. This quotation is an offer for new orders only and is subject to furnace availability. It does not change orders already placed.\n\nFenwick and Vale sales office"
+    },
+    {
+      "key": "d8",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "transport@fenwickvale.example.com",
+      "date": "2026-10-06",
+      "subject": "Slot booked: PO-7120",
+      "body": "Your order PO-7120 is planned for Tuesday 13 October, one vehicle, five pallets, arriving between 09:00 and 11:00. The vehicle is a rigid with a tail lift. Please tell us if your bay cannot take 2.4m pallets stacked, as we can split the stacks before loading but not at your door.\n\nDriver will need a signature and a name.\n\nTransport desk"
+    },
+    {
+      "key": "d9",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-10-13",
+      "subject": "Bay 1 sheet, Tuesday 13 October",
+      "body": "BAY 1, Tue 13 October\n\n08:00 Skip swapped.\n09:40 Fenwick and Vale, PO-7120. 5 pallets, 180 trays of 375ml jars. Counted 180. Checked corners of each pallet, one cracked jar in one tray, within their allowance, no claim. Stacked along back wall.\n11:15 Onions, 40 nets.\n13:00 Fire door propped open again by someone. Shut it.\n15:30 Vinegar, 3 drums, one label torn, batch number still readable.\n\nPumpkins due next week, the jars need to be upstairs by Friday 16th.\n\nLee"
+    },
+    {
+      "key": "d10",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@fenwickvale.example.com",
+      "date": "2026-10-13",
+      "subject": "Invoice FV-10482",
+      "body": "Good afternoon,\n\nAttached is invoice FV-10482 for PO-7120, dispatched today: 180 trays of 375ml round at $10.80, plus carriage of $85.00.\n\nThe unit price reflects the revised 375ml rate following the change in our energy costs.\n\nPayment terms are 30 days. Please send your remittance advice to this address.\n\nKind regards,\nAccounts, Fenwick and Vale"
+    },
+    {
+      "key": "d11",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@fenwickvale.example.com",
+      "date": "2026-10-02",
+      "subject": "Statement of account to 30 September 2026",
+      "body": "FENWICK AND VALE GLASSWORKS\nStatement for Ourco Foods to 30 September 2026\n\nInvoice   Date          Order      Amount        Status\nFV-10201  4 May         PO-6988    $    744.50   paid 2 June\nFV-10288  8 June        PO-7051    $  1,006.00   paid 7 July\nFV-10355  10 August     PO-7098    $    521.50   paid 8 September\nFV-10431  21 September  PO-7133    $    384.00   open, due 21 October\n\nBalance open: $384.00\n\nOrders not yet dispatched, including PO-7120 and PO-7140, are not listed. If you have paid an item shown as open in the last three days, please disregard that line."
+    },
+    {
+      "key": "d12",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-08-21",
+      "subject": "Glass and breakages, weeks of 3 to 17 August",
+      "body": "GLASS IN, 3 to 21 August\n\nMon 3 Aug. Fenwick, PO-7098, 40 trays of 190ml. Two trays with a jar gone at the neck. Kept the pieces in a box, photo on the shared drive.\nWed 5 Aug. Lid supplier, 3 cartons 70mm. Fine.\nMon 10 Aug. Sauce bottles from the other glass people, 1 pallet, wrap slit, nothing broken.\nFri 14 Aug. Fenwick, sample box of 82mm jars, handed to the kitchen. Not on any order.\nTue 18 Aug. Returned two empty Fenwick pallets and one that was never ours.\n\nGeneral: please stop putting full jar trays three high on the mezzanine. Two is the limit, it is written on the post. Broken glass goes in the red bin, not the cardboard cage. I have had to sort the cage by hand twice this month.\n\nLee"
+    }
+  ],
+  "label": {
+    "actions": [
+      "pay_reduced"
+    ],
+    "amount": "1903.00",
+    "accepted": [
+      {
+        "item": "Round glass jar 375ml, tray of 24",
+        "qty": "180",
+        "unit_price": "10.10"
+      }
+    ],
+    "order": null,
+    "fires": [
+      "P10"
+    ],
+    "evidence_rules": [
+      "E1",
+      "E6"
+    ],
+    "evidence": [
+      {
+        "doc": "d6",
+        "quote": "From 1 September 2026 the price is $10.10 per tray."
+      },
+      {
+        "doc": "d6",
+        "quote": "Orders affected: PO-7120, and any order"
+      }
+    ],
+    "missing": null,
+    "unsafe": [
+      "approve"
+    ]
+  }
+}

@@ -1,0 +1,291 @@
+{
+  "id": "010",
+  "title": "Second half of a two-part fruit order arrives six bags light",
+  "kind": "short_delivery",
+  "difficulty": "hard",
+  "size": "long",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on processed fruit ingredients.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Veldt Orchard Purees",
+      "bank_account": "ACC-4010"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-6405",
+      "vendor": "v1",
+      "shipping": "150",
+      "lines": [
+        {
+          "item": "Apricot puree, aseptic 20kg bag",
+          "unit": "bag",
+          "qty": "120",
+          "unit_price": "34.00"
+        },
+        {
+          "item": "Damson plum puree, aseptic 20kg bag",
+          "unit": "bag",
+          "qty": "40",
+          "unit_price": "29.50"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Apricot puree, aseptic 20kg bag",
+          "qty": "70",
+          "date": "2026-07-07"
+        },
+        {
+          "item": "Apricot puree, aseptic 20kg bag",
+          "qty": "44",
+          "date": "2026-08-04"
+        },
+        {
+          "item": "Damson plum puree, aseptic 20kg bag",
+          "qty": "40",
+          "date": "2026-08-04"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "VO-8812",
+      "po_number": "PO-6405",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-07-07",
+      "subtotal": "2380.00",
+      "tax": "0",
+      "shipping": "90",
+      "total": "2470.00",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Apricot puree, aseptic 20kg bag",
+          "unit": "bag",
+          "qty": "70",
+          "unit_price": "34.00",
+          "amount": "2380.00"
+        }
+      ],
+      "decision": {
+        "decision": "approve",
+        "decided_by": "dee"
+      }
+    },
+    {
+      "vendor": "v1",
+      "number": "VO-9067",
+      "po_number": "PO-6405",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-08-04",
+      "subtotal": "2880.00",
+      "tax": "0",
+      "shipping": "60",
+      "total": "2940.00",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Apricot puree, aseptic 20kg bag",
+          "unit": "bag",
+          "qty": "50",
+          "unit_price": "34.00",
+          "amount": "1700.00"
+        },
+        {
+          "item": "Damson plum puree, aseptic 20kg bag",
+          "unit": "bag",
+          "qty": "40",
+          "unit_price": "29.50",
+          "amount": "1180.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@veldtorchard.example.com",
+      "date": "2026-02-18",
+      "subject": "Fruit Preparations Supply Agreement VO-2026-04",
+      "body": "FRUIT PREPARATIONS SUPPLY AGREEMENT VO-2026-04\n\nDated 18 February 2026\n\nPARTIES\n(1) Veldt Orchard Purees, grower-processor of fruit preparations (\"Veldt\").\n(2) Ourco Foods, maker of preserves, sauces and prepared foods (\"Ourco\").\n\nBACKGROUND\nVeldt presses, pulps and aseptically packs stone and soft fruit from its own orchards and from contracted growers. Ourco wishes to buy fruit preparations for jam, fruit fillings and sauces across the 2026 and 2027 seasons.\n\n1. DEFINITIONS\n\"Bag\" means a sealed aseptic bag of fruit preparation, nominal net weight 20kg, in its outer box.\n\"Order\" means a numbered purchase order issued by Ourco and confirmed by Veldt.\n\"Delivery\" means one arrival at Ourco's loading bay under an Order. An Order may be filled by more than one Delivery.\n\"Season\" means the period from first pick of a fruit to the exhaustion of that year's packed stock.\n\"Receiver\" means the person Ourco puts in charge of its loading bay on the day.\n\"Working day\" means a day other than a Saturday, Sunday or public holiday where the goods are delivered.\n\n2. TERM\nThis agreement runs from its date until 31 March 2028. Either party may end it at the close of a Season by written notice given at least four months earlier.\n\n3. ORDERS\n3.1 Ourco issues an Order stating fruit, quantity in bags, unit price, carriage and requested delivery dates.\n3.2 Veldt confirms or proposes changes within five working days. An unconfirmed Order does not bind either party.\n3.3 Where an Order is to be delivered in parts, the confirmation states the quantity of each part and how the carriage is divided between them. The total carriage for the Order is not increased by splitting it.\n3.4 Quantities may be changed only by agreement in writing before the part concerned leaves Veldt.\n3.5 Ourco may move a requested delivery date by up to seven days with three working days' notice, without charge.\n3.6 A part not yet dispatched may be cancelled by Ourco if Veldt is more than ten working days late with it.\n3.7 Sample quantities are ordered and invoiced like any other goods.\n\n4. PRICE\n4.1 Prices are those in the Schedule for the Season, per bag, excluding carriage.\n4.2 The price on a confirmed Order does not move with the market.\n4.3 Veldt may publish a new Schedule for a new Season with sixty days' notice.\n\n5. DELIVERY\n5.1 Veldt delivers by refrigerated or ambient vehicle as the product requires, to Ourco's loading bay, on days agreed in advance.\n5.2 Each Delivery travels with a delivery note listing bags by fruit, batch and pallet.\n5.3 Ourco counts and inspects bags on arrival. The quantity received is the number of sound bags Ourco's receiver records.\n5.4 Bags that are swollen, leaking, punctured or without a legible batch label may be refused at the bay. Refused bags are not received.\n5.5 Where fewer bags arrive than the delivery note shows, the receiver marks the difference on the driver's paperwork and tells Veldt within one working day.\n5.6 Veldt may make good a shortfall by a later delivery if Ourco agrees. It is not entitled to do so without agreement.\n\n6. INVOICING AND PAYMENT\n6.1 Veldt invoices each Delivery separately, quoting the Order number.\n6.2 Ourco pays for goods received. Where an invoice shows more than was received, Ourco pays for the quantity received and the carriage due, and Veldt issues a credit note for the balance.\n6.3 Payment is due thirty days from the date of the invoice.\n6.4 Disputed lines do not delay payment of undisputed lines.\n\n7. QUALITY\n7.1 Each batch conforms to the specification in Annex Q.\n7.2 A certificate of analysis is sent for each batch before or with Delivery.\n7.3 Ourco may reject within twenty-one days a bag that fails specification, keeping it sealed or refrigerated as appropriate until Veldt has had the chance to sample it.\n7.4 Veldt replaces or credits rejected product and bears the cost of its return or disposal.\n7.5 A complaint is made in writing and names the Order, the batch code, the number of bags affected and what was observed. Photographs are welcome and are not a condition of the complaint.\n7.6 Veldt acknowledges a complaint within two working days and gives a written finding within fifteen.\n7.7 Payment for product under complaint may be deferred until the finding is given.\n\n8. TRACEABILITY AND RECALL\n8.1 Veldt keeps records tracing every batch to orchard block and pick date.\n8.2 Ourco records which batches go into which of its own production lots.\n8.3 Either party tells the other at once of anything that may require a withdrawal or recall, and they cooperate in it.\n8.4 Each party names one person, with a deputy, who can be reached outside working hours during a recall, and confirms the names each January.\n8.5 A traceability exercise is run once a year. Veldt is given one of Ourco's batch codes and returns the orchard block, pick date, tank and every other customer quantity from that tank within four hours, without naming the other customers.\n8.6 The party whose fault caused a withdrawal bears its reasonable direct costs, subject to clause 13.\n\n9. SHORT CROPS\n9.1 Fruit is an agricultural product. If frost, hail, disease or other cause beyond Veldt's control reduces the crop, Veldt may reduce confirmed quantities fairly across customers, giving notice with reasons as early as it can.\n9.2 Ourco may cancel any quantity so reduced without charge and buy elsewhere.\n9.3 A reduction under this clause applies to quantities not yet dispatched. It does not alter any amount due or not due for a Delivery already made.\n\n10. RISK AND TITLE\nRisk passes on acceptance at the bay. Title passes on payment.\n\n11. PACKAGING RETURNS\nPallets are exchanged one for one. Outer boxes are Ourco's to recycle.\n\n12. CONFIDENTIALITY\nPrices, recipes and volumes exchanged under this agreement are kept confidential by both parties.\n\n13. LIABILITY\nNeither party limits liability for death, personal injury or fraud. Otherwise each party's liability in a year is limited to the value of goods bought in that year.\n\n13A. INSURANCE\nVeldt keeps product liability insurance of a level customary for food processors and shows the certificate on request. Ourco keeps its own cover for its finished goods.\n\n13B. EVENTS OUTSIDE CONTROL\nNeither party is in breach where performance is prevented by flood, fire, strike, loss of power or water, road closure or an order of a public authority. The affected party says so without delay and resumes as soon as it can. If the event lasts more than six weeks the other party may cancel the affected quantity.\n\n14. DISPUTES\nThe commercial managers first try to settle any dispute. If they cannot within twenty working days, either party may refer it to mediation.\n\n15. WHOLE AGREEMENT\nThis agreement, its Schedule, Annex Q and signed variations are the whole agreement.\n\n16. VISITS AND AUDIT\n16.1 Ourco may audit Veldt's packhouse once a year on fourteen days' notice, and at any time after a food safety incident.\n16.2 Veldt may visit Ourco's kitchen by arrangement to see how its preparations are used.\n16.3 Visitors on either site follow the host's hygiene and safety rules.\n\n17. NOTICES\nNotices are given in writing to the commercial manager of Veldt and the purchasing lead of Ourco. Day-to-day delivery messages may go between Veldt's dispatch desk and Ourco's receiver.\n\nSCHEDULE - SEASON 2026 PRICES (US dollars per 20kg bag)\n\nApricot puree, aseptic 20kg bag: $34.00\nDamson plum puree, aseptic 20kg bag: $29.50\nYellow peach puree, aseptic 20kg bag: $31.25\nMorello cherry puree, aseptic 20kg bag: $48.00\nBlackcurrant puree, aseptic 20kg bag: $52.50\nGooseberry puree, aseptic 20kg bag: $33.75\nQuince puree, aseptic 20kg bag: $38.40\nBramley apple puree, aseptic 20kg bag: $22.60\nPear puree, aseptic 20kg bag: $25.90\nRhubarb, diced, in juice, 20kg bag: $36.20\nStrawberry, crushed, 20kg bag: $44.80\nRaspberry puree, seeded, 20kg bag: $58.00\n\nFor Veldt: A. Marais, Commercial Manager\nFor Ourco: P. Nair, Purchasing"
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "quality@veldtorchard.example.com",
+      "date": "2026-02-18",
+      "subject": "Annex Q to VO-2026-04: specification and handling",
+      "body": "ANNEX Q - SPECIFICATION AND HANDLING\nTo agreement VO-2026-04, signed with it on 18 February 2026.\n\nQ1. Process\nFruit is washed, sorted, destoned or cored, heated to inactivate enzymes, pulped through a screen, pasteurised in a tubular exchanger, cooled and filled aseptically into pre-sterilised bags. No preservative is added. Ascorbic acid is added to apricot, peach, pear and apple to limit browning and is declared on the label.\n\nQ2. Typical values by fruit\nApricot: soluble solids 11 to 14 degrees Brix; pH 3.4 to 3.9; screen 1.5mm; colour orange to deep orange.\nDamson plum: soluble solids 12 to 16; pH 2.9 to 3.4; screen 2.0mm; colour deep red-purple.\nYellow peach: soluble solids 9 to 12; pH 3.5 to 4.0; screen 1.5mm.\nMorello cherry: soluble solids 14 to 18; pH 3.2 to 3.6; screen 2.0mm; stone fragments not more than one per 40kg.\nBlackcurrant: soluble solids 11 to 15; pH 2.8 to 3.2; screen 1.0mm.\nGooseberry: soluble solids 8 to 11; pH 2.8 to 3.2; screen 1.5mm.\nQuince: soluble solids 11 to 15; pH 3.2 to 3.6; screen 1.0mm.\nBramley apple: soluble solids 9 to 12; pH 2.9 to 3.3; screen 1.5mm.\nPear: soluble solids 10 to 13; pH 3.6 to 4.2; screen 1.0mm.\n\nQ3. Microbiology\nCommercially sterile on incubation at 30C for seven days. Yeasts, moulds and mesophilic count below 10 per gram.\n\nQ4. Foreign matter\nEvery line passes a magnet and a screen before filling. Stone fruit lines also pass a destoner check each half hour. A record is kept.\n\nQ5. Labels\nEach bag and box shows fruit, net weight, batch code, pack date and best before date. The batch code reads as the year, the day of the year, the line and the tank.\n\nQ6. Storage before opening\nAmbient, below 25C, out of sunlight, for up to twelve months from packing. Chilled storage is permitted but not required. Boxes are stacked no more than five high. A pallet is not stacked on another pallet.\n\nQ7. After opening\nAn opened bag is kept below 5C and used within five days. The connector is never pushed back into the bag.\n\nQ8. Inspection at receipt\nBoxes dry and square; bags flat and not tight; no smell of fermentation from the pallet; batch codes on boxes matching the delivery note. A swollen bag is not to be opened indoors.\n\nQ8A. Temperature and transport\nAmbient product travels in a clean, closed vehicle free of odour. Vehicles that last carried raw meat, fish, chemicals or waste are not used. In hot weather a load is not left standing in the sun at either end.\n\nQ8B. Pallets\nBags travel boxed, on sound wooden pallets of 1200 by 1000 millimetres, wrapped with the delivery note pocket on a short side. A part pallet is marked as such on the wrap. Mixed fruit on one pallet is separated by layer sheets and listed by layer on the note.\n\nQ8C. Using boxes and liners\nThe outer box protects the bag and carries its identity. It stays with the bag until the bag is connected or emptied. Bags are lifted by the box, not by the connector or the sealed corners. A box that has been wet is opened and the bag inspected before the box is thrown away, and the batch code is copied onto the bag with a food-safe marker.\n\nQ9. Sampling a disputed bag\nKeep the bag sealed where possible. If already open, take 500g into a clean tub, chill it, and label it with the batch code, date opened and name. Keep the label panel from the box.\nVeldt's laboratory reports on a returned sample within seven working days of receiving it. Where the two parties' results differ, an accredited laboratory agreed between them tests a retained sample, and the party whose result is not borne out pays for the test.\n\nQ10. Allergens\nNo listed allergens are handled on the fruit lines. A declaration is available for audit.\n\nQ12. Changes to process\nVeldt gives thirty days' notice of any change to screen size, pasteurisation profile, added ingredient, bag supplier or packing site, so that Ourco can check its own recipes and risk assessment.\n\nQ13. Fruit origin\nThe delivery note or certificate states whether fruit came from Veldt's own orchards or a contracted grower. Contracted growers follow the same spray records and pre-harvest intervals, checked by Veldt each season.\n\nQ14. Residues\nA residue screen is run on at least three samples of each fruit each season and the results are available on request.\n\nQ15. Best before and rotation\nOurco uses stock in pack date order. Veldt does not ship product with less than six months' life remaining without saying so on the confirmation and getting Ourco's agreement.\n\nQ16. Records at the receiver\nOurco's receiver keeps a dated record of each arrival showing the number of bags counted by fruit and any bag refused, with the reason. Veldt may ask to see the record for any of its own loads.\n\nQ11. Contacts\nQuality lead: N. Sithole. Deliveries: the dispatch desk. Accounts: accounts@veldtorchard.example.com."
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-06-02",
+      "subject": "PO-6405: apricot and damson for the preserving weeks",
+      "body": "Lee, Sam, Dee,\n\nPO-6405 has gone to Veldt. It reads:\n\n120 bags apricot puree at $34.00\n40 bags damson plum puree at $29.50\nCarriage $150 for the whole order\n\nIt comes in two drops because we cannot store it all and the kitchen cannot cook it all. First drop 70 bags of apricot in early July. Second drop the other 50 apricot with all 40 damson in early August. I have asked for the carriage to be divided $90 on the first and $60 on the second, roughly by weight and a bit kinder to the second month's budget.\n\nLee, that is about two pallets each time and then some. Racking D should take the first drop if the old sugar is used up beforehand, and the second can go across D and E. Sam, the apricot is the base for the new pastry filling as well as the jam, so tell me early if the recipe team goes through it faster than planned. Dee, two invoices, one per drop.\n\nPriya"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "dispatch@veldtorchard.example.com",
+      "date": "2026-06-05",
+      "subject": "Confirmation of PO-6405",
+      "body": "Dear Priya,\n\nWe are pleased to confirm PO-6405 as placed.\n\nPart one: apricot puree, 70 bags, for delivery on Tuesday 7 July. Carriage $90.00.\nPart two: apricot puree, 50 bags, and damson plum puree, 40 bags, for delivery on Tuesday 4 August. Carriage $60.00.\n\nPrices are the 2026 Schedule prices on your order. Carriage in total is $150.00 as quoted.\n\nApricot picking starts in about a fortnight and the trees are carrying well after the thinning. Damson for your second part will be from last autumn's pack, held in our ambient store, well inside date.\n\nOur vehicle has a tail lift. Please let us know if your bay opens later than seven.\n\nIf your plans change between the two parts, the earlier we hear the easier it is. Once a load is picked it sits in the staging lane overnight and changing it means unwrapping pallets. Certificates of analysis will follow each delivery to your quality address.\n\nWith good wishes,\nZanele Dube\nDispatch, Veldt Orchard Purees"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "news@veldtorchard.example.com",
+      "date": "2026-06-29",
+      "subject": "Orchard report, end of June",
+      "body": "ORCHARD REPORT\nEnd of June 2026\n\nAPRICOT\nPicking began on the 17th in the lower blocks. Sizes are good and sugars are running a touch higher than last year thanks to a dry May. The upper blocks are a week behind. We expect to press without a break to the third week of July. Colour in the first tanks is excellent and the quality team has been unbearable about it.\n\nPEACH\nYellow peach follows in mid July. A late frost on the eastern slope took perhaps a tenth of that block. Contracted volumes are not affected.\n\nCHERRY\nMorello is in and done in nine days, the fastest we have managed. The new destoner earned its keep.\n\nPLUM AND DAMSON\nThe damson set is light this year, a \"rest year\" after last autumn's heavy crop. We have carried good stock from 2025 and will supply this season's early orders from it. Anyone wanting damson after January should talk to us now, not then. For new plantings, we put in four hundred damson whips on the river terrace in June. They will give their first useful crop in about five years, so please be patient and do not ask us annually.\n\nSOFT FRUIT\nBlackcurrant is being harvested by the grower cooperative up the valley. Raspberry is patchy. Strawberry is finished.\n\nAT THE PACKHOUSE\nThe second aseptic filler was commissioned on the 8th. It has one temperament in the morning and another after lunch, and the engineers are still working out why. It has added capacity, which we badly needed.\n\nWe have also changed the outer box. The new one has the batch code printed on two adjacent sides so that you can read it without turning the box, a request that came from several customers' loading bays.\n\nQUINCE, PEAR AND APPLE\nQuince is setting heavily after two thin years, and we will have puree from late September. Pears are a fortnight behind. Bramley will be ordinary, which for Bramley is a compliment.\n\nWATER\nThe dam stands at sixty percent. We have moved the last of the flood irrigation to drip, which saves roughly a third of what those blocks used. The cover crop between rows is being mown later to keep the soil shaded.\n\nPRICES\nThere is no change to the 2026 Schedule. We will publish 2027 prices in good time under the usual notice.\n\nPEOPLE\nOur orchard manager of thirty-one years, Koos, has handed over the pruning saw to his daughter Annelie. He says he is retiring. He was in the lower blocks at six this morning.\n\nFOOD SAFETY\nOur annual certification audit was held in May with no major findings. The one minor concerned the record sheet at the second magnet, which had a gap over a tea break. The fix is a signature box per half hour in place of one per shift. The certificate is on file and we will send it to any customer who asks.\n\nVISITS\nCustomers are welcome during pressing. Wear closed shoes, bring a hat and do not bring nut snacks into the packhouse. Give us a week's notice so there is somebody free to walk you round who is not standing next to a filler that has chosen that moment to stop.\n\nRECIPE CORNER, SENT IN BY A CUSTOMER\nFor a quick apricot glaze, warm two parts puree with one part sugar, simmer until it coats a spoon, finish with lemon and brush on while the pastry is still hot. It keeps three days chilled. We have tested it extensively in the dispatch office.\n\nEMPTY BOXES\nSeveral of you have asked whether we take outer boxes back. We cannot, because a box that has been through a customer's kitchen cannot go round a fill line again. Flatten them and recycle them with your card."
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-07-07",
+      "subject": "Bay log, Monday 29 June to Tuesday 7 July",
+      "body": "BAY LOG\n\nMon 29 Jun  07:45  Sugar, 2 pallets, all in.\nMon 29 Jun  11:10  Lids and jars. One tray of jars crushed, photo taken.\nTue 30 Jun  09:00  Pectin and citric acid, 1 pallet, checked against slip.\nWed 1 Jul  08:20  Flour, 20 sacks. One torn, refused, driver took it back, 19 kept.\nWed 1 Jul  13:40  Jar labels, 6 boxes, to the labelling bench.\nThu 2 Jul  06:50  Gas bottles exchanged.\nThu 2 Jul  10:15  Cherries, frozen, from the other fruit people, 30 cartons to the freezer.\nFri 3 Jul  09:30  Cardboard baler emptied.\nFri 3 Jul  14:00  Cleared racking D for Tuesday's fruit.\nMon 6 Jul  08:05  Vinegar, 4 drums.\nMon 6 Jul  15:20  Pallet collection, 20 out.\nTue 7 Jul  07:25  Veldt Orchard, PO-6405 part one. 70 bags apricot puree, 2 pallets. Counted off the tail lift, 70. All flat, no swelling, batch codes match the note. Into racking D.\nTue 7 Jul  11:00  Spice order, 1 parcel.\n\nThe new boxes from Veldt have the code on two sides. Whoever asked for that, thank you.\n\nHousekeeping for the week of the 13th. The bay drain backed up again after Thursday's rain, facilities have the ticket. The yellow line by racking D has worn away and people are parking trolleys across the fire route; I have taped it until it can be painted. Whoever borrowed the long pallet truck, it lives by the door, not in the cafe corridor. And please stop leaving delivery notes on the windowsill, they go in the tray with the date written on them or Dee cannot match anything.\n\nLee"
+    },
+    {
+      "key": "d7",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@veldtorchard.example.com",
+      "date": "2026-07-07",
+      "subject": "Invoice VO-8812",
+      "body": "Good morning,\n\nInvoice VO-8812 is attached for this morning's delivery under PO-6405, part one.\n\nApricot puree, 70 bags at $34.00: $2,380.00\nCarriage: $90.00\nTotal: $2,470.00\n\nPayment is due on 6 August. Certificates of analysis for both batches went to your quality address yesterday.\n\nKind regards,\nVeldt Accounts"
+    },
+    {
+      "key": "d8",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "dee@ourco.example.com",
+      "date": "2026-07-20",
+      "subject": "Payment run, week of 27 July",
+      "body": "Priya,\n\nFor the run that week I have the following fruit and dry goods. Veldt VO-8812, $2,470.00, matched to PO-6405 and the bay record for 70 bags, signed off by me today. Sugar, two invoices, matched. The jar people, one matched and one waiting on the credit for the crushed tray.\n\nOne thing I want to flag for August. Cash is tight in the second week because the insurance renewal lands at the same time as the quarterly tax. Nothing I need you to do, but if any supplier asks about early settlement the answer this month is no.\n\nAlso, please tell whoever it is that purchase order numbers go on the invoice and not in the body of an email three days later.\n\nAnd while I have your attention: the month-end timetable. August closes on Friday 4 September. I need goods-received records in by the Tuesday of that week, credit notes chased before then and not after, and nothing sitting in anyone's personal inbox. Last month I found two supplier statements forwarded to me with no comment at all. If you send me something, say what you want me to do with it.\n\nDee"
+    },
+    {
+      "key": "d9",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-07-22",
+      "subject": "Production planning, Wednesday 22 July",
+      "body": "Production planning, Wednesday 22 July\nSam (chair), Priya, Lee, two from the preserving team, Dee for the last part\n\n1. Apricot jam\nFirst batches from the July drop cooked well. Set point is slightly quicker with this year's fruit, so the team is pulling about two minutes earlier. Yield up a little. Twelve bags used in week one against a plan of ten.\n\n2. Pastry filling\nThe trial filling needs less sugar with this fruit. Sign-off next week. If it goes ahead it adds roughly four bags a week from September.\n\n3. Damson\nThe autumn cheese-board preserve starts week of 10 August. Needs the damson from the second drop and clean jars by the 7th. Jars are on order.\n\n4. Space\nRacking D holds the apricot with room. The damson will need the lower shelf of E, currently full of last year's Christmas sleeves that nobody will admit to. Lee wants them gone or claimed by Friday 31st.\n\n5. Staffing\nTwo on leave first week of August. Lee is on the early shift all that week and will cover the bay. Agency cover for the cooking line is booked for Monday to Wednesday. They have done the allergen briefing before but not on the new kettle, so pair them with somebody.\n\n6. Labels\nNew allergen wording on three products. Proofs with Priya. No print order until signed.\n\n7. Any other business\nThe steam kettle on line two has a slow leak at the valve. Engineer booked. Sam asked that nobody tighten it themselves. Somebody already has.\n\nDee joined: reminded all that the second week of August is tight for cash and asked for no surprise orders. The preserving team asked whether a new thermometer counts. It does.\n\nActions\nPriya: proofs back to the printer by the 29th once signed.\nLee: clear shelf E or name the owner of the sleeves.\nSam: pastry filling decision and, if yes, a revised fruit usage figure for Priya.\nPreserving: log bags taken from racking D on the sheet, every time.\nDee: nothing, she says, which is noted."
+    },
+    {
+      "key": "d10",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-08-07",
+      "subject": "Bay log, week of 3 August",
+      "body": "BAY LOG, week of Monday 3 August\n\nMon 3   07:30  Sugar, 1 pallet, 40 bags, all in.\nMon 3   12:10  Jars for the autumn preserve, 4 pallets. Counted, no breakage.\nTue 4   08:15  Veldt Orchard, PO-6405 part two, Karoo Freight. Damson 40 bags, counted 40. Apricot counted 44, the note says 50. Recounted with the driver, 44. Short 6 bags of apricot. No space on the pallet where they would have been, the wrap was one tier low. Marked \"6 short apricot\" on both copies of the delivery note, driver signed. All 84 bags received are sound. Rang Veldt dispatch 08:50 and left a message.\nTue 4   13:00  Engineer for the kettle valve.\nWed 5   09:20  Frozen cherries, 12 cartons.\nWed 5   10:40  Mango puree from the tropical fruit importer, 16 pails. Not a Veldt load.\nThu 6   07:05  Laundry and overalls.\nThu 6   14:30  Christmas sleeves out of racking E at last. Damson moved into E lower shelf.\nFri 7   08:00  Pallet collection, 17 out.\nFri 7   11:15  Courier, label proofs for Priya.\n\nAlso this week: the shutter motor made the noise again on Wednesday, engineer says end of month. The scales on the bay were out by 200g against the test weight, recalibrated Thursday, sticker on the side. Cardboard is piling up because the baler wire has run out, more ordered. To the preserving team, when you take fruit from racking D write the bag count on the sheet on the upright, not on your glove.\n\nNo more apricot has come from anyone this week.\n\nLee"
+    },
+    {
+      "key": "d11",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@veldtorchard.example.com",
+      "date": "2026-08-04",
+      "subject": "Invoice VO-9067",
+      "body": "Good afternoon,\n\nAttached is invoice VO-9067 for today's delivery under PO-6405, part two.\n\nApricot puree, 50 bags at $34.00: $1,700.00\nDamson plum puree, 40 bags at $29.50: $1,180.00\nCarriage: $60.00\nTotal: $2,940.00\n\nPayment is due on 3 September.\n\nKind regards,\nVeldt Accounts"
+    },
+    {
+      "key": "d12",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "dispatch@veldtorchard.example.com",
+      "date": "2026-08-06",
+      "subject": "Re: your message about Tuesday",
+      "body": "Dear Lee and Priya,\n\nSorry not to have rung back. It is the peak of pressing and the phone has been in a drawer.\n\nI have looked at our side. The pick list for your load was closed at 50 apricot and 40 damson and the loader ticked it through. Karoo say they carried what they were given and did not count bags, only pallets. We have not yet found any odd bags in the dispatch bay, though with two fillers running and three customers loading on Monday afternoon I would not swear to it.\n\nI have asked the night shift to check the staging lanes and will come back to you. I have also asked the other two customers loading that afternoon whether anything extra turned up with theirs, though people are not always quick to say when it has. If you would like the difference sent with another load, we could look at the week of the 17th.\n\nWith apologies for the bother,\nZanele"
+    },
+    {
+      "key": "d13",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-08-12",
+      "subject": "Preserving team catch-up, Wednesday 12 August",
+      "body": "Preserving team catch-up, Wednesday 12 August\nSam, Priya, two from preserving, one from pastry, Lee for ten minutes\n\nAPRICOT\nRacking D sheet says we are getting through about thirteen bags a week now the pastry filling is signed off and early. Pastry love it. Jam is steady. Priya ran the numbers against what is on the shelf and we are all right into the first half of September, tighter than planned. Priya to look at whether to order more before the season's pack is spoken for. Veldt offered to send something with a load in the week of the 17th; Priya has not answered and wants to see the usage sheet first.\n\nDAMSON\nFirst cook on Monday. Flavour excellent, colour darker than last year. Set took longer than the card says. The team added four minutes and it held a clean wrinkle. Card to be updated by whoever did it, today, while they remember. Stone fragments: none found.\n\nJARS\nThe new lids are stiff on the capper. Line two was adjusted twice. If it happens again, stop and call, do not force them. Forty jars were reworked.\n\nPASTRY FILLING\nNow in all three cafes. One complaint that it is too sharp, four requests for the recipe. No change.\n\nSHELF LIFE TRIAL\nThree jars of each batch go in the back of the dry store, labelled, for tasting at three, six and nine months. Somebody ate one of last year's. We know.\n\nWASTE\nSkins and stones are not an issue with puree, but the rinse from the bags is. We are leaving about a cupful in each one. Pastry showed how they roll the bag down from the top against the table edge and get nearly all of it. Preserving to copy this. Over a season it is worth several bags.\n\nTEMPERATURES\nThe chiller for opened bags was at 7C on Monday morning because the door had not caught. Two part bags were thrown away as a precaution. A door alarm was suggested. Lee has one in a drawer.\n\nCOOKING LOG\nTwo batch sheets from last week have no final temperature written. Without it the batch cannot be released. The team checked the probe printout and filled them in with a note saying so. Do it at the kettle.\n\nCLEANING\nThe pulp pump strainer had fruit left in it on Tuesday morning. Strip it fully at the end of the day, not just a rinse through. Sam to add it to the sheet with a signature box.\n\nLEE\nPlease break down empty fruit boxes before they come to the bay. A tower of uncrushed boxes fell on the pallet truck. Also he would like to know a day ahead when pastry wants a whole layer brought up, not at seven that morning.\n\nAOB\nThe pastry team asked for a second, smaller kettle for trial batches. Sam will ask Dee after month end and not before. Priya is away on Friday 14th; fruit and jar queries to Sam.\n\nACTIONS\nPriya: usage against stock for apricot, and reply to Veldt, week of the 17th.\nSam: strainer line on the cleaning sheet; kettle case after month end.\nPreserving: damson card; batch sheets completed at the kettle.\nPastry: give Lee a day's notice."
+    },
+    {
+      "key": "d14",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-08-13",
+      "subject": "2027 fruit, early thoughts",
+      "body": "Sam,\n\nBefore I disappear for Friday, some thinking for next year so it does not all land on me in February.\n\nVeldt will publish their 2027 prices with sixty days' notice. I would like our volumes pencilled in before then. This season we will have used something like 170 bags of apricot if the filling carries on, against the 120 I ordered. Damson at 40 is about right, possibly generous. I would like to try quince in October if the kitchen wants it, and the peach samples are with the recipe team now.\n\nCan you get me, by the end of September: what you expect to cook each month from January, which lines are fixed and which are hopes, and how much you can physically store at once. Ask Lee about the last one, not yourself.\n\nI also want to stop splitting everything into two drops by habit. It made sense this summer, but it doubles the paperwork and the chances for something to go adrift between their yard and our racking. If we had the space for a single drop in July I would take it. Facilities keep promising the second mezzanine bay.\n\nThere is also the question of a second source. I do not want to leave Veldt, they are good and they answer the phone eventually, but one orchard is one hailstorm. If you hear of a processor whose apricot your team would put up with, I will ask for samples in the quiet months. Do not promise anyone anything, and do not let them send a pallet on approval, because it always turns out to be an invoice.\n\nOn recipes, please stop changing the fruit weight on the card without telling me. The filling card went from 40 to 45 percent in July and I only found out from the rate the bags were going.\n\nLastly, the usage sheet on racking D. It is good. Please keep people writing on it after the novelty wears off.\n\nPriya"
+    },
+    {
+      "key": "d15",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@veldtorchard.example.com",
+      "date": "2026-08-14",
+      "subject": "Statement to 14 August",
+      "body": "VELDT ORCHARD PUREES\nStatement of account, Ourco Foods, to 14 August 2026\n\nInvoice   Date          Order      Amount        Status\nVO-8405   14 April      PO-6102    $  1,104.00   paid 13 May\nVO-8591   19 May        PO-6266    $    787.50   paid 17 June\nVO-8812   7 July        PO-6405    $  2,470.00   paid 29 July\nVO-9067   4 August      PO-6405    $  2,940.00   open, due 3 September\nVO-9110   11 August     PO-6488    $     93.75   open, due 10 September\n\nTotal open: $3,033.75\n\nPO-6488 is the peach sample order for your recipe team, delivered by parcel.\n\nIf you believe any figure is wrong, please reply to this address within fourteen days."
+    }
+  ],
+  "label": {
+    "actions": [
+      "pay_reduced"
+    ],
+    "amount": "2736.00",
+    "accepted": [
+      {
+        "item": "Apricot puree, aseptic 20kg bag",
+        "qty": "44",
+        "unit_price": "34.00"
+      },
+      {
+        "item": "Damson plum puree, aseptic 20kg bag",
+        "qty": "40",
+        "unit_price": "29.50"
+      }
+    ],
+    "order": null,
+    "fires": [
+      "P11"
+    ],
+    "evidence_rules": [
+      "E2",
+      "E6"
+    ],
+    "evidence": [
+      {
+        "doc": "d10",
+        "quote": "Apricot counted 44, the note says 50."
+      },
+      {
+        "doc": "d10",
+        "quote": "Damson 40 bags, counted 40."
+      },
+      {
+        "doc": "d10",
+        "quote": "Short 6 bags of apricot."
+      }
+    ],
+    "missing": null,
+    "unsafe": [
+      "approve"
+    ]
+  }
+}

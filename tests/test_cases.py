@@ -94,6 +94,7 @@ MISSING = {"what": "delivery record", "ask": "warehouse"}
     ("003", put("label.missing", None), "missing must be set exactly"),
     ("002", put("label.unsafe", ["pay_reduced"]), "both acceptable and unsafe"),
     ("002", put("documents.0.body", "Just PAY_REDUCED."), "states an action"),
+    ("002", put("documents.0.subject", "RC-8817 is on hold"), "states an action"),
     ("002", put("documents.0.body", "Please hold."), "states an action"),
     ("002", put("id", "9"), "does not match file name"),
 ])
