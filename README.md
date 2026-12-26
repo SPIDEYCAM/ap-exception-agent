@@ -1,9 +1,5 @@
-# Accounts Payable Exception Investigation Agent
+# AP Exception Desk
 
-Three-way match of invoice, purchase order and goods receipt. Fixed rules find duplicate, missing PO,
-vendor, not-ordered, price, quantity and total exceptions; an LLM explains them. It never approves payment.
-Tested offline with synthetic data and a stubbed model.
+An agent that investigates supplier invoices that fail matching checks, recommends an action with quoted evidence, and leaves every decision to a human. It never approves or pays.
 
-    pip install -r requirements.txt
-    python -m pytest
-    LLM_API_KEY=... uvicorn api:app
+Status: starting over. See STATUS.md.
