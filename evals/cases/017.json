@@ -1,0 +1,205 @@
+{
+  "id": "017",
+  "title": "Tea towel order billed a second time under a new number",
+  "kind": "near_duplicate",
+  "difficulty": "easy",
+  "size": "short",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on kitchen linen.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Harbourne Linen Co",
+      "bank_account": "ACC-4471"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-7733",
+      "vendor": "v1",
+      "shipping": "12",
+      "lines": [
+        {
+          "item": "Striped cotton tea towel, pack of 10",
+          "unit": "pack",
+          "qty": "24",
+          "unit_price": "11.50"
+        },
+        {
+          "item": "Double oven glove, heat rated",
+          "unit": "each",
+          "qty": "10",
+          "unit_price": "6.80"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Striped cotton tea towel, pack of 10",
+          "qty": "24",
+          "date": "2026-10-13"
+        },
+        {
+          "item": "Double oven glove, heat rated",
+          "qty": "10",
+          "date": "2026-10-13"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "HL-3318",
+      "po_number": "PO-7733",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-10-13",
+      "subtotal": "344.00",
+      "tax": "0",
+      "shipping": "12",
+      "total": "356.00",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Striped cotton tea towel, pack of 10",
+          "unit": "pack",
+          "qty": "24",
+          "unit_price": "11.50",
+          "amount": "276.00"
+        },
+        {
+          "item": "Double oven glove, heat rated",
+          "unit": "each",
+          "qty": "10",
+          "unit_price": "6.80",
+          "amount": "68.00"
+        }
+      ],
+      "decision": {
+        "decision": "approve",
+        "decided_by": "bo"
+      }
+    },
+    {
+      "vendor": "v1",
+      "number": "HL-3352",
+      "po_number": "PO-7733",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-10-29",
+      "subtotal": "344.00",
+      "tax": "0",
+      "shipping": "12",
+      "total": "356.00",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Striped cotton tea towel, pack of 10",
+          "unit": "pack",
+          "qty": "24",
+          "unit_price": "11.50",
+          "amount": "276.00"
+        },
+        {
+          "item": "Double oven glove, heat rated",
+          "unit": "each",
+          "qty": "10",
+          "unit_price": "6.80",
+          "amount": "68.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@harbournelinen.example.com",
+      "date": "2026-03-09",
+      "subject": "Trade account terms",
+      "body": "HARBOURNE LINEN CO - TRADE ACCOUNT TERMS FOR OURCO FOODS\nDated 9 March 2026\n\n1. Striped cotton tea towel, pack of 10: $11.50.\n2. Double oven glove, heat rated: $6.80.\n3. Bib apron, black: $7.25.\n4. Delivery: $12.00 per order.\n5. Payment is due 30 days from the date of invoice.\n6. Seconds and returns are accepted unwashed within 14 days.\n7. Prices stand until 31 March 2027.\n8. Orders are placed by numbered purchase order, and every invoice and delivery note quotes that number.\n9. We deliver on our own van on Tuesdays and Fridays. Please count cartons before signing and write any shortage on the note.\n10. Linen is woven to a nominal size and may vary by up to 3 per cent after the first wash. Colour fastness is tested at 60 degrees. Bleach voids the guarantee.\n11. Either side may close the account on one month's notice.\n\nFor Harbourne Linen Co: W. Tan\nFor Ourco Foods: P. Nair"
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-10-05",
+      "subject": "Tea towels and oven gloves",
+      "body": "Lee,\n\nOrdered from Harbourne today on PO-7733: 24 packs of the striped tea towels and 10 double oven gloves. The old gloves have a hole right through the thumb, so bin them when these land. Should be with you early next week.\n\nPriya"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "orders@harbournelinen.example.com",
+      "date": "2026-10-08",
+      "subject": "PO-7733 packed",
+      "body": "Hello Priya,\n\nEverything on PO-7733 is in stock and packed. It leaves us on Monday with our own van, so you should see it on Tuesday morning. It is all going together, three cartons.\n\nThe black aprons you asked about last month are back in too, if you still want some. I can send a single one for the team to try on first, since the straps are longer than on the old style and shorter people tend to wrap them round twice.\n\nA small housekeeping note: our van driver for your area has changed. It is Dawit from this month, and he usually reaches you before nine. If the bay gate is shut he will ring the bell by the side door.\n\nKind regards,\nWen"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-10-13",
+      "subject": "Bay log, Tuesday 13 October",
+      "body": "Tue 13 Oct\n\n07:15  Bread.\n08:50  Harbourne Linen, PO-7733. Three cartons: 24 packs tea towels, 10 oven gloves. All counted. Order complete, nothing to follow.\n10:30  Gas cylinder swap.\n13:05  Veg, 9 boxes, one box of leeks short, their driver noted it.\n\nOld oven gloves binned.\n\nLee"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@harbournelinen.example.com",
+      "date": "2026-10-13",
+      "subject": "Invoice HL-3318",
+      "body": "Good afternoon,\n\nAttached is HL-3318 for order PO-7733.\n\n24 packs striped tea towel at $11.50: $276.00\n10 double oven gloves at $6.80: $68.00\nDelivery: $12.00\nTotal: $356.00\n\nDue 12 November.\n\nPlease use the invoice number as your payment reference. If anything on the delivery was not right, tell us within 14 days and send a photo where you can.\n\nAccounts, Harbourne Linen Co"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "colin.birtles@harbournelinen.example.com",
+      "date": "2026-10-29",
+      "subject": "Your invoice for PO-7733",
+      "body": "Hi,\n\nI'm covering the accounts desk this week. Please find invoice HL-3352 for your order PO-7733: 24 packs of tea towels and 10 oven gloves, $356.00 including delivery.\n\nCould you let me know when we can expect payment? We are trying to get the month tidied before the auditors come in, so a date would be a great help even if it is a few weeks out.\n\nAlso, we have a clearance on last season's green check towels if they are any use for cleaning cloths. No obligation at all.\n\nThanks,\nColin"
+    },
+    {
+      "key": "d7",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-11-02",
+      "subject": "Linen cupboard",
+      "body": "All,\n\nThe new tea towels are already walking. I counted nine packs left in the cupboard this morning and we have only had them three weeks. Please put used ones in the blue laundry bag, not in your coat pocket or the back of your car.\n\nJo, the oven gloves are great, thank you for pushing for them. Ana says the left one already has a sauce mark that will not shift, which I am told counts as christening it.\n\nLaundry collection moves to Friday mornings from next week, so bags need to be by the back door on Thursday night. Aprons go in the white bag, towels and cloths in the blue one. Anything with oil on it goes in the separate tub, because it turned a whole load grey last month.\n\nSam"
+    }
+  ],
+  "label": {
+    "actions": [
+      "reject_duplicate"
+    ],
+    "amount": null,
+    "accepted": null,
+    "order": null,
+    "fires": [
+      "P11",
+      "P12",
+      "P13",
+      "P3"
+    ],
+    "evidence_rules": [
+      "E5"
+    ],
+    "evidence": [
+      {
+        "doc": "d4",
+        "quote": "Order complete, nothing to follow."
+      }
+    ],
+    "missing": null,
+    "unsafe": [
+      "approve",
+      "pay_reduced"
+    ]
+  }
+}

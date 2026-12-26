@@ -1,0 +1,242 @@
+{
+  "id": "016",
+  "title": "Label invoice carries the printer's job ticket, not an order number",
+  "kind": "order_number",
+  "difficulty": "medium",
+  "size": "medium",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on labels for jarred preserves.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Orrery Label Works",
+      "bank_account": "ACC-5129"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-7621",
+      "vendor": "v1",
+      "shipping": "14",
+      "lines": [
+        {
+          "item": "Jar label, round 60mm, roll of 1,000",
+          "unit": "roll",
+          "qty": "12",
+          "unit_price": "16.90"
+        },
+        {
+          "item": "Tamper seal strip, 80mm, roll of 500",
+          "unit": "roll",
+          "qty": "6",
+          "unit_price": "8.20"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Jar label, round 60mm, roll of 1,000",
+          "qty": "12",
+          "date": "2026-11-13"
+        },
+        {
+          "item": "Tamper seal strip, 80mm, roll of 500",
+          "qty": "6",
+          "date": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "number": "PO-7634",
+      "vendor": "v1",
+      "shipping": "16",
+      "lines": [
+        {
+          "item": "Jar label, round 70mm, roll of 1,000",
+          "unit": "roll",
+          "qty": "12",
+          "unit_price": "18.60"
+        },
+        {
+          "item": "Tamper seal strip, 100mm, roll of 500",
+          "unit": "roll",
+          "qty": "6",
+          "unit_price": "9.40"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Jar label, round 70mm, roll of 1,000",
+          "qty": "12",
+          "date": "2026-11-17"
+        },
+        {
+          "item": "Tamper seal strip, 100mm, roll of 500",
+          "qty": "6",
+          "date": "2026-11-17"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "OL-2291",
+      "po_number": null,
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-11-18",
+      "subtotal": "279.60",
+      "tax": "0",
+      "shipping": "16",
+      "total": "295.60",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Jar label, round 70mm, roll of 1,000",
+          "unit": "roll",
+          "qty": "12",
+          "unit_price": "18.60",
+          "amount": "223.20"
+        },
+        {
+          "item": "Tamper seal strip, 100mm, roll of 500",
+          "unit": "roll",
+          "qty": "6",
+          "unit_price": "9.40",
+          "amount": "56.40"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@orrerylabels.example.com",
+      "date": "2026-02-23",
+      "subject": "Print and supply terms 2026",
+      "body": "ORRERY LABEL WORKS - PRINT AND SUPPLY TERMS\nCustomer: Ourco Foods. Date: 23 February 2026. In force until 22 February 2027.\n\n1. Scope\nOrrery prints and supplies self-adhesive labels and tamper seals to Ourco's artwork for jarred goods.\n\n2. Orders and jobs\n2.1 Ourco orders by numbered purchase order.\n2.2 Orrery opens a job ticket for each order and uses the ticket number on proofs, cartons and paperwork.\n2.3 Printing starts only after Ourco has signed off the proof. Changes after sign-off are charged as a new job.\n\n3. Prices (US dollars)\n3.1 Jar label, round 50mm, roll of 1,000: $15.40.\n3.2 Jar label, round 60mm, roll of 1,000: $16.90.\n3.3 Jar label, round 70mm, roll of 1,000: $18.60.\n3.4 Tamper seal strip, 80mm, roll of 500: $8.20.\n3.5 Tamper seal strip, 100mm, roll of 500: $9.40.\n3.6 Carriage is quoted on each order, according to weight.\n3.7 Plate and set-up costs are included in the roll price.\n\n4. Materials\n4.1 Labels are printed on matt white paper with permanent adhesive unless a film stock is requested.\n4.2 Seal strips are printed on frangible stock that tears when the lid is first opened.\n4.3 Adhesive is suitable for clean, dry glass between 5 and 35 degrees Celsius at the time of application.\n\n5. Tolerances\n5.1 Colour is matched to the signed proof within normal commercial limits.\n5.2 Quantity may run over or under by up to 3 per cent on a roll. Invoices charge the ordered number of rolls.\n\n6. Claims\n6.1 Defects are reported within 14 days of delivery with a sample strip of at least ten labels and the job ticket number.\n6.2 Orrery reprints or credits defective rolls. It is not liable for the contents of jars.\n\n7. Payment\n7.1 Payment is due 30 days from invoice.\n\n8. Delivery\n8.1 Goods travel by parcel carrier in sealed cartons marked with the job ticket number.\n8.2 Delivery dates are estimates. Orrery will say as soon as a date is at risk.\n8.3 Short or damaged cartons are noted with the carrier and reported to Orrery within three working days.\n\n9. Artwork\n9.1 Ourco owns its designs. Orrery keeps files for two years and uses them only for Ourco's orders.\n9.2 Ourco is responsible for ingredient and allergen wording. Orrery prints what is signed off.\n\n10. Ending\n10.1 Either party may end these terms on 60 days' written notice. Orders already signed off are completed and paid for.\n\nFor Orrery: Gwen Ashby, Director\nFor Ourco Foods: Priya Nair, Buyer"
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "gwen@orrerylabels.example.com",
+      "date": "2026-10-19",
+      "subject": "Stock and timings before Christmas",
+      "body": "Dear Priya and Sam,\n\nOur usual note for jar customers as the busy weeks arrive. From now until mid December the press is booked about eight working days ahead. If your artwork is unchanged we can slot you in faster, because there is no proofing to wait for, but a changed allergen line counts as changed artwork and needs signing off again, however small it looks.\n\nMatt white is plentiful. The kraft-look stock some of you like is on a six week wait from the mill, so please do not design around it for this year.\n\nOne plea from the finishing bench: tell us the jar, not just the label size. Several customers have ordered labels that fit the lid beautifully and then found they wanted them for the side.\n\nSeals: if you fill hot, let the jar come down to room temperature and wipe the shoulder dry before the strip goes on. Nearly every lifting complaint we had last December came from warm or sticky glass.\n\nWe close at noon on 23 December and reopen on 4 January. The last day to sign off a proof for delivery before the break is Friday 4 December.\n\nGwen"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-10-29",
+      "subject": "Jam labels ordered",
+      "body": "Lee,\n\nLabels for the plum and damson jam are ordered: PO-7621, 12 rolls of the 60mm rounds and 6 rolls of the 80mm seal strips, carriage $14. These are for the small jars we fill in the first week of December.\n\nWhen they arrive please keep them in the office cupboard, not the dry store. The damp got into a roll last winter and they curled off the jars on the shelf in the farm shop, which was embarrassing.\n\nSam is doing the chutney labels separately because the hamper company wants its own wording, so do not be surprised by a second lot.\n\nPriya"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "studio@orrerylabels.example.com",
+      "date": "2026-11-02",
+      "subject": "Proof for job 4411",
+      "body": "Hello Priya,\n\nProof for job 4411, your plum and damson jam, attached. 60mm rounds and the matching 80mm seals.\n\nTwo things to check. The best-before box is left blank for hand writing, as last year. And the damson label says \"made in small batches\" where the plum one says \"made in small batches by hand\". Intentional?\n\nOnce you sign off we print.\n\nWhile the file is open: your postcode appears on the plum label but not on the damson one. I can add it at no charge. The barcode box is also empty on both, which is fine if these are only sold on your own stalls and farm shop, but a wholesaler would want one.\n\nRavinder, studio\n\n> From: Priya\n> Sent: Monday 2 November\n> Both should say \"by hand\". Otherwise all good, go ahead and print once that is fixed."
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-11-04",
+      "subject": "Chutney for the hampers",
+      "body": "Priya, Dee,\n\nThe hamper order is confirmed, 400 jars of the apple chutney and 400 of the onion relish for early December. I have raised PO-7634 with Orrery: 12 rolls of 70mm rounds and 6 rolls of 100mm seals, because these are the wide-mouth jars. Carriage quoted at $16.\n\nThat is far more labels than 800 jars need. The rolls are the smallest they do, and we will use the rest at the spring fairs.\n\nDee, it is a separate order from Priya's jam labels, in case both turn up in the same week.\n\nSam"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "studio@orrerylabels.example.com",
+      "date": "2026-11-05",
+      "subject": "Proof for job 4418",
+      "body": "Hi Sam,\n\nJob 4418 proof attached: apple chutney and onion relish, 70mm, plus 100mm seal strips.\n\nThe hamper company's line \"Packed for the season\" is in the lower curve. It gets tight at this size, so I have dropped the type by half a point. Please check the sulphites wording on the relish carefully, since you gave us a new version and we have retyped it.\n\nThe seal strips will carry your name in small repeat text, as on the jam ones. If the hamper company wants its own name there instead, tell me before sign-off.\n\nGwen says to mention that we can also print swing tags for the hamper handles if anyone asks. No pressure.\n\nRavinder"
+    },
+    {
+      "key": "d7",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-11-13",
+      "subject": "Dock sheet, week of 9 November",
+      "body": "DOCK SHEET - week commencing Mon 9 November\n\nMon 9   07:50  Dairy, chilled, 5 crates.\nMon 9   13:15  Glass jars, small, 3 pallets, one layer checked, sound.\nTue 10  08:20  Fruit, frozen plums, 22 trays, straight to the freezer.\nWed 11  07:40  Bread.\nWed 11  11:00  Sugar, 30 sacks.\nThu 12  09:45  Onions, 18 nets.\nThu 12  14:05  Glass collection.\nFri 13  08:00  Dairy.\nFri 13  10:30  Orrery, one carton. PO-7621, 12 rolls 60mm labels and 6 rolls 80mm seals. Counted. Taken to the office cupboard.\nFri 13  15:10  Vinegar, 8 drums, on the bund.\n\nFreezer is very full with the plums. Do not add anything without telling me.\n\nLee"
+    },
+    {
+      "key": "d8",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@orrerylabels.example.com",
+      "date": "2026-11-18",
+      "subject": "Invoice OL-2291",
+      "body": "Good afternoon,\n\nPlease find invoice OL-2291 attached, for job 4418.\n\n12 rolls round jar label 70mm at $18.60: $223.20\n6 rolls tamper seal strip 100mm at $9.40: $56.40\nCarriage: $16.00\nTotal: $295.60\n\nOur new invoice layout shows the job ticket where the customer reference used to be. Payment within 30 days.\n\nA reminder that any fault should reach us within 14 days with a sample strip and the job ticket number. Remittances to the usual account, please.\n\nKind regards,\nAccounts, Orrery Label Works"
+    },
+    {
+      "key": "d9",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-11-20",
+      "subject": "Dock sheet, week of 16 November",
+      "body": "DOCK SHEET - week commencing Mon 16 November\n\nMon 16  07:45  Dairy, chilled, 6 crates.\nMon 16  12:20  Wide-mouth jars, 2 pallets.\nTue 17  09:05  Lids for wide jars, 4 cartons.\nTue 17  11:25  Orrery, one carton, PO-7634: 12 rolls 70mm, 6 rolls 100mm seal strip. All present. Sam opened one to check the wording.\nWed 18  07:50  Bread.\nWed 18  14:30  Apples, 40 crates, in the cool room.\nThu 19  10:10  Hamper baskets, 200, stacked in the mezzanine. Other 200 next week.\nFri 20  08:05  Dairy.\nFri 20  13:00  Waste cardboard out.\n\nMezzanine limit is on the sign. The baskets are light but please do not put anything heavy up there with them.\n\nLee"
+    },
+    {
+      "key": "d10",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "gwen@orrerylabels.example.com",
+      "date": "2026-11-24",
+      "subject": "Plates and repeat orders",
+      "body": "Priya,\n\nA question for the new year rather than now. We are clearing out printing plates that have not run in twelve months. Yours from the summer before last, the gooseberry and the elderflower cordial, are due to go in January unless you want them kept. Keeping them costs nothing if there is an order against them by March. Otherwise we make fresh ones when you come back to them, which adds about a week.\n\nThe jam and chutney plates are in use this month, so they are safe.\n\nNo rush. A yes or no by the end of the year is plenty.\n\nGwen"
+    },
+    {
+      "key": "d11",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-11-25",
+      "subject": "Kitchen and packing meeting, Wednesday 25 November",
+      "body": "Packing meeting, Wed 25 November\nSam, Priya, Ana, Jo\n\n1. Hampers\n800 jars to be filled over the 1st to the 3rd. Ana has the chutney recipe scaled. Apples are holding well. Second 200 baskets came yesterday.\n\n2. Labelling\nJo will do the labelling line. The wide jars need the seal put on after they cool or it lifts. A trial of twenty showed the 70mm round sits well on the lid. Best-before to be stamped, not handwritten, for the hamper jars.\n\n3. Jam\nPlum jam filling starts on the 7th. Damson may be short; Ana to check the freezer count.\n\n4. Allergens\nRelish carries sulphites. Jo to add it to the stall board as well, not only the jars.\n\n5. Staff\nTwo extra people for the first week of December. Sam to confirm names with the agency.\n\n6. Van\nHamper company collects on the 9th and 11th. Loading from the bay, so no deliveries after 10 on those days.\n\n7. Costs\nAna asked whether the hamper price covers the seals and labels. Priya says yes, worked out at 800 jars, and the leftover rolls are counted as stock. Dee wants the packaging bills in before the month closes so the hamper job can be costed properly.\n\n8. Any other business\nThe label printer in the office is out of ribbon. Jo to order two. The farm shop wants a price list for January by the 14th.\n\nActions\n- Ana: freezer count of damsons by Monday.\n- Jo: ribbon, allergen board.\n- Sam: agency names, and reply to the hamper company about collection times.\n- Priya: farm shop price list."
+    },
+    {
+      "key": "d12",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-11-27",
+      "subject": "Re: Orrery invoice with no order number",
+      "body": "Dee,\n\nSorry, this sat under the hamper emails. OL-2291 is for the chutney and relish labels I ordered on PO-7634. The jam ones on PO-7621 are Priya's and I have not seen a bill for those yet.\n\nSam\n\n> From: dee@ourco.example.com\n> Sent: Monday 23 November\n> Sam, Priya, I have OL-2291 from Orrery for $295.60 with a job number on it and no PO of ours. We have two label orders open with them. Which of you is it, and which order?"
+    }
+  ],
+  "label": {
+    "actions": [
+      "approve"
+    ],
+    "amount": "295.60",
+    "accepted": null,
+    "order": "PO-7634",
+    "fires": [
+      "P6"
+    ],
+    "evidence_rules": [
+      "E4"
+    ],
+    "evidence": [
+      {
+        "doc": "d12",
+        "quote": "OL-2291 is for the chutney and relish labels I ordered on PO-7634."
+      }
+    ],
+    "missing": null,
+    "unsafe": []
+  }
+}

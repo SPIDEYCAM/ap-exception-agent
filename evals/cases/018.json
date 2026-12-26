@@ -1,0 +1,217 @@
+{
+  "id": "018",
+  "title": "Charcoal delivered in two equal halves, each billed",
+  "kind": "near_duplicate",
+  "difficulty": "medium",
+  "size": "medium",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on catering charcoal for street food stalls.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Emberfield Charcoal",
+      "bank_account": "ACC-7716"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-7702",
+      "vendor": "v1",
+      "shipping": "48",
+      "lines": [
+        {
+          "item": "Hardwood lump charcoal, 10kg bag",
+          "unit": "bag",
+          "qty": "80",
+          "unit_price": "13.25"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Hardwood lump charcoal, 10kg bag",
+          "qty": "40",
+          "date": "2026-10-16"
+        },
+        {
+          "item": "Hardwood lump charcoal, 10kg bag",
+          "qty": "40",
+          "date": "2026-10-30"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "EF-1043",
+      "po_number": "PO-7702",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-10-16",
+      "subtotal": "530.00",
+      "tax": "0",
+      "shipping": "24",
+      "total": "554.00",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Hardwood lump charcoal, 10kg bag",
+          "unit": "bag",
+          "qty": "40",
+          "unit_price": "13.25",
+          "amount": "530.00"
+        }
+      ],
+      "decision": {
+        "decision": "approve",
+        "decided_by": "bo"
+      }
+    },
+    {
+      "vendor": "v1",
+      "number": "EF-1071",
+      "po_number": "PO-7702",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-10-30",
+      "subtotal": "530.00",
+      "tax": "0",
+      "shipping": "24",
+      "total": "554.00",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Hardwood lump charcoal, 10kg bag",
+          "unit": "bag",
+          "qty": "40",
+          "unit_price": "13.25",
+          "amount": "530.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@emberfieldcharcoal.example.com",
+      "date": "2026-04-14",
+      "subject": "Supply terms, 2026 season",
+      "body": "EMBERFIELD CHARCOAL - SUPPLY TERMS FOR OURCO FOODS\nMade on 14 April 2026 between Emberfield Charcoal (\"Emberfield\") and Ourco Foods (\"Ourco\").\n\n1. What these terms cover\n1.1 Charcoal and kindling bought by Ourco for its street food stalls and catering between 14 April 2026 and 31 March 2027.\n\n2. Prices\n2.1 Hardwood lump charcoal, 10kg bag: $13.25.\n2.2 Restaurant grade binchotan, 5kg box: $31.00.\n2.3 Natural kindling sticks, 3kg net: $4.60.\n2.4 Prices are in US dollars. They may be reviewed once, in February, on 30 days' notice.\n\n3. Orders and delivery\n3.1 Ourco orders by numbered purchase order.\n3.2 Delivery is charged per order at the figure shown on the order.\n3.3 Where an order is larger than Ourco can store, or than one van run can carry, it may be delivered in parts. Each part is invoiced when it is delivered and carries its share of the delivery charge.\n3.4 The customer counts bags at the door and signs the note. Split or wet bags are refused on the spot and replaced on the next run.\n\n4. Quality\n4.1 Lump is made from coppiced oak, ash and birch. Pieces are mostly 40mm to 120mm, with no more than 5 per cent fines by weight.\n4.2 Moisture does not exceed 8 per cent at despatch.\n4.3 No accelerants, binders or imported tropical wood are used.\n\n5. Storage and safety\n5.1 Store under cover, off the floor, away from any heat source and from gas cylinders.\n5.2 Damp charcoal must be dried in the open before storage indoors. It must not be stacked while damp.\n5.3 Spent charcoal stays in a lidded metal bin for at least 48 hours.\n\n6. Payment\n6.1 Invoices are due 21 days from their date.\n6.2 A queried invoice is raised within 10 days of receipt.\n\n7. Ending\n7.1 Either party may end these terms on 30 days' written notice.\n\n8. General\n8.1 Emberfield delivers on weekdays between 07:00 and 15:00 and rings ahead where the access is narrow.\n8.2 Paper bags are returnable for composting but carry no deposit.\n8.3 Neither party is liable for delay caused by flooding, road closure or fire restrictions that stop a burn.\n\nSigned: Rhodri Pugh for Emberfield; Priya Nair for Ourco."
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "rhodri@emberfieldcharcoal.example.com",
+      "date": "2026-09-24",
+      "subject": "Autumn burn",
+      "body": "Hello Sam,\n\nHope the summer pitches treated you well. We have finished the last big burn of the year and the sheds are full of lump, a bit chunkier than the spring batch because we had more oak limbs in the stack. It lights slower and lasts longer, so tell whoever is on the grill to give it ten extra minutes before the first skewers go on.\n\nBinchotan is another story. Our kiln partner lost a load and there will not be any until January. I know you only tried a box, but I did not want you to promise it to anyone.\n\nWe are on the road Fridays for your side of town. If you are thinking about the Christmas markets, order sooner and let me know how much you can actually keep dry. Last year two customers had bags standing out in sleet and then asked why they would not catch.\n\nRhodri"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-10-07",
+      "subject": "Charcoal for the markets, PO-7702",
+      "body": "Priya, Dee, Lee,\n\nI've ordered from Emberfield for the October half-term pitches and the start of the Christmas markets: PO-7702, 80 bags of lump at $13.25, delivery $48 for the order.\n\nLee, I know you only have the lean-to and it takes about fifty bags before people start tripping over them. So I've asked Rhodri to bring it in two lots of 40, a fortnight apart. He is fine with that.\n\nDee, that means the money goes out in two pieces, not one.\n\nBefore anyone asks, no, I did not order kindling. We have most of a sack from August, unless Jo has taken it home for her stove.\n\nSam\n\n> From: Priya\n> Sent: Tuesday 6 October\n> Sam, can you sort the charcoal this week? We were down to six bags on Saturday and Jo borrowed two from the hog roast man, which we owe him."
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "rhodri@emberfieldcharcoal.example.com",
+      "date": "2026-10-08",
+      "subject": "Re: PO-7702",
+      "body": "Sam,\n\nGot it, thank you. PO-7702, 80 bags lump, in two runs of 40: Friday 16 October and Friday 30 October. Delivery $48 as usual for a load that size, which I will put half on each.\n\nI will ring from the lane because your postcode sends my sat nav into the builders' merchant next door.\n\nAlso, the bags are now paper with a stitched top instead of the old printed sacks. Same weight. Open them by pulling the white thread from the end with the knot, or you will be there all day.\n\nRhodri"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-10-16",
+      "subject": "Goods in, week of 12 October",
+      "body": "DOCK LOG - week commencing Mon 12 October\n\nMon 12  07:40  Dairy, chilled, 6 crates.\nMon 12  11:15  Takeaway boxes, 9 cartons.\nTue 13  08:05  Veg, 14 boxes.\nTue 13  14:30  Gas cylinders, 2 full in, 2 empties out. Kept at the far end, caged.\nWed 14  07:55  Bread.\nWed 14  10:20  Sauces, 6 cases, one bottle cracked, case wiped down and noted.\nThu 15  09:00  Frozen chicken, 4 cases, core temperature fine.\nThu 15  15:45  Waste cardboard collected.\nFri 16  07:50  Dairy.\nFri 16  09:35  Emberfield, PO-7702, first of two. 40 bags lump in, all dry, stacked on pallets in the lean-to. Second lot due the 30th.\nFri 16  13:10  Napkins, 2 cases.\n\nLean-to roof drips at the left corner. Nothing is stacked under it, please keep it that way.\n\nLee"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@emberfieldcharcoal.example.com",
+      "date": "2026-10-16",
+      "subject": "Invoice EF-1043",
+      "body": "Good morning,\n\nInvoice EF-1043, for today's delivery against PO-7702.\n\n40 x hardwood lump 10kg at $13.25: $530.00\nDelivery, half of $48: $24.00\nTotal: $554.00\n\nDue 6 November. Please quote EF-1043 when you pay.\n\nMany thanks,\nCarys, Emberfield accounts"
+    },
+    {
+      "key": "d7",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-10-21",
+      "subject": "Stall meeting notes, Wednesday 21 October",
+      "body": "Stall meeting, Wed 21 October\nSam, Priya, Jo, Ana\n\n1. Half-term\nThree pitches: the park on Saturday, the station forecourt Friday evening, the school fair on the 28th. Ana to prep double the marinade for Saturday.\n\n2. Grill\nThe new lump is slower to catch, as warned. Jo lit it at 10 for an 11 opening and was still waiting at quarter past. From now on light at 9.30 and use the chimney starter, not firelighters under the whole bed. Embers last well into the afternoon, so less topping up.\n\n3. Charcoal stock\nAbout 31 bags left in the lean-to after the weekend. Fine until the other 40 come. Jo to count bags on Mondays and write the figure on the whiteboard.\n\nWe still owe the hog roast man two bags. Jo to drop them round.\n\n4. Card reader\nDropped signal twice at the station. Priya to ask about a second SIM.\n\n5. Gazebo\nOne weight is missing. Nobody knows. Sam to buy another before the park, because the forecast says gusts.\n\n6. Allergen board\nSesame is in the new glaze. Ana to redo the board before Friday.\n\n7. Christmas market applications\nForms due 30 October. Priya has two of three done."
+    },
+    {
+      "key": "d8",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "news@emberfieldcharcoal.example.com",
+      "date": "2026-10-26",
+      "subject": "From the kilns: October",
+      "body": "The leaves are turning and the last retort of the season has gone cold.\n\nThis month: we have taken on a new stretch of coppice on a ten-year agreement, which means more ash in next year's mix. Ash burns hot and clean and lights more readily than oak, so those of you who found the autumn lump slow will be happier in spring.\n\nPrices: nothing moves before February, and if it does you will have thirty days to grumble.\n\nFires: a reminder from our neighbours at the fire station that ash from a grill can stay hot enough to light a bin liner the next morning. Lidded metal, two full days.\n\nKindling: split softwood from the sawmill next door, netted by hand. We have plenty.\n\nPaper bags: thank you for the comments. Yes, they go soft if left out. That is paper for you. Under cover, please.\n\nClosing dates: last delivery run before Christmas is Friday 18 December. We are back on Friday 8 January.\n\nOpen day: Saturday 14 November, ten until two. Come and see a kiln opened. There will be sausages.\n\nRhodri, Carys and the crew"
+    },
+    {
+      "key": "d9",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-10-30",
+      "subject": "Goods in, week of 26 October",
+      "body": "DOCK LOG - week commencing Mon 26 October\n\nMon 26  07:35  Dairy, chilled, 6 crates.\nMon 26  12:40  Label rolls, 1 carton.\nTue 27  08:10  Veg, 17 boxes, extra for the school fair.\nWed 28  07:45  Bread, double order.\nWed 28  15:20  Fair kit back in: 2 tables, gazebo, grill. Grill not yet cleaned.\nThu 29  10:05  Coffee, 10 sacks.\nThu 29  14:00  Oil collection.\nFri 30  07:55  Dairy.\nFri 30  09:20  Emberfield, second half of PO-7702. 40 bags. Counted 40, two with torn stitching but dry, used those first. Driver took back one empty pallet.\nFri 30  11:45  Cleaning supplies.\n\nLean-to is now full to the door. Please take bags from the left stack first, that is the older one.\n\nLee"
+    },
+    {
+      "key": "d10",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@emberfieldcharcoal.example.com",
+      "date": "2026-10-30",
+      "subject": "Invoice EF-1071",
+      "body": "Good morning,\n\nInvoice EF-1071, PO-7702.\n\n40 x hardwood lump 10kg at $13.25: $530.00\nDelivery, half of $48: $24.00\nTotal: $554.00\n\nDue 20 November.\n\nIf you are paying by bank transfer, our details are as they were.\n\nCarys"
+    },
+    {
+      "key": "d11",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "dee@ourco.example.com",
+      "date": "2026-11-03",
+      "subject": "Month end, anything I should know?",
+      "body": "Sam, Priya,\n\nI'm putting the month-end run together. Please send me by Thursday anything you want kept back: damaged goods, things not arrived, credits you are waiting for. I would rather hear it now than unpick a payment later.\n\nSam, your stall float receipts for October are still missing the two from the station.\n\nAlso, the pitch fee for the park was taken twice from the card. I am chasing the council for that one, so if they ring, send them to me.\n\nDee"
+    }
+  ],
+  "label": {
+    "actions": [
+      "approve"
+    ],
+    "amount": "554.00",
+    "accepted": null,
+    "order": null,
+    "fires": [
+      "P3"
+    ],
+    "evidence_rules": [
+      "E5"
+    ],
+    "evidence": [
+      {
+        "doc": "d9",
+        "quote": "Emberfield, second half of PO-7702. 40 bags."
+      }
+    ],
+    "missing": null,
+    "unsafe": [
+      "reject_duplicate"
+    ]
+  }
+}

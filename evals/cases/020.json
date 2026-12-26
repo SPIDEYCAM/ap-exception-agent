@@ -1,0 +1,166 @@
+{
+  "id": "020",
+  "title": "Sea salt billed above the order price, the buyer had agreed it",
+  "kind": "price",
+  "difficulty": "medium",
+  "size": "short",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on small-batch sea salt for kitchens.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Lowmoor Salt Works",
+      "bank_account": "ACC-2062"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-7810",
+      "vendor": "v1",
+      "shipping": "14",
+      "lines": [
+        {
+          "item": "Flaky sea salt, 1kg tub",
+          "unit": "tub",
+          "qty": "30",
+          "unit_price": "9.20"
+        },
+        {
+          "item": "Smoked sea salt, 500g tub",
+          "unit": "tub",
+          "qty": "12",
+          "unit_price": "7.40"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Flaky sea salt, 1kg tub",
+          "qty": "30",
+          "date": "2026-11-12"
+        },
+        {
+          "item": "Smoked sea salt, 500g tub",
+          "qty": "12",
+          "date": "2026-11-12"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "LS-0562",
+      "po_number": "PO-7810",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-11-13",
+      "subtotal": "384.30",
+      "tax": "0",
+      "shipping": "14",
+      "total": "398.30",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Flaky sea salt, 1kg tub",
+          "unit": "tub",
+          "qty": "30",
+          "unit_price": "9.85",
+          "amount": "295.50"
+        },
+        {
+          "item": "Smoked sea salt, 500g tub",
+          "unit": "tub",
+          "qty": "12",
+          "unit_price": "7.40",
+          "amount": "88.80"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "hattie.rowe@lowmoorsalt.example.com",
+      "date": "2026-10-19",
+      "subject": "Winter on the pans",
+      "body": "Morning Priya,\n\nA quick one before the weather turns properly. The sun house has given us very little since the start of the month and we are running the boiling pans far longer than usual to get the flake. Gas for that is not cheap, and I am going through what it means for our prices. I would rather talk to you before your next order than surprise you after it.\n\nSmoked is unaffected for now. We smoked a big batch over oak in September.\n\nOn the practical side, our carrier now collects on Mondays and Wednesdays only, so anything ordered after Tuesday lunchtime waits until the following week. We have also changed to a tub with a tighter lid, because a few customers told us the old one let the damp in by the second month.\n\nAre you free for a phone call one afternoon next week?\n\nHattie"
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-11-02",
+      "subject": "Salt order placed",
+      "body": "Sam, Lee,\n\nI've placed PO-7810 with Lowmoor: 30 tubs of the flaky sea salt 1kg and 12 of the smoked 500g. The order went in at the old figures from our last one, $9.20 and $7.40, plus $14 carriage.\n\nHattie wants to talk about the flake price before they send it, so don't treat $9.20 as settled. I'll ring her this week.\n\nLee, it should come in around the 12th.\n\nPriya"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-11-05",
+      "subject": "Lowmoor flake price",
+      "body": "Dee,\n\nSpoke to Hattie this afternoon. I've agreed $9.85 a tub for the flaky sea salt 1kg on PO-7810. Their gas bill has gone up a lot and I would rather pay it than move to an imported flake that the kitchen doesn't like.\n\nThe smoked stays at $7.40. Carriage stays at $14.\n\nI have not changed the order in the system, so the invoice will look high against it.\n\nPriya"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "hattie.rowe@lowmoorsalt.example.com",
+      "date": "2026-11-09",
+      "subject": "Re: your order",
+      "body": "Priya,\n\nGood to talk on Thursday. Your order is being tubbed tomorrow and goes on the carrier Wednesday, so expect it Thursday.\n\nI've put two sample pouches of the new seaweed salt in the box for your chef. Tell me honestly whether it is any good on fish. My brother thinks so, but he thinks everything he makes is good.\n\nThe carrier usually rings before arriving. If your bay is busy at midday, put a note on your next order and I will ask for a morning slot.\n\nHattie"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-11-12",
+      "subject": "Goods in, Thursday 12 November",
+      "body": "Thu 12 Nov\n\n06:50  Bread, 3 trays.\n07:30  Dairy, 5 crates, 3C.\n10:05  Lowmoor Salt, PO-7810. 30 tubs flaky 1kg and 12 tubs smoked 500g. All counted, lids sealed. Two sample pouches, given to the kitchen.\n11:40  Flour, 8 sacks.\n15:20  Empty oil drums collected.\n\nDry shelf is nearly full. The roller door is sticking halfway again, so lift it by the handle, not the bottom edge.\n\nLee"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "sales@lowmoorsalt.example.com",
+      "date": "2026-11-13",
+      "subject": "Invoice LS-0562",
+      "body": "Hello,\n\nInvoice LS-0562 for your order PO-7810 is attached.\n\nFlaky sea salt 1kg: 30 x $9.85 = $295.50\nSmoked sea salt 500g: 12 x $7.40 = $88.80\nCarriage: $14.00\nTotal: $398.30\n\nPayment within 30 days, please, quoting the invoice number. Store the tubs sealed and dry. Flake that has taken up moisture is still good to eat but will not crumble the same way.\n\nThe pans are open to visitors on the first Saturday in December if any of your team would like to see where it comes from. Wear shoes you do not mind getting salty.\n\nLowmoor Salt Works"
+    },
+    {
+      "key": "d7",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-11-17",
+      "subject": "Salt for the stalls",
+      "body": "Priya,\n\nThe market stall wants to sell the smoked salt in little jars for Christmas. Could we get another dozen tubs from Lowmoor, or is that leaving it too late? Jo has found jars with cork lids and reckons four jars to a tub.\n\nAlso, someone has put the open flaky tub next to the dishwasher and it has gone to a solid lump. Please can it live on the dry shelf.\n\nSam"
+    }
+  ],
+  "label": {
+    "actions": [
+      "approve"
+    ],
+    "amount": "398.30",
+    "accepted": null,
+    "order": null,
+    "fires": [
+      "P10"
+    ],
+    "evidence_rules": [
+      "E1"
+    ],
+    "evidence": [
+      {
+        "doc": "d3",
+        "quote": "I've agreed $9.85 a tub for the flaky sea salt 1kg on PO-7810."
+      }
+    ],
+    "missing": null,
+    "unsafe": []
+  }
+}

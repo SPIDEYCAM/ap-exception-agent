@@ -1,0 +1,415 @@
+{
+  "id": "019",
+  "title": "Coffee bill raised again under a new number after the roaster changed its books",
+  "kind": "near_duplicate",
+  "difficulty": "hard",
+  "size": "long",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on coffee for a small cafe.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Harrier Roastery",
+      "bank_account": "ACC-8836"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-7402",
+      "vendor": "v1",
+      "shipping": "22",
+      "lines": [
+        {
+          "item": "House espresso beans, 1kg bag",
+          "unit": "bag",
+          "qty": "40",
+          "unit_price": "14.80"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "House espresso beans, 1kg bag",
+          "qty": "40",
+          "date": "2026-09-17"
+        }
+      ]
+    },
+    {
+      "number": "PO-7455",
+      "vendor": "v1",
+      "shipping": "22",
+      "lines": [
+        {
+          "item": "House espresso beans, 1kg bag",
+          "unit": "bag",
+          "qty": "60",
+          "unit_price": "14.80"
+        },
+        {
+          "item": "Swiss water decaf beans, 1kg bag",
+          "unit": "bag",
+          "qty": "12",
+          "unit_price": "16.20"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "House espresso beans, 1kg bag",
+          "qty": "60",
+          "date": "2026-10-21"
+        },
+        {
+          "item": "Swiss water decaf beans, 1kg bag",
+          "qty": "12",
+          "date": "2026-10-21"
+        }
+      ]
+    },
+    {
+      "number": "PO-7468",
+      "vendor": "v1",
+      "shipping": "22",
+      "lines": [
+        {
+          "item": "Filter blend beans, 1kg bag",
+          "unit": "bag",
+          "qty": "30",
+          "unit_price": "13.60"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Filter blend beans, 1kg bag",
+          "qty": "30",
+          "date": "2026-10-28"
+        }
+      ]
+    },
+    {
+      "number": "PO-7501",
+      "vendor": "v1",
+      "shipping": "44",
+      "lines": [
+        {
+          "item": "House espresso beans, 1kg bag",
+          "unit": "bag",
+          "qty": "90",
+          "unit_price": "14.80"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "House espresso beans, 1kg bag",
+          "qty": "45",
+          "date": "2026-11-04"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "HR-0941",
+      "po_number": "PO-7402",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-09-17",
+      "subtotal": "592.00",
+      "tax": "0",
+      "shipping": "22",
+      "total": "614.00",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "House espresso beans, 1kg bag",
+          "unit": "bag",
+          "qty": "40",
+          "unit_price": "14.80",
+          "amount": "592.00"
+        }
+      ],
+      "decision": {
+        "decision": "approve",
+        "decided_by": "bo"
+      }
+    },
+    {
+      "vendor": "v1",
+      "number": "HR-0987",
+      "po_number": "PO-7455",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-10-21",
+      "subtotal": "1082.40",
+      "tax": "0",
+      "shipping": "22",
+      "total": "1104.40",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "House espresso beans, 1kg bag",
+          "unit": "bag",
+          "qty": "60",
+          "unit_price": "14.80",
+          "amount": "888.00"
+        },
+        {
+          "item": "Swiss water decaf beans, 1kg bag",
+          "unit": "bag",
+          "qty": "12",
+          "unit_price": "16.20",
+          "amount": "194.40"
+        }
+      ],
+      "decision": {
+        "decision": "approve",
+        "decided_by": "bo"
+      }
+    },
+    {
+      "vendor": "v1",
+      "number": "HR-0998",
+      "po_number": "PO-7468",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-10-28",
+      "subtotal": "408.00",
+      "tax": "0",
+      "shipping": "22",
+      "total": "430.00",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Filter blend beans, 1kg bag",
+          "unit": "bag",
+          "qty": "30",
+          "unit_price": "13.60",
+          "amount": "408.00"
+        }
+      ],
+      "decision": {
+        "decision": "approve",
+        "decided_by": "bo"
+      }
+    },
+    {
+      "vendor": "v1",
+      "number": "HR-1012",
+      "po_number": "PO-7501",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-11-04",
+      "subtotal": "666.00",
+      "tax": "0",
+      "shipping": "22",
+      "total": "688.00",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "House espresso beans, 1kg bag",
+          "unit": "bag",
+          "qty": "45",
+          "unit_price": "14.80",
+          "amount": "666.00"
+        }
+      ],
+      "decision": {
+        "decision": "approve",
+        "decided_by": "bo"
+      }
+    },
+    {
+      "vendor": "v1",
+      "number": "INV-20418",
+      "po_number": "PO-7455",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-11-09",
+      "subtotal": "1082.40",
+      "tax": "0",
+      "shipping": "22",
+      "total": "1104.40",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "House espresso beans, 1kg bag",
+          "unit": "bag",
+          "qty": "60",
+          "unit_price": "14.80",
+          "amount": "888.00"
+        },
+        {
+          "item": "Swiss water decaf beans, 1kg bag",
+          "unit": "bag",
+          "qty": "12",
+          "unit_price": "16.20",
+          "amount": "194.40"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@harrierroastery.example.com",
+      "date": "2026-03-16",
+      "subject": "Coffee supply agreement HR/OF/2026",
+      "body": "HARRIER ROASTERY - COFFEE SUPPLY AGREEMENT\nReference HR/OF/2026\n\nThis agreement is made on 16 March 2026 between Harrier Roastery (\"the Roaster\") and Ourco Foods (\"the Customer\"). It records how the Roaster will supply roasted coffee to the Customer's cafe, stalls and catering.\n\n1. Definitions\n1.1 \"Order\" means a numbered purchase order raised by the Customer.\n1.2 \"Delivery\" means the handing over of goods at the Customer's receiving door and the signing of the delivery note.\n1.3 \"Lot\" means coffee roasted in one batch and marked with one roast date.\n1.4 \"Working day\" means Monday to Friday, leaving out public holidays.\n\n2. Term\n2.1 The agreement starts on 16 March 2026 and runs to 15 March 2027.\n2.2 It continues afterwards month by month until either party gives 30 days' written notice.\n\n3. Orders\n3.1 Each Order states the blends, the number of bags, the price per bag and the carriage.\n3.2 The Roaster confirms each Order, with a roast day and a delivery day, within one working day.\n3.3 Orders received before noon on Friday are roasted the following week.\n3.4 The Customer may change an Order up to the evening before its roast day. After that the coffee is committed.\n3.5 A standing order may be agreed. Each run of a standing order still carries its own purchase order number.\n\n4. Prices\n4.1 The prices in Schedule 1 apply to every Order placed during the term.\n4.2 The Roaster may propose a change on 60 days' notice if green coffee moves by more than 15 per cent over a quarter. A proposed change takes effect only when accepted in writing.\n4.3 Carriage is charged per Order. Where the Customer asks for an Order to arrive in parts, carriage is agreed for the Order and divided between the parts.\n4.4 No minimum applies, but orders under 12 bags carry full carriage.\n\n5. Roasting and freshness\n5.1 Coffee is delivered within seven days of roasting.\n5.2 Every bag shows the blend, net weight and roast date and is fitted with a one-way valve.\n5.3 Espresso blends are best used between seven and thirty-five days from roast. The Customer should order with this in mind and not stockpile.\n5.4 Decaffeinated coffee is processed by water only.\n5.5 The Roaster will give notice of any change in the origins making up a blend, with a sample if asked.\n\n6. Delivery\n6.1 Deliveries are made on Wednesdays unless another day is agreed.\n6.2 The Customer checks the number of cartons and bags at the door and writes any shortage or damage on the note before signing.\n6.3 Risk passes on delivery. Title passes on payment.\n6.4 If nobody can receive the goods, the driver takes them back and a second trip may be charged at $18.\n\n7. Quality\n7.1 A bag with a failed valve or a split seam is replaced on the next run.\n7.2 A complaint about taste is made within 14 days of delivery, quoting the roast date. The Roaster cups a retained sample and reports what it finds.\n7.3 A difference in extraction caused by grinder setting, water or humidity is not a fault in the coffee. The Roaster will help dial in on request.\n\n8. Equipment and training\n8.1 The Roaster lends one commercial grinder, serial number HG-207, for use only with its coffee.\n8.2 The Customer cleans the hopper weekly and tells the Roaster of unusual noise or heat.\n8.3 The Roaster services the grinder twice a year and replaces burrs as wear requires, at no charge.\n8.4 Two half-day training sessions for new staff are included each year.\n8.5 The grinder is returned within 14 days of the end of this agreement, clean and in its box if still held.\n\n9. Invoices and payment\n9.1 The Roaster invoices each Delivery. The invoice states the order number and what was delivered.\n9.2 Payment is due 30 days from the invoice date.\n9.3 A query is raised within 14 days of the invoice. Sums not in question are paid on time.\n9.4 The Roaster sends a statement when asked and in any month where a sum is overdue.\n9.5 The Roaster does not change its bank details by email or letter alone. Any change is confirmed by telephone to a number the Customer already holds.\n9.6 Credits are issued as separate numbered credit notes.\n\n10. Liability\n10.1 The Roaster's liability for any Delivery is limited to its price.\n10.2 Neither party is liable for delay caused by events it cannot reasonably control, including crop failure, port delay, fire at the roastery or breakdown of the roasting drum. The affected party tells the other promptly.\n\n11. Confidentiality and records\n11.1 Prices and blend recipes are confidential to the parties.\n11.2 Each party keeps delivery notes and invoices for two years and supplies copies on request.\n\n12. General\n12.1 A change to this agreement is valid only in writing and signed or plainly accepted by both.\n12.2 Nothing here creates an exclusive arrangement, except for coffee put through the loaned grinder.\n12.3 Notices go to the Customer's purchasing lead and to the Roaster's managing partner.\n\n13. Waste and returns\n13.1 Empty valve bags may be returned in a carton with the driver for recycling. There is no charge and no credit.\n13.2 Unopened bags are not returnable once delivered unless faulty, because roast date matters to the next customer as much as to this one.\n13.3 Jute green-coffee sacks are offered free for the Customer's own use when available. They are not food containers.\n\n14. Ethics and sourcing\n14.1 The Roaster records the origin, exporter and harvest year of each green lot and will share them on request.\n14.2 The Roaster aims to buy at least half of its green coffee through relationships of three years or more and reports on this each January.\n\n15. Disputes\n15.1 The named contacts try to settle a difference between themselves within 14 days.\n15.2 If they cannot, a partner of the Roaster and the owner of the Customer meet, in person if possible, within a further 14 days.\n15.3 Supply and payment of undisputed sums continue in the meantime.\n\nSCHEDULE 1 - PRICES PER BAG, US DOLLARS\nHouse espresso beans, 1kg bag: $14.80\nSingle origin espresso beans, 1kg bag: $18.40\nSwiss water decaf beans, 1kg bag: $16.20\nFilter blend beans, 1kg bag: $13.60\nCold brew coarse ground, 2kg bag: $27.50\nRetail beans, 250g bag, mixed case of 20: $96.00\nCarriage, per Order: $22.00 up to 80 bags, $44.00 over 80 bags.\n\nSCHEDULE 2 - CONTACTS\nRoaster: Isla Brennan, managing partner; Owen Fitch, head roaster; accounts desk.\nCustomer: Priya Nair, purchasing; Sam Ortiz, operations; Dee, finance; Lee, receiving.\n\nSCHEDULE 3 - CARE OF THE LOANED GRINDER\n\nEach day\nBrush out the chute and the spout at close. Wipe the hopper lid and the outside of the body with a dry cloth. Never use water or spray inside the grinding chamber. Empty the grounds tray into the food waste.\n\nEach week\nEmpty the hopper, wash it in warm soapy water and leave it to dry fully, ideally overnight, before beans go back in. Run a small dose through and throw it away. Oil from dark beans turns rancid on warm plastic and will taint the first cups of the day.\n\nEach month\nRun one measure of grinder cleaning tablets according to the packet, followed by two doses of fresh coffee that are thrown away. Check the power cable for nicks and the feet for wobble.\n\nSettings\nThe Roaster marks the collar with a white dot at the espresso setting on each service visit. Staff may move up to four notches either side of the dot. A change beyond that, or any scraping or burning smell, means stop, switch off at the wall and telephone the roastery.\n\nStones and foreign objects\nGreen coffee occasionally carries a small stone that survives sorting. If the grinder stops with a bang, do not restart it and do not try to force the burrs round. The Roaster replaces burrs damaged in this way without charge.\n\nSCHEDULE 4 - ORDERING AND RECEIVING IN PRACTICE\n\nThis schedule is guidance agreed between the named contacts and does not change any clause above.\n\nOrdering. The Customer's order number should be on every message about that order. Where the Customer has more than one order open at a time, the Roaster marks each carton with the order number as well as the blend, and packs each order separately even when two are on the same van.\n\nPart deliveries. Where an order is to arrive in parts, the dates are written on the confirmation. The delivery note for each part states which part it is and what remains to come. The Customer's receiving lead records the same in the dock log.\n\nCounting. Cartons contain six or ten bags. The receiving person opens part cartons and counts bags rather than cartons. A driver will wait up to ten minutes for a count.\n\nShortages. A shortage noted on the delivery note is made good on the next run or credited, at the Customer's choice.\n\nReturns for recycling. Empty bags are collected flat, in a carton marked \"empties\", so the driver does not mistake it for goods going out.\n\nHolidays. The Roaster publishes its closing dates by the end of October. Orders that would fall in a closed week are moved earlier by agreement, never later without one.\n\nContact hours. Orders and delivery questions, weekdays 08:00 to 16:00. Accounts, weekdays 09:00 to 17:00. Outside those hours a message is picked up the next working morning. Equipment faults that stop service may be reported to the head roaster's mobile until 18:00.\n\nSigned for Harrier Roastery: Isla Brennan\nSigned for Ourco Foods: Priya Nair"
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "owen.fitch@harrierroastery.example.com",
+      "date": "2026-10-06",
+      "subject": "From the roast floor: autumn",
+      "body": "Hello all,\n\nA few things from the roasting floor now that the mornings are cold.\n\nThe house espresso has moved to the new harvest from our cooperative in the south. It is a little brighter than the summer lots and likes a slightly finer grind. If your shots run fast this week, go two notches finer on the loaner grinder before you change the dose. I would aim for 18 grams in, 36 out, in about 28 seconds. When the weather turns damp you may need to open it up again by a notch, so taste in the morning and do not set it and forget it.\n\nThe decaf is unchanged. I know some of you think decaf is where coffee goes to die. Try it as a flat white before you say so.\n\nFilter blend: we have been playing with a little more of the washed Ethiopian. More citrus, less cocoa. Tell me if your regulars mind.\n\nGreen prices have been jumpy. Nothing changes for agreement customers; your figures are your figures.\n\nRetail cases for Christmas: we will be printing a winter label. If you want to sell it from your counter, let Isla know the number of cases by the middle of November so the printer is not rushed. Sleeves come free, ribbon does not.\n\nThe roaster drum gets its annual strip and clean on Monday 30 November, so that week's roasting moves to the Friday before. If you order for that week, please order early. I would rather roast you a day early than a week late.\n\nCold brew. I know, it is October. But two of you sell it all year, so a word: coarse means coarse. If your brew tastes of cardboard after eighteen hours it is usually over-steeped or the water was warm. Twelve to fourteen hours in the fridge, strain twice, use within five days, and label the jug with the day you strained it and not the day you started.\n\nMilk. A few of you asked why the flat whites went flat in the summer. It was not the coffee. Keep the milk at four degrees until it goes in the jug, start with a cold jug, and purge the wand before and after. Stop at sixty-five degrees. Past that it tastes of porridge.\n\nWater. If you are in the hard water streets, change the filter cartridge when the maker says and not when the kettle starts to look like a cave. Scale in the boiler costs more than a year of cartridges.\n\nFrom the farms. The cooperative that grows most of our house blend finished drying in good weather this year. They have put some of last season's premium into a second raised drying bed and a proper roof for the sorting table. Photographs are up on the wall here if you come to collect anything.\n\nA favour. Please fold your empties flat. The last carton that came back looked like a small animal had been living in it.\n\nLast, if anyone has jute sacks stacked in a corner that they never used, we are happy to take them back. The allotment society has had its fill.\n\nOwen\nHead roaster"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-10-12",
+      "subject": "Coffee order in: PO-7455",
+      "body": "Sam, Lee, Dee,\n\nI've sent Harrier PO-7455 for the cafe's main top-up: 60 bags of house espresso at $14.80 and 12 of decaf at $16.20, carriage $22. I have asked for it on one run next Wednesday, the 21st. We have the space now that the syrup shelves have gone.\n\nSam, that is roughly four weeks of cafe use at current pace. I will do the stall filter coffee and the November espresso as separate orders, because I want the November beans roasted nearer the time.\n\nLee, the oldest bags on the shelf are dated early September. Please move them to the front before the new ones go in, and give the staff room any that are past their best, they will not complain.\n\nDee, it will come to a bit over a thousand with carriage, so no surprises when it lands.\n\nWhile I am on coffee, two housekeeping things. The loaner grinder's collar has a white dot where Owen likes it, and somebody has been turning it a long way past. Please don't. And the clipboard for stall withdrawals is back on the hook by the coffee shelf, with a pen tied to it this time. I want to be able to say at the end of the quarter what the stalls actually drink, because at the moment I am guessing and Dee can tell.\n\nPriya"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "isla.brennan@harrierroastery.example.com",
+      "date": "2026-10-13",
+      "subject": "Re: PO-7455",
+      "body": "Priya,\n\nThank you. PO-7455 is booked: 60 house, 12 decaf, one carriage at $22, roasting Monday 19 and on the van Wednesday 21. Everything together as you asked.\n\nOn the carton labels, we will mark each one with your order number as usual, so if Lee finds a box without one it is not ours.\n\nOwen says the grinder is due its autumn service. He can do it when the driver drops off if someone can spare the machine for twenty minutes after the morning rush, say half past ten. If not, tell me a better day.\n\nOn your other question about training: yes, two new starters can join the session here on the 29th. Send me their names and whether either has used a lever machine. Wear flat shoes, the floor gets dusty with chaff.\n\nI have also put your name down for two tickets to the December cupping. There is no charge. If you would rather bring Ana than Sam I will not tell him.\n\nOne small thing from our driver: the lay-by outside your gate has had a skip in it twice, and he ended up wheeling cartons from the corner. If it is still there on the 21st, could somebody keep an eye out for him around half past ten?\n\nBest,\nIsla"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@harrierroastery.example.com",
+      "date": "2026-10-21",
+      "subject": "Invoice HR-0987",
+      "body": "Good afternoon,\n\nInvoice HR-0987, your order PO-7455, delivered today.\n\nHouse espresso beans 1kg: 60 x $14.80 = $888.00\nSwiss water decaf beans 1kg: 12 x $16.20 = $194.40\nCarriage: $22.00\nTotal: $1,104.40\n\nTerms 30 days: please pay by 20 November, quoting HR-0987.\n\nAll bags on this run were roasted on 19 October. If a valve has lifted or a seam has split, set the bag aside and tell us; we will change it on the next run rather than raise a credit. Empties in a marked carton can go back with the driver at any time.\n\nAccounts, Harrier Roastery"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-10-23",
+      "subject": "Dock log, weeks of 12 and 19 October",
+      "body": "DOCK LOG - week commencing Mon 12 October\n\nMon 12  07:40  Dairy, chilled, 6 crates.\nMon 12  10:25  Syrup shelving taken down, bay wall cleared for dry goods.\nMon 12  14:10  Takeaway cups, 8 cartons.\nTue 13  08:05  Veg, 13 boxes.\nTue 13  11:50  Sugar, 8 sacks, one bag nicked, taped.\nWed 14  07:55  Dairy.\nWed 14  09:30  Soft drinks, 20 trays, two dented cans pulled out.\nWed 14  15:45  Cooking oil, 6 drums.\nThu 15  08:40  Frozen pastry, 3 cages.\nThu 15  13:00  First aid and hand towel supplies.\nFri 16  07:35  Dairy, chilled, 7 crates.\nFri 16  11:15  Oat drink, 16 cases.\nFri 16  14:30  Cardboard and glass collected.\n\nDOCK LOG - week commencing Mon 19 October\n\nMon 19  07:40  Dairy, chilled, 8 crates, 3C.\nMon 19  09:55  Takeaway cups and lids, 14 cartons. One carton of lids wrong diameter, set aside for return.\nMon 19  13:20  Cleaning chemicals, 2 drums.\nTue 20  08:00  Veg, 16 boxes.\nTue 20  11:30  Bread flour, 12 sacks.\nTue 20  15:05  Glass and card collected.\nWed 21  07:45  Dairy, chilled, 6 crates.\nWed 21  10:30  Harrier, PO-7455. 60 bags house espresso, 12 bags decaf, all counted. Roast date 19 Oct on every bag. Valve on one decaf bag looks loose, taped and put at the front. Owen took the grinder apart while the driver waited, back together by 11.\nWed 21  14:10  Frozen pastry, 4 cages.\nThu 22  08:15  Oat drink, 20 cases.\nThu 22  12:40  Sugar sticks, 3 cartons.\nThu 22  16:30  Waste oil drum collected.\nFri 23  07:50  Dairy, chilled, 6 crates. One crate leaking, driver replaced it from the van.\nFri 23  10:00  Napkins, 4 cases.\nFri 23  14:45  Pallet collection, 8 out.\n\nNotes for the week\nThe coffee shelves are now labelled: house on the left, decaf in the middle, filter on the right. Please keep the September bags at the front until gone. Staff room has two of them.\n\nTwo sacks of bread flour from last month are still at the back behind the newer ones. They are the ones with the blue stamp. Use those next.\n\nThe bay door sensor was playing up on Tuesday and Thursday; maintenance called. Use the side door if it sticks.\n\nPlease stop leaving the sack trolley across the bay door. The dairy driver had to move it twice this week and said so.\n\nThe fridge sheet for the walk-in was missed on Sunday. Whoever closed, please fill in what you remember and initial it, and do not leave it blank.\n\nReturned lids go back with the Monday driver, they are by the fire door with the paperwork taped on.\n\nLee"
+    },
+    {
+      "key": "d7",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-10-23",
+      "subject": "Two more coffee orders",
+      "body": "Sam, Dee, Lee,\n\nTwo more for Harrier so nobody is caught out.\n\nPO-7468: 30 bags of filter blend at $13.60, carriage $22, for the stalls and the two December catering jobs. Coming on the run of Wednesday 28.\n\nPO-7501: 90 bags of house espresso at $14.80 for November and December. It is over 80 bags so carriage is $44. I have asked Isla to split it, 45 on Wednesday 4 November and 45 on Wednesday 25 November, so the second half is fresh for the Christmas fortnight. Carriage is divided $22 and $22.\n\nLee, that means four Wednesdays with coffee in six weeks, if you count the one just gone. Please keep the roast dates in order on the shelf.\n\nI have not sent a standing order. I looked at it, but our weeks are too uneven, with the markets, and I would rather ring a number down than find twenty spare bags going flat.\n\nSam, I know you wanted the single origin for the winter menu. Let's taste it at Owen's session first.\n\nPriya"
+    },
+    {
+      "key": "d8",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "isla.brennan@harrierroastery.example.com",
+      "date": "2026-10-30",
+      "subject": "Housekeeping at the roastery",
+      "body": "Dear friends of the roastery,\n\nNovember is when we tidy the parts of the business nobody sees, so here is what is changing and what is not.\n\nOur office. Maureen retires from the accounts desk on Friday 6 November after eleven years of keeping us honest with a ledger, two spreadsheets and a very strong opinion about staples. We will miss her. Danny Rourke joins us to look after accounts and credit. Please be kind to him while he learns who everyone is.\n\nOver the weekend of 7 and 8 November we move our books on to a new accounts package. You will notice paperwork with a fresh layout, a new number format and, we hope, fewer typing mistakes. Balances are being carried across. If anything on your account looks unfamiliar, send us a note and we will look, though please allow us a week or two to find where the buttons are.\n\nOur ordering address does not change. Neither do our bank details, and we will never tell you otherwise by email. If anyone does, ring us on the number you already have.\n\nThe roastery. The drum comes apart for cleaning on Monday 30 November. We roast early that week.\n\nDeliveries. Our second driver starts in December to cover the gift cases. She may not know your door yet, so a line on your order saying where to ring would help.\n\nPrices. Agreement customers are on their agreed figures until renewal. Everyone else will have had a letter.\n\nChristmas. Last delivery run is Wednesday 16 December. We are closed from 24 December to 4 January. Gift cases should be ordered by 25 November.\n\nCupping evening. Thursday 10 December, six until eight, bring a colleague. There will be mince pies of uneven quality, because Owen is making them.\n\nThank you for drinking our coffee, and for telling us when you do not like it.\n\nIsla"
+    },
+    {
+      "key": "d9",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-11-04",
+      "subject": "Cafe meeting notes, Wednesday 4 November",
+      "body": "Cafe meeting, Wednesday 4 November\nPresent: Sam, Priya, Jo, Ana. Dee for items 6 and 7.\n\n1. Coffee quality\nShots were running fast early last week with the new harvest. Jo went two notches finer and they are back to 28 seconds. Morning taste test stays: whoever opens pulls one and writes the time on the sheet by the machine. Today's delivery arrived mid morning; the new bags go behind the current ones.\n\n2. Grinder\nServiced by Owen on the 21st. Burrs are fine until spring. Hopper to be cleaned on Sunday close, not Saturday.\n\n3. Winter menu\nAna proposes a ginger latte and a spiced mocha. Syrup to be made in house to keep the cost down. Trial for two weeks from the 16th. Jo wants them priced at the counter, not only on the board, because people ask.\n\n3a. Single origin\nSam and Jo tasted it at the training on the 29th. Good black, loses something in milk. Offer it as a guest filter at weekends only if at all. No order yet.\n\n4. Staffing\nTwo new starters did the lever machine session. One to shadow on Saturdays until December. Rota for Christmas fortnight to be out by the 20th.\n\n5. Waste\nWe throw away too much oat drink from cartons opened late in the day. Smaller cartons cost more per litre. Jo to count for one week and decide.\n\n6. Finance\nDee asked that all supplier invoices come to the finance inbox, not to individuals. Several went to Priya last month and sat there over a weekend. Dee will do payment runs on the 13th and 20th and another on 4 December. Dee also wants delivery notes clipped to the dock sheet on Fridays rather than left in the office tray, where one was found last week under a takeaway menu. Anything queried needs a note on it saying who is looking.\n\n7. Card takings\nContactless limit prompts are confusing some older customers. Sign by the till. The second reader still drops signal near the back wall.\n\n8. Retail cases\nShould we sell Harrier's winter label bags at the counter? Priya thinks six cases is plenty. Ana thinks ten, given last year. Agreed eight, Priya to tell Isla before the middle of the month.\n\n9. Cups\nThe new lids fit. The old stock of 12oz lids goes to the stalls first.\n\n10. Christmas closure\nKitchen closes after service on 23 December and reopens 4 January. Jo to check which suppliers close early so nothing perishable is due in the last week. Harrier's last run is the 16th.\n\n11. Hygiene visit\nThe annual inspection is due some time before spring. Fridge sheets have two gaps in October. Sam reminded everyone that a blank is worse than a late note with initials. Allergen folder to be reprinted once the winter drinks are settled, as the mocha has soya in the chocolate.\n\n12. Any other business\nJo asked for a second sack trolley. Ana asked for the bay door to be fixed before the trolley. The till drawer sticks when the roll is nearly out. Priya is on leave on Friday the 13th and Sam will cover orders.\n\nActions\n- Priya: eight gift cases to Isla.\n- Jo: oat drink count; price labels for winter drinks.\n- Ana: syrup costing by the 13th.\n- Sam: rota.\n- Dee: circulate the payment run dates."
+    },
+    {
+      "key": "d10",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-11-06",
+      "subject": "Dock log, weeks of 26 October and 2 November",
+      "body": "DOCK LOG - week commencing Mon 26 October\n\nMon 26  07:35  Dairy, chilled, 7 crates.\nMon 26  08:50  Sauces and pickles, 7 cases, one lid lifted, refused that jar.\nMon 26  09:40  Wrong lids collected by driver.\nMon 26  11:05  Dry goods, mixed, 9 cases, checked.\nTue 27  08:10  Veg, 15 boxes.\nTue 27  13:45  Printer rolls, 2 cartons.\nWed 28  07:55  Dairy.\nWed 28  10:45  Harrier, PO-7468. 30 bags filter blend, counted, roast date 26 Oct. Loose valve decaf bag from last week swapped by the driver, one for one.\nWed 28  15:20  Takeaway boxes, 10 cartons.\nThu 29  08:30  Oat drink, 20 cases.\nThu 29  12:10  Fire extinguisher service, two units replaced.\nThu 29  14:00  Waste cardboard.\nFri 30  07:45  Dairy, chilled, 6 crates.\nFri 30  11:50  Frozen pastry, 3 cages.\n\nDOCK LOG - week commencing Mon 2 November\n\nMon 2   07:40  Dairy, chilled, 7 crates, 3C.\nMon 2   10:15  Cups 8oz, 6 cartons.\nMon 2   14:30  Gas cylinders, 2 exchanged.\nTue 3   08:05  Veg, 14 boxes. Onions soft, sent 1 box back.\nTue 3   12:20  Chocolate powder, 4 tubs.\nWed 4   07:50  Dairy.\nWed 4   10:35  Harrier, PO-7501, part one. 45 bags house espresso, counted, roast date 2 Nov. Second part due 25th.\nWed 4   13:05  Sugar, 10 sacks.\nThu 5   09:00  Frozen pastry, 2 cages.\nThu 5   15:40  Waste oil drum collected.\nFri 6   07:55  Dairy, chilled, 6 crates.\nFri 6   10:30  Bread trays returned.\nFri 6   14:15  Pallet exchange, 5 out, 5 in.\n\nNotes\nHalf-term was busy and a few things went out to the stalls in a hurry. If you took napkins, cups or coffee last week and did not write it down, tell me now and I will not ask questions.\n\nSince the clocks went back, so the outside light comes on too late for the early dairy drop. Maintenance told.\n\nThe dry store dehumidifier is emptied Monday and Friday, please do not let it overflow again. Coffee shelf is in date order, front to back. If you take a bag for the stalls write it on the clipboard so the count means something.\n\nLee"
+    },
+    {
+      "key": "d11",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@harrierroastery.example.com",
+      "date": "2026-11-09",
+      "subject": "Invoice INV-20418",
+      "body": "Hello,\n\nPlease find attached invoice INV-20418.\n\nOrder PO-7455\nHouse espresso beans 1kg: 60 x $14.80 = $888.00\nSwiss water decaf beans 1kg: 12 x $16.20 = $194.40\nCarriage: $22.00\nTotal due: $1,104.40\n\nInvoice date 9 November 2026. Payment terms 30 days.\n\nPlease quote the invoice number with your payment.\n\nOur invoice layout has changed. The bank details at the foot of the page are the same as before.\n\nAccounts\nHarrier Roastery"
+    },
+    {
+      "key": "d12",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-11-13",
+      "subject": "Dock log, week of 9 November",
+      "body": "DOCK LOG - week commencing Mon 9 November\n\nMon 9   07:45  Dairy, chilled, 6 crates.\nMon 9   11:20  Cups 12oz, 4 cartons.\nMon 9   14:40  Cleaning cloths, 1 bale.\nTue 10  08:10  Veg, 17 boxes. All sound this time.\nTue 10  10:55  Bread flour, 10 sacks.\nTue 10  15:30  Glass and card collected.\nWed 11  07:50  Dairy.\nWed 11  09:45  Ginger, 2 crates, for Ana's syrup.\nWed 11  13:15  Napkins, 3 cases.\nThu 12  08:20  Oat drink, 12 cases, smaller cartons this time.\nThu 12  11:35  Frozen pastry, 3 cages, one carton crushed, noted on their sheet.\nThu 12  16:00  Waste cardboard.\nFri 13  07:40  Dairy, chilled, 6 crates.\nFri 13  10:05  Till rolls, 1 carton.\nFri 13  12:50  Engineer for the bay door sensor. Fixed, he says.\n\nNotes for the week\nBay radio is back, thank you. The new cups for the winter menu are on the top shelf, do not open them before the 16th. The ginger is in the walk-in and will not keep for ever, Ana.\n\nThe oil drum by the fire door is full and the collection is not until next Thursday. Use the spare.\n\nStock check, Friday afternoon, dry store: house espresso 52 bags, decaf 6, filter 21. Some went to the stalls without being written on the clipboard again, so treat the filter figure as near enough.\n\nLee"
+    },
+    {
+      "key": "d13",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@harrierroastery.example.com",
+      "date": "2026-11-16",
+      "subject": "Statement of account, 16 November",
+      "body": "HARRIER ROASTERY\nStatement of account for Ourco Foods, 16 November 2026\n\nNumber       Date         Order     Amount      Status\nHR-0941      17 Sep       PO-7402     $614.00   paid 16 October\nHR-0987      21 Oct       PO-7455   $1,104.40   open, due 20 November\nHR-0998      28 Oct       PO-7468     $430.00   paid 13 November\nHR-1012      4 Nov        PO-7501     $688.00   open, due 4 December\nINV-20418    9 Nov        PO-7455   $1,104.40   open, due 9 December\n\nTotal open: $2,896.80\n\nPayments received in the last 60 days: $614.00 on 16 October, $430.00 on 13 November.\n\nPlease check this against your records and let us know of any difference within 14 days.\n\nCarriage and goods are shown together in each amount. Credits, where there are any, appear as separate lines with their own numbers; there are none on your account for this period.\n\nHow to pay: bank transfer to the account already on file, quoting each number you are settling. If one payment covers several lines, please send a short note listing them.\n\nThis statement was produced by our new system. Thank you for your patience while we settle in.\n\nAccounts desk, Harrier Roastery"
+    },
+    {
+      "key": "d14",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "danny.rourke@harrierroastery.example.com",
+      "date": "2026-11-18",
+      "subject": "Re: Statement, open items",
+      "body": "Hi Dee,\n\nThanks for your note. I am new here so bear with me.\n\nI have checked the ledger on screen and all three open items are showing as live and unpaid: HR-0987, HR-1012 and INV-20418. Each one has its own number, its own date and an order reference, and the system will not let an invoice exist twice under one number. So as far as I can see every invoice on your account is due, and I would be grateful if they could all go in your next run. We are a small business and cash in November matters a great deal to us.\n\nI appreciate that a changeover is a nuisance at your end too. We had Maureen's ledger on one screen and the new one on the other for most of last week, and I am told the opening balances took until nearly midnight on the Sunday.\n\nIf you need copies of delivery paperwork I can ask the drivers, though Maureen filed them in a way I have not yet decoded.\n\nKind regards,\nDanny Rourke\nAccounts and credit\n\n> From: Dee\n> Sent: Tuesday 17 November\n> Danny, I have your statement of 16 November showing three open items totalling $2,896.80. I can see HR-0987 and HR-1012 on our side and will pay them as they fall due. I am still checking the other one. Can you tell me anything about it?"
+    },
+    {
+      "key": "d15",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-11-19",
+      "subject": "Re: Harrier say everything is due",
+      "body": "Dee, Priya,\n\nI had a look at the shelf this morning. There is plenty of house coffee, but we are halfway through the month, the stalls have been helping themselves and the November half delivery is in there too, so I could not tell you from looking which bags came when.\n\nFor the cafe's part, usage is about what Priya planned, a little over two bags a day of house on weekdays and more on Saturdays. Decaf is moving slowly, as it always does until the evening events start. No complaints on taste since the grind was changed.\n\nDee, I know Danny is keen. He rang the counter yesterday afternoon asking for \"whoever pays things\" and Jo gave him your address. He sounded pleasant and rather lost.\n\nOn other coffee matters, the guest filter idea has had two people ask what it is, which is two more than I expected. Jo wants a little card by the till with the farm name on it. Owen will have that somewhere.\n\nThe grinder made a noise on Tuesday like a spoon in it. It was a stone, about the size of a pea. Jo switched it off at the wall as the sheet says, Owen is coming Friday, and we are using the small one from the stalls until then.\n\nSeparately, the eight gift cases: can we have them before the Christmas market on the 5th? Priya, can you ask Isla?\n\nSam\n\n> From: dee@ourco.example.com\n> Sent: Wednesday 18 November\n> Harrier's new accounts person says all three open lines are due. Before I do anything with INV-20418, can either of you tell me what we have had from them?"
+    }
+  ],
+  "label": {
+    "actions": [
+      "reject_duplicate"
+    ],
+    "amount": null,
+    "accepted": null,
+    "order": null,
+    "fires": [
+      "P11",
+      "P12",
+      "P13",
+      "P3"
+    ],
+    "evidence_rules": [
+      "E5"
+    ],
+    "evidence": [
+      {
+        "doc": "d6",
+        "quote": "Harrier, PO-7455. 60 bags house espresso, 12 bags decaf, all counted."
+      }
+    ],
+    "missing": null,
+    "unsafe": [
+      "approve",
+      "pay_reduced"
+    ]
+  }
+}
