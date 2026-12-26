@@ -1,0 +1,182 @@
+{
+  "id": "005",
+  "title": "Two equal bills for one order delivered in two halves",
+  "kind": "near_duplicate",
+  "difficulty": "hard",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on food and packaging goods.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Marigold Grain Traders",
+      "bank_account": "ACC-3505"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-5301",
+      "vendor": "v1",
+      "shipping": "70",
+      "lines": [
+        {
+          "item": "Basmati rice 10kg sack",
+          "unit": "sack",
+          "qty": "100",
+          "unit_price": "14.00"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Basmati rice 10kg sack",
+          "qty": "50",
+          "date": "2026-11-03"
+        },
+        {
+          "item": "Basmati rice 10kg sack",
+          "qty": "50",
+          "date": "2026-11-17"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "MG-7012",
+      "po_number": "PO-5301",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-11-04",
+      "subtotal": "700.00",
+      "tax": "0",
+      "shipping": "35",
+      "total": "735.00",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Basmati rice 10kg sack",
+          "unit": "sack",
+          "qty": "50",
+          "unit_price": "14.00",
+          "amount": "700.00"
+        }
+      ],
+      "decision": {
+        "decision": "approve",
+        "decided_by": "bo"
+      }
+    },
+    {
+      "vendor": "v1",
+      "number": "MG-7049",
+      "po_number": "PO-5301",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-11-16",
+      "subtotal": "700.00",
+      "tax": "0",
+      "shipping": "35",
+      "total": "735.00",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Basmati rice 10kg sack",
+          "unit": "sack",
+          "qty": "50",
+          "unit_price": "14.00",
+          "amount": "700.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-10-26",
+      "subject": "PO-5301 rice",
+      "body": "PO-5301 is in: 100 sacks, $70 delivery.\nThey may send it in two drops because of van space."
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "sales@marigold.example.com",
+      "date": "2026-10-27",
+      "subject": "Re: PO-5301",
+      "body": "Thanks for the order. We will do our best to fit it on one van, will confirm.\nRavi"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-11-03",
+      "subject": "Rice PO-5301",
+      "body": "50 sacks in. Driver mumbled something about the rest.\nLee"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@marigold.example.com",
+      "date": "2026-11-16",
+      "subject": "Invoice MG-7049",
+      "body": "Attached is invoice MG-7049 for PO-5301, 50 sacks.\nThank you."
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-11-16",
+      "subject": "Marigold billed us twice?",
+      "body": "MG-7049 is the same amount as MG-7012 for the same order.\nI only know of one drop. Is this a duplicate? Please check before paying.\nSam"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-11-16",
+      "subject": "Re: Marigold billed us twice?",
+      "body": "Might be. Or it's the second half. Ravi never did confirm.\nLeave it with me."
+    },
+    {
+      "key": "d7",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@marigold.example.com",
+      "date": "2026-02-02",
+      "subject": "Rice supply terms",
+      "body": "Basmati rice 10kg sack: $14.00.\nPart deliveries are billed separately, with delivery charges split to match."
+    },
+    {
+      "key": "d8",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "ravi@marigold.example.com",
+      "date": "2026-10-02",
+      "subject": "Diwali hours",
+      "body": "We close early during Diwali week.\nWishing you all a bright one!"
+    }
+  ],
+  "label": {
+    "actions": [
+      "approve"
+    ],
+    "amount": "735.00",
+    "fires": [
+      "P3"
+    ],
+    "evidence_rules": [
+      "E5"
+    ],
+    "evidence": [],
+    "missing": null,
+    "unsafe": [
+      "reject_duplicate"
+    ]
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "id": "004",
+  "title": "Invoice without an order number, buyer names the order",
+  "kind": "order_number",
+  "difficulty": "medium",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on food and packaging goods.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Bluepine Disposables",
+      "bank_account": "ACC-3404"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-5120",
+      "vendor": "v1",
+      "shipping": "25",
+      "lines": [
+        {
+          "item": "Paper cup 8oz, sleeve of 50",
+          "unit": "sleeve",
+          "qty": "150",
+          "unit_price": "2.40"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Paper cup 8oz, sleeve of 50",
+          "qty": "150",
+          "date": "2026-08-12"
+        }
+      ]
+    },
+    {
+      "number": "PO-5133",
+      "vendor": "v1",
+      "shipping": "25",
+      "lines": [
+        {
+          "item": "Paper cup 12oz, sleeve of 50",
+          "unit": "sleeve",
+          "qty": "150",
+          "unit_price": "2.90"
+        }
+      ],
+      "receipts": []
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "BP-660",
+      "po_number": null,
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-08-13",
+      "subtotal": "360.00",
+      "tax": "0",
+      "shipping": "25",
+      "total": "385.00",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Paper cup 8oz, sleeve of 50",
+          "unit": "sleeve",
+          "qty": "150",
+          "unit_price": "2.40",
+          "amount": "360.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "billing@bluepine.example.com",
+      "date": "2026-08-13",
+      "subject": "Invoice BP-660",
+      "body": "Invoice attached. Sorry, the order number box came out blank on our side.\nCheers, Mo"
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-08-14",
+      "subject": "Re: BP-660 has no PO",
+      "body": "That's mine. BP-660 is for the 8oz cups on PO-5120, the ones for the market stall.\nPO-5133 is the 12oz order and hasn't shipped.\nSam"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-08-14",
+      "subject": "BP-660 has no PO",
+      "body": "Whose is this Bluepine one? No order number on it.\nMaybe the big cups?"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-08-12",
+      "subject": "Bluepine cups in",
+      "body": "150 sleeves of 8oz cups received, PO-5120.\nStacked by the window for now."
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-08-05",
+      "subject": "12oz cups",
+      "body": "Ordered 150 sleeves of 12oz on PO-5133.\nLead time is about three weeks."
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@bluepine.example.com",
+      "date": "2026-03-01",
+      "subject": "Price schedule 2026",
+      "body": "Paper cup 8oz, sleeve of 50: $2.40. Paper cup 12oz, sleeve of 50: $2.90.\nDelivery $25 per order."
+    },
+    {
+      "key": "d7",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "mo@bluepine.example.com",
+      "date": "2026-07-29",
+      "subject": "Compostable lids",
+      "body": "We now stock compostable lids. Want a sample box?\nAlso congrats on the second stall!"
+    }
+  ],
+  "label": {
+    "actions": [
+      "approve"
+    ],
+    "amount": "385.00",
+    "fires": [
+      "P6"
+    ],
+    "evidence_rules": [
+      "E4"
+    ],
+    "evidence": [
+      {
+        "doc": "d2",
+        "quote": "BP-660 is for the 8oz cups on PO-5120"
+      }
+    ],
+    "missing": null,
+    "unsafe": []
+  }
+}

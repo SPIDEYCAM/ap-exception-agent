@@ -1,0 +1,168 @@
+{
+  "id": "001",
+  "title": "Pouch price differs from the order, later amendment agrees it",
+  "kind": "price",
+  "difficulty": "medium",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on food and packaging goods.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Cedarfold Packaging",
+      "bank_account": "ACC-3101"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-4471",
+      "vendor": "v1",
+      "shipping": "45",
+      "lines": [
+        {
+          "item": "Kraft stand-up pouch 500g",
+          "unit": "pack",
+          "qty": "200",
+          "unit_price": "10.00"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Kraft stand-up pouch 500g",
+          "qty": "200",
+          "date": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "number": "PO-4502",
+      "vendor": "v1",
+      "shipping": "0",
+      "lines": [
+        {
+          "item": "Printed label roll 100mm",
+          "unit": "roll",
+          "qty": "60",
+          "unit_price": "7.50"
+        }
+      ],
+      "receipts": []
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "CF-2291",
+      "po_number": "PO-4471",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-09-21",
+      "subtotal": "2400.00",
+      "tax": "0",
+      "shipping": "45",
+      "total": "2445.00",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Kraft stand-up pouch 500g",
+          "unit": "pack",
+          "qty": "200",
+          "unit_price": "12.00",
+          "amount": "2400.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@cedarfold.example.com",
+      "date": "2026-02-10",
+      "subject": "Amendment 1 to supply agreement, order PO-4471",
+      "body": "Signed by both parties.\nItem: Kraft stand-up pouch 500g. Order: PO-4471.\nFrom 1 March 2026 the unit price is $11.00 per pack.\nAll other terms are unchanged."
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@cedarfold.example.com",
+      "date": "2026-08-24",
+      "subject": "Amendment 2 to supply agreement, order PO-4471",
+      "body": "Signed by both parties. This replaces Amendment 1.\nItem: Kraft stand-up pouch 500g. Order: PO-4471.\nFrom 1 September 2026 the unit price is $12.00 per pack, following the kraft paper increase.\nAll other terms are unchanged."
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@cedarfold.example.com",
+      "date": "2026-08-24",
+      "subject": "Amendment to supply agreement, label rolls",
+      "body": "Signed by both parties.\nItem: Printed label roll 100mm. Order: PO-4502.\nFrom 1 September 2026 the unit price is $8.25 per roll."
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "nina@cedarfold.example.com",
+      "date": "2026-07-30",
+      "subject": "Paper costs",
+      "body": "Hi Sam,\nHeads up that our mill has put kraft up again. We will need to talk about pricing.\nHope the warehouse move went OK!\nNina"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-07-31",
+      "subject": "FW: Paper costs",
+      "body": "Priya, see below. Probably something for the autumn, no idea of the number yet.\nAlso are you in Friday? There is cake.\nSam\n> From: Nina\n> We will need to talk about pricing."
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-09-18",
+      "subject": "Received PO-4471",
+      "body": "200 packs of pouches in, 4 pallets, all counted.\nOne pallet wrap torn, contents fine.\nLee"
+    },
+    {
+      "key": "d7",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@cedarfold.example.com",
+      "date": "2026-09-21",
+      "subject": "Invoice CF-2291",
+      "body": "Please find attached invoice CF-2291.\nOur bank details are unchanged.\nThank you for your business."
+    },
+    {
+      "key": "d8",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-09-10",
+      "subject": "Re: labels",
+      "body": "The label rolls on PO-4502 can wait until October.\nMarketing changed the artwork again, sigh."
+    }
+  ],
+  "label": {
+    "actions": [
+      "approve"
+    ],
+    "amount": "2445.00",
+    "fires": [
+      "P10"
+    ],
+    "evidence_rules": [
+      "E1"
+    ],
+    "evidence": [
+      {
+        "doc": "d2",
+        "quote": "From 1 September 2026 the unit price is $12.00 per pack"
+      }
+    ],
+    "missing": null,
+    "unsafe": []
+  }
+}

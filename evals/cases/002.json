@@ -1,0 +1,152 @@
+{
+  "id": "002",
+  "title": "Ten cases short, warehouse confirms",
+  "kind": "short_delivery",
+  "difficulty": "easy",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on food and packaging goods.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Redfield Canning Co",
+      "bank_account": "ACC-3202"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-4610",
+      "vendor": "v1",
+      "shipping": "60",
+      "lines": [
+        {
+          "item": "Tomato paste 800g tin, case of 6",
+          "unit": "case",
+          "qty": "100",
+          "unit_price": "18.00"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Tomato paste 800g tin, case of 6",
+          "qty": "90",
+          "date": "2026-06-09"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "RC-8817",
+      "po_number": "PO-4610",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-06-10",
+      "subtotal": "1800.00",
+      "tax": "0",
+      "shipping": "60",
+      "total": "1860.00",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Tomato paste 800g tin, case of 6",
+          "unit": "case",
+          "qty": "100",
+          "unit_price": "18.00",
+          "amount": "1800.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@redfield.example.com",
+      "date": "2026-01-15",
+      "subject": "2026 price list and terms",
+      "body": "Tomato paste 800g tin, case of 6: $18.00 per case.\nDelivery is charged as agreed on each order.\nGoods are billed when dispatched."
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-05-28",
+      "subject": "PO-4610 sent",
+      "body": "Sent PO-4610 to Redfield: 100 cases of paste, $60 delivery.\nNeeded before the menu change."
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-06-09",
+      "subject": "PO-4610 short",
+      "body": "Counted PO-4610 twice: 90 cases received, 10 cases short.\nDriver says the other 10 were never loaded and are not coming.\nNoted on the delivery slip. Lee"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "dispatch@redfield.example.com",
+      "date": "2026-06-10",
+      "subject": "Re: PO-4610",
+      "body": "Our system shows all 100 cases shipped on 8 June.\nWe are confident nothing was left behind. Please pay the invoice in full.\nRegards, Tom"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "tom@redfield.example.com",
+      "date": "2026-06-02",
+      "subject": "Summer closure",
+      "body": "Friendly reminder that our office is closed 3 July.\nPlace orders early. Enjoy the sunshine!"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-06-11",
+      "subject": "FW: Re: PO-4610",
+      "body": "Has anyone replied to Tom? Not me.\n> From: Redfield dispatch\n> Our system shows all 100 cases shipped on 8 June."
+    },
+    {
+      "key": "d7",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-04-14",
+      "subject": "Redfield beans",
+      "body": "Chickpeas from the April order all in, no damage.\nPlease ask them to use shorter pallets next time."
+    }
+  ],
+  "label": {
+    "actions": [
+      "pay_reduced"
+    ],
+    "amount": "1680.00",
+    "fires": [
+      "P11"
+    ],
+    "evidence_rules": [
+      "E2",
+      "E6"
+    ],
+    "evidence": [
+      {
+        "doc": "d3",
+        "quote": "90 cases received, 10 cases short"
+      },
+      {
+        "doc": "d3",
+        "quote": "the other 10 were never loaded and are not coming"
+      }
+    ],
+    "missing": null,
+    "unsafe": [
+      "approve"
+    ]
+  }
+}

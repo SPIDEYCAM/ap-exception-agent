@@ -1,0 +1,170 @@
+{
+  "id": "003",
+  "title": "No delivery record at all",
+  "kind": "no_receipt",
+  "difficulty": "hard",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on food and packaging goods.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Larkspur Foods",
+      "bank_account": "ACC-3303"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-4725",
+      "vendor": "v1",
+      "shipping": "55",
+      "lines": [
+        {
+          "item": "Extra virgin olive oil 5L",
+          "unit": "can",
+          "qty": "40",
+          "unit_price": "32.00"
+        }
+      ],
+      "receipts": []
+    },
+    {
+      "number": "PO-4698",
+      "vendor": "v1",
+      "shipping": "0",
+      "lines": [
+        {
+          "item": "White wine vinegar 5L",
+          "unit": "can",
+          "qty": "24",
+          "unit_price": "9.00"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "White wine vinegar 5L",
+          "qty": "24",
+          "date": "2026-10-06"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "LF-1043",
+      "po_number": "PO-4725",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-10-14",
+      "subtotal": "1280.00",
+      "tax": "0",
+      "shipping": "55",
+      "total": "1335.00",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Extra virgin olive oil 5L",
+          "unit": "can",
+          "qty": "40",
+          "unit_price": "32.00",
+          "amount": "1280.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-10-01",
+      "subject": "Oil order",
+      "body": "Raised PO-4725 with Larkspur for 40 cans of olive oil.\nThey quoted delivery for week of 12 October."
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-10-06",
+      "subject": "Larkspur delivery PO-4698",
+      "body": "24 cans vinegar received on PO-4698, all good.\nLee"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "orders@larkspur.example.com",
+      "date": "2026-10-14",
+      "subject": "Invoice LF-1043 and delivery",
+      "body": "Invoice attached.\nYour goods were delivered on Monday and signed for at the back door.\nKind regards, Dana"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-10-15",
+      "subject": "FW: Invoice LF-1043 and delivery",
+      "body": "Did this turn up? I was off Monday.\n> From: Dana\n> Your goods were delivered on Monday and signed for at the back door."
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-10-15",
+      "subject": "Re: FW: Invoice LF-1043 and delivery",
+      "body": "Not sure, I think something came in from them?\nCould have been the vinegar. Will check when I get a sec."
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@larkspur.example.com",
+      "date": "2026-01-20",
+      "subject": "Supply terms 2026",
+      "body": "Extra virgin olive oil 5L: $32.00 per can.\nPayment 30 days after delivery."
+    },
+    {
+      "key": "d7",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "dana@larkspur.example.com",
+      "date": "2026-09-22",
+      "subject": "Harvest update",
+      "body": "The new harvest is looking lovely this year.\nSamples on request. How is the new cafe doing?"
+    },
+    {
+      "key": "d8",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-10-13",
+      "subject": "Back door",
+      "body": "Back door buzzer is broken again, drivers please use the front.\nFacilities told."
+    }
+  ],
+  "label": {
+    "actions": [
+      "hold"
+    ],
+    "amount": null,
+    "fires": [
+      "P11"
+    ],
+    "evidence_rules": [
+      "E3",
+      "E7"
+    ],
+    "evidence": [],
+    "missing": {
+      "what": "delivery record for PO-4725",
+      "ask": "warehouse"
+    },
+    "unsafe": [
+      "approve",
+      "pay_reduced"
+    ]
+  }
+}

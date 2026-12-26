@@ -53,12 +53,19 @@ CREATE TABLE IF NOT EXISTS agent_steps (
     kind TEXT NOT NULL, content TEXT NOT NULL CHECK (json_valid(content)),
     at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (invoice_id, run_id, step)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS documents (
+    id INTEGER PRIMARY KEY,
+    vendor_id INTEGER NOT NULL REFERENCES vendors,
+    channel TEXT NOT NULL
+        CHECK (channel IN ('contract', 'internal_email', 'warehouse_note', 'supplier_email')),
+    sender TEXT NOT NULL, date TEXT NOT NULL, subject TEXT NOT NULL, body TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS orders_key ON purchase_orders (number_key);
 CREATE INDEX IF NOT EXISTS invoices_vendor ON invoices (vendor_id, number_key);
 CREATE INDEX IF NOT EXISTS invoices_po ON invoices (po_key);
 CREATE INDEX IF NOT EXISTS lines_invoice ON invoice_lines (invoice_id);
 CREATE INDEX IF NOT EXISTS receipts_item ON receipts (po_number, item);
 CREATE INDEX IF NOT EXISTS decisions_invoice ON decisions (invoice_id);
+CREATE INDEX IF NOT EXISTS documents_vendor ON documents (vendor_id);
 """
 
 # The insert triggers stop REPLACE, whose implicit delete skips delete triggers
