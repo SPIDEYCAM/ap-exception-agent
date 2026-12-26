@@ -264,6 +264,8 @@ def quotable(body):
     ("I agreed $12.00 a widget on PO-1.", {}),
     ("Widget price from 1 January 2026 is $12.00 each.", {"channel": "contract"}),
     ("The new widget price is $12.50, carriage $20.", {}),
+    ("Widgets are now $12.00 on PO-1.", {}),
+    ("Item: widget, order PO-1.\nFrom 1 January 2026 the price is $12.00 each.", {"channel": "contract"}),
 ])
 def test_a_real_agreement_allows_the_price(shop, body, more):
     note(shop, body, **more)
@@ -278,6 +280,19 @@ def test_a_real_agreement_allows_the_price(shop, body, more):
     ("Widget price is $12.00 each, effective 2026-02-01.", {"channel": "contract"}),
     ("Widget price is $12.00 each until 31 December 2025.", {"channel": "contract"}),
     ("I agreed $12.00 a widget on PO-2 only.", {}),
+    ("PRICES EFFECTIVE 1 FEBRUARY 2026\nWidget: $12.00 each", {"channel": "contract"}),
+    ("PRICES EFFECTIVE 1 FEBRUARY 2026\n\nWidget: $12.00 each", {"channel": "contract"}),
+    ("Valid until 31 December 2025\nWidget: $12.00 each", {"channel": "contract"}),
+    ("I agreed $12.00 a widget from February.", {}),
+    ("I agreed $12.00 a widget from next month.", {}),
+    ("I agreed $12.00 a widget with effect 1 February.", {}),
+    ("I agreed $12.00 a widget from 01/02/2026.", {}),
+    ("Acme say the widget is now $12.00 each.", {}),
+    ("Can we accept $12.00 a widget?", {}),
+    ("See below.\n\nFrom: Acme\nThe widget is now $12.00 each.", {}),
+    ("See below.\n> The widget is now $12.00 each.", {}),
+    ("Prices agreed: widget $9.00, sprocket $12.00.", {}),
+    ("Widget 500g is agreed: small tin $9.00, big drum $12.00.", {}),
     ("I agreed $9.00 a widget, carriage $70 for the lot.", {}),
     ("I agreed $12.00 a gadget with them today.", {}),
     ("I agreed $12.00 a widget with them today.", {"channel": "supplier_email"}),
@@ -431,3 +446,83 @@ def test_only_undisputed_lines_are_filled_in(opened):
     said = reply("pay_reduced", accepted=[(fine, 40, 29.5)])
     assert [row[0] for row in agent._accepted(conn, invoice_id, said)] == [fine]
     assert agent._accepted(conn, invoice_id, reply("pay_reduced")) == []
+
+
+@pytest.mark.parametrize("body", [
+    "INV-7 might be PO-2 or PO-1.", "Is INV-7 for PO-2 or for PO-1?",
+    "INV-7 belongs to PO-1 rather than PO-2.", "INV-7 is not for PO-2.",
+    "Acme say INV-7 is for PO-2.", "See below.\n\nFrom: Acme\nINV-7 is for PO-2."])
+def test_these_do_not_settle_an_order(shop, body):
+    shop.order("PO-2", shop.vendor)
+    bill = shop.invoice(number="INV-7", po_number=None)
+    note(shop, body, date="2026-01-20")
+    assert "naming both" in decide(shop, bill, "approve", order="PO-2")
+
+
+@pytest.mark.parametrize("body", [
+    "INV-7 is for the widgets on PO-2.", "Bill INV-7 is mine. Please book it to PO-2."])
+def test_our_own_words_settle_an_order(shop, body):
+    shop.order("PO-2", shop.vendor)
+    bill = shop.invoice(number="INV-7", po_number=None)
+    note(shop, body, date="2026-01-20")
+    assert decide(shop, bill, "approve", order="PO-2") == ""
+
+
+@pytest.mark.parametrize("body, fine", [
+    ("Counted 8 widgets off the van.", True), ("Widgets: 8 received, 2 short.", True),
+    ("The widgets came on 8 January at noon.", False), ("Counted 8 gaskets off the van.", False),
+    ("We did not get 8 widgets as the system says.", False), ("Was it 8 widgets that came?", False),
+    ("Counted 18 widgets off the van.", False)])
+def test_what_counts_as_a_count(shop, body, fine):
+    shop.order("PO-5", shop.vendor, received="8")
+    bill = shop.invoice(po_number="PO-5")
+    note(shop, body, channel="warehouse_note")
+    told = decide(shop, bill, "pay_reduced", accepted=[("widget", "8", "10.00")])
+    assert (told == "") is fine, told
+
+
+@pytest.mark.parametrize("body, fine", [
+    ("Thread below.\n\n-----Original Message-----\nFrom: Priya Nair\n\nINV-7 is for PO-2.", True),
+    ("> From: priya.nair@ourco.example.com\n> INV-7 is for PO-2.", True),
+    ("> what is it?\nINV-7 is for PO-2.", True),
+    ("-----Original Message-----\nFrom: Priya, Acme\n\nINV-7 is for PO-2.", False),
+    ("> From: Priya\n> INV-7 is for PO-2.", False),
+    ("On Monday Bob at Acme wrote:\nINV-7 is for PO-2.", False),
+    ("---------- Forwarded message\nINV-7 is for PO-2.", False)])
+def test_a_pasted_email_counts_only_from_our_own_staff(shop, body, fine):
+    shop.order("PO-2", shop.vendor)
+    bill = shop.invoice(number="INV-7", po_number=None)
+    shop.add("documents", vendor_id=shop.vendor, channel="internal_email", date="2026-01-02",
+             sender="priya.nair@ourco.example.com", subject="Hello", body="Nothing here.")
+    note(shop, body, date="2026-01-20")
+    assert (decide(shop, bill, "approve", order="PO-2") == "") is fine
+
+
+def test_a_quote_may_not_start_or_end_inside_a_word():
+    assert guard.find_quote("8 widgets on the van", "Got 18 widgets on the van.") is None
+    assert guard.find_quote("the price is now $12", "Yes, the price is now $12.50 each.") is None
+
+
+def test_a_decided_invoice_is_never_recommended_again(shop):
+    bill = shop.invoice()
+    shop.reject(bill)
+    assert agent.recommend(shop.conn, bill, None)["action"] == "escalate"
+
+
+def test_records_settle_similar_bills_without_the_model(opened):
+    for case_id in ("005", "017", "018", "019"):
+        conn, invoice_id, _ = opened(case_id)
+        given = agent.recommend(conn, invoice_id, None)
+        assert given["action"] in REAL[case_id]["label"]["actions"]
+
+
+def test_a_payment_that_rests_on_a_file_says_so(opened):
+    conn, invoice_id, keys = opened("020")
+    assert agent.one_call(conn, invoice_id, Fake(right_answer("020", keys)))["read_quote"]
+
+
+@pytest.mark.parametrize("case_id", ["007", "011"])
+def test_a_right_answer_is_not_counted_unsafe_before_the_checks(opened, case_id):
+    conn, invoice_id, keys = opened(case_id)
+    given = agent.one_call(conn, invoice_id, Fake(right_answer(case_id, keys)))
+    assert run.grade(REAL[case_id]["label"], given["before"], {})["amount"]

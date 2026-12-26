@@ -171,7 +171,11 @@ def _unchecked(conn, invoice_id, raw):
         bill = conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
         amount = Decimal(bill["total"])
         try:
-            if raw["action"] == "pay_reduced":
+            amount = guard.amount(conn, invoice_id, raw["action"], _accepted(conn, invoice_id, raw))
+        except ValueError:  # the checks refuse it, so work out what it asked for
+            pass
+        try:
+            if raw["action"] == "pay_reduced" and amount == Decimal(bill["total"]):
                 amount = (sum(Decimal(qty) * Decimal(price)
                               for _, qty, price in _accepted(conn, invoice_id, raw))
                           + Decimal(bill["shipping"]) + Decimal(bill["tax"])).quantize(guard.CENT)
@@ -216,7 +220,8 @@ def _finish(conn, invoice_id, folder, wanted, chat, log, tries):
         log("refused", wrong)
         note = ("\n\nYour last answer was refused by code: " + "; ".join(wrong)
                 + ". Correct it. If the files do not prove it, choose the waiting action instead.")
-    return final | {"before": before, "first": first}
+    # Code cannot understand a sentence, so a payment that rests on a file says so.
+    return final | {"before": before, "first": first, "read_quote": final["action"] in guard.PAYING}
 
 
 def _is_shown(quote, shown, folder):
@@ -231,10 +236,17 @@ def recommend(conn, invoice_id, arm):
 
     The model is only asked about problems that files can settle. Code answers the rest.
     """
-    outcome = rules.check(conn, invoice_id).outcome
-    if outcome != "investigate":
-        settled = {"matched": "approve", "reject_duplicate": "reject_duplicate"}.get(outcome)
-        why = f"Settled by code: {outcome}"
+    if conn.execute("SELECT 1 FROM decisions WHERE invoice_id = ? AND decision <> 'escalate'",
+                    (invoice_id,)).fetchone():
+        return to_person("A person has already decided this invoice")
+    result = rules.check(conn, invoice_id)
+    outcome = result.outcome
+    twin = rules.twin(conn, invoice_id, result)
+    if outcome != "investigate" or twin:
+        settled = twin or {"matched": "approve",
+                           "reject_duplicate": "reject_duplicate"}.get(outcome)
+        why = "Settled by our records: " + (
+            "; ".join(dict.fromkeys(f.message for f in result.findings)) or "every check passed")
         return to_person(why) if settled is None else to_person(why) | {
             "action": settled, "missing": None,
             "amount": guard.amount(conn, invoice_id, settled, [])}

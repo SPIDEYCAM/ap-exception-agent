@@ -68,6 +68,33 @@ def check(conn, invoice_id):
     return Result(invoice_id, outcome, findings, _notes(invoice), counts)
 
 
+def twin(conn, invoice_id, result):
+    """E5 for two similar bills: "approve", "reject_duplicate", or None if records cannot tell.
+
+    Records settle it only if those two are all the order has, and neither was rejected. Otherwise
+    nothing here shows which bill the delivery belongs to.
+    """
+    fired = {f.rule for f in result.findings}
+    twins = [f.actual for f in result.findings if f.rule == "P3"]
+    on_order = conn.execute("""
+        SELECT i.id, EXISTS (SELECT 1 FROM decisions d WHERE d.invoice_id = i.id
+                             AND d.decision = 'reject') AS rejected
+        FROM invoices i WHERE i.id <> ?
+        AND i.po_key = (SELECT po_key FROM invoices WHERE id = ?)""", (invoice_id, invoice_id)).fetchall()
+    if (result.outcome != "investigate" or len(twins) != 1 or fired & {"P6", "P7", "P8"}
+            or [tuple(row) for row in on_order] != [(twins[0], 0)]):
+        return None
+    if fired == {"P3"}:
+        return "approve"  # separate deliveries cover both
+    billed = {}
+    for line in _lines(conn, invoice_id):
+        billed[tidy(line["item"])] = billed.get(tidy(line["item"]), 0) + amount(line["qty"])
+    # Items of which something was delivered, and earlier bills already claimed all of it.
+    used_up = {tidy(f.item) for f in result.findings if f.rule == "P11"
+               and 0 < f.expected <= f.actual - billed[tidy(f.item)]}
+    return "reject_duplicate" if used_up == billed.keys() else None  # one delivery, two bills
+
+
 def payable(conn, invoice_id, accepted):
     """E6: what to pay when only part of an invoice is accepted.
 
