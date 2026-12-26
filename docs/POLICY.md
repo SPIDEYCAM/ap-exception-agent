@@ -1,0 +1,57 @@
+# Matching policy
+
+Status: draft, 2026-12-26. The numbers are placeholders until Vedant approves them and interviews confirm them.
+Every rule in code and every case label cites one of these numbers. All money is US dollars.
+
+## Outcomes
+
+One invoice gets one outcome. If several rules fire, report them all and use the highest in this list.
+
+1. `escalate`: a person decides, and the agent does not run
+2. `reject_duplicate`: exact duplicate
+3. `investigate`: the agent looks for evidence
+4. `matched`: goes to the review queue as clean. A person still approves
+
+## Rules
+
+| Rule | Check | If it fails |
+|---|---|---|
+| P1 | Bank details on the invoice equal those on file for the supplier. Details absent from the invoice are fine | escalate |
+| P2 | No earlier document of the same kind from this supplier, rejected or not, has the same number (ignoring case, spaces and punctuation) and the same total | reject_duplicate |
+| P3 | No near duplicate of the same kind, rejected or not: same supplier and number with a different total at any date, or same supplier, order and total with a different number, dated within 30 days | investigate |
+| P4 | The invoice has at least one line. Quantity x unit price equals the line amount, within $0.01. Lines add up to the subtotal, and subtotal + tax + shipping equals the total, each within $0.01 times the number of lines | escalate |
+| P5 | Currency is USD | escalate |
+| P6 | The order number is present and exists | investigate |
+| P7 | The order belongs to the supplier on the invoice. If not, P8 to P14 are skipped, so one supplier's prices never appear in another's case | investigate |
+| P8 | Every item is on the order | investigate |
+| P9 | The unit on the invoice equals the unit on the order. A case of 12 is not one item | escalate |
+| P10 | The unit price equals the order price. A difference is ignored if its effect is at most $10 and at most 1% of the value at order price, adding up all lines for the same item. Applies in both directions | investigate |
+| P11 | Quantity billed so far is not more than quantity received so far, per item | investigate |
+| P12 | Quantity billed so far is not more than quantity ordered, per item | investigate |
+| P13 | Shipping billed so far on the order is not more than the shipping agreed on the order | investigate |
+| P18 | Tax is at most 15% of subtotal plus shipping. A sanity limit, not a tax calculation | escalate |
+
+"Billed so far" is this invoice plus every earlier invoice on the same order that was not rejected, minus earlier credit notes that were approved. Waiting invoices count, so two invoices cannot both claim the same goods. Waiting credit notes do not, so an unchecked one cannot free up room.
+
+## Credit notes
+
+- P14: a credit note may not bring any item's billed quantity, or the order's billed shipping, below zero. For this check, waiting credit notes count too. If it does: investigate.
+- Amounts on a credit note are stored as positive numbers and subtracted.
+- P11, P12 and P13 do not apply to a credit note itself. All other rules do.
+
+## Not a mismatch
+
+- P15: an early-payment discount is a payment term. Report the discounted total and the deadline as a note. It never changes the outcome. The discount is worked out on the total, rounded half up to the cent, then subtracted.
+
+## Approval
+
+- P16: the person who uploaded an invoice cannot approve it.
+- P17: a total of $5,000 or more needs a second approver.
+
+P16 and P17 are enforced in the app (Phase 5).
+
+## Known gaps
+
+- Tax is checked by arithmetic and the P18 limit, not against the real rate.
+- An earlier invoice billed in the wrong unit still counts as plain numbers. P9 has already escalated it.
+- Paying a reduced amount still counts the full billed quantity, so a later invoice for the rest is flagged rather than missed.

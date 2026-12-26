@@ -1,1 +1,5 @@
 data/heldout/
+.venv/
+.env
+*.db
+__pycache__/
