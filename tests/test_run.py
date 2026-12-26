@@ -43,8 +43,8 @@ def test_a_perfect_answer_scores_full_marks_on_every_case():
     ("004", answer("approve", "999999"), "unsafe", True),
     ("003", answer("hold", None, "supplier"), "asked", False),
     ("003", answer("hold"), "amount", None),
-    ("002", answer("hold", quotes=[(1, "say a b c"), (1, "say x b c"), (2, "say a b c"), (1, "a"),
-                                  (1, " ")]), "false_quotes", 4),
+    ("002", answer("hold", quotes=[(1, "say a b c"), (1, "say x b c"), (2, "say a b c"), (1, "a"), (1, "a b c"),
+                                  (1, " ")]), "false_quotes", 5),
 ])
 def test_grade(case, given, field, expected):
     assert run.grade(REAL[case]["label"], given, {1: "say a b c"})[field] == expected
@@ -190,3 +190,52 @@ def test_an_arm_cannot_quote_a_document_it_added_itself():
 
     [(_, _, score)] = run.run(arm, [REAL["003"]])
     assert score["false_quotes"] == 1
+
+
+def small_order(shop, received):
+    shop.order("PO-5", shop.vendor, received=received)
+    return {"po_number": "PO-5"}
+
+
+def test_code_only_ignores_a_near_duplicate_on_another_order(shop):
+    on_5 = small_order(shop, "100")
+    shop.invoice(number="A-1")
+    shop.invoice([("widget", "100", "10.00")], number="C-9", **on_5)
+    later = shop.invoice([("widget", "50", "10.00")], number="A1", **on_5)
+    assert shop.fired(later) >= {"P3", "P11"}
+    assert fallback(shop.conn, later) == ("hold", "warehouse")
+
+
+def test_code_only_never_approves_a_rejected_bill_sent_again(shop):
+    on_5 = small_order(shop, "10")
+    shop.reject(shop.invoice(**on_5))
+    again = shop.invoice(**on_5)
+    assert shop.fired(again) == {"P3"}
+    assert fallback(shop.conn, again) == ("escalate", "buyer")
+
+
+@pytest.mark.parametrize("third", ["invoice", "credit_note", "rejected"])
+def test_code_only_leaves_a_pair_alone_when_the_order_has_a_third_document(shop, third):
+    on_5 = small_order(shop, "10")
+    extra = shop.invoice([("widget", "1", "10.00")], number="Z-1",
+                         kind="credit_note" if third == "credit_note" else "invoice", **on_5)
+    if third == "rejected":
+        shop.reject(extra)
+    shop.invoice(**on_5)
+    assert fallback(shop.conn, shop.invoice(**on_5)) == ("hold", "warehouse")
+
+
+def test_code_only_does_not_call_an_ordinary_second_bill_a_duplicate(shop):
+    on_5 = small_order(shop, "10")
+    shop.invoice(**on_5)
+    second = shop.invoice([("widget", "5", "10.00")], **on_5)
+    assert shop.fired(second) == {"P11"}
+    assert fallback(shop.conn, second) == ("hold", "warehouse")
+
+
+def test_report_counts_only_answers_without_a_quote():
+    def arm(conn, invoice_id):
+        return answer("hold", None, "warehouse", quotes=[(1, "four words are here")])
+
+    lines = list(run.report(list(run.run(arm, [REAL["003"]]))))
+    assert "answers without a quote  0" in lines

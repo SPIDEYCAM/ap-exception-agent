@@ -29,6 +29,16 @@ def code_only(conn, invoice_id):
     # Items of which something was delivered, and earlier bills already claimed all of it.
     used_up = {db.tidy(f.item) for f in result.findings if f.rule == "P11"
                and 0 < f.expected <= f.actual - billed[db.tidy(f.item)]}
+    # E5 compares two bills. Records settle it only if those two are all the order has, and neither
+    # was rejected. Otherwise nothing here shows which bill the delivery belongs to.
+    twins = [f.actual for f in result.findings if f.rule == "P3"]
+    on_order = conn.execute("""
+        SELECT i.id, EXISTS (SELECT 1 FROM decisions d WHERE d.invoice_id = i.id
+                             AND d.decision = 'reject') AS rejected
+        FROM invoices i WHERE i.po_key = ? AND i.id <> ?""",
+                            (invoice["po_key"], invoice_id)).fetchall()
+    pair = (invoice["kind"] == "invoice" and len(twins) == 1
+            and [tuple(row) for row in on_order] == [(twins[0], 0)])
     if result.outcome == "matched":
         action, ask = "approve", None
     elif result.outcome == "reject_duplicate":
@@ -37,13 +47,13 @@ def code_only(conn, invoice_id):
         action, ask = "escalate", "buyer"
     elif fired & {"P6", "P7"}:
         action, ask = "hold", "buyer"  # E4
-    elif "P3" in fired and used_up == billed.keys():
+    elif pair and used_up == billed.keys():
         action, ask = "reject_duplicate", None  # E5: one delivery, two bills
     elif "P11" in fired:
         action, ask = "hold", "warehouse"  # E2, E3
     elif "P10" in fired:
         action, ask = "ask_supplier", "supplier"  # E1
-    elif fired == {"P3"} and invoice["kind"] == "invoice":
+    elif pair and fired == {"P3"}:
         action, ask = "approve", None  # E5: separate deliveries cover both bills
     else:
         action, ask = "escalate", "buyer"
