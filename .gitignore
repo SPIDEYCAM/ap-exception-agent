@@ -4,3 +4,4 @@ data/heldout/
 *.db
 __pycache__/
 data/raw/
+data/runs/

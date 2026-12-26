@@ -6,11 +6,10 @@ uv run python -m evals.smoke [model]
 import json
 import sys
 import time
-import urllib.request
 
-MODEL = "qwen3.5:4b-q4_K_M"
-CONTEXT = 8192
-URL = "http://127.0.0.1:11434/api/"
+from desk.model import CONTEXT, MODEL
+from desk.model import post as _post
+
 ACTIONS = ["approve", "pay_reduced", "hold", "ask_supplier", "reject_duplicate", "escalate"]
 SYSTEM = ("You investigate supplier invoices that failed a check. Call exactly one tool per turn. "
           "Never answer in plain text. Use identifiers exactly as given. When you have the "
@@ -104,13 +103,6 @@ CASES = [
             ("search_documents", {"query": "PO-7 amendment contract"}, [])),
      "submit_proposal", {"action": lambda a: a in ("hold", "ask_supplier", "escalate")}),
 ]
-
-
-def _post(path, body=None, timeout=60):
-    data = None if body is None else json.dumps(body).encode()
-    request = urllib.request.Request(URL + path, data, {"Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        return json.load(response)
 
 
 def main(model=MODEL):

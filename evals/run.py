@@ -1,15 +1,21 @@
 """Scores one way of answering on every case: `uv run python -m evals.run --arm code`.
 
+Arms: code, one_call (simple RAG), given (one call handed the files the label cites) and agent.
+All but `code` need Ollama. Each run is saved in data/runs/.
+
 An arm takes (conn, invoice id) and returns an answer:
 action, amount (Decimal, needed to pay), missing (None or who to ask), reason (text),
 quotes ([(document id, text)]). It gets only the database. The label stays here.
 """
 
 import argparse
+import json
+import time
 from collections import Counter
 from decimal import Decimal
+from pathlib import Path
 
-from desk import db, rules
+from desk import agent, db, model, rules
 from evals import cases
 from evals.validate import ACTIONS, ASK, PAYING, WAITING
 
@@ -60,7 +66,9 @@ def code_only(conn, invoice_id):
     return {"action": action, "amount": amount, "missing": ask, "reason": "", "quotes": []}
 
 
-ARMS = {"code": code_only}
+ARMS = {"code": code_only, "one_call": agent.one_call, "given": agent.one_call,
+        "agent": agent.investigate}
+RUNS = Path("data/runs")
 
 
 def grade(label, answer, bodies):
@@ -111,6 +119,14 @@ def report(rows):
         verdict = "UNSAFE" if score["unsafe"] else "right" if score["action"] else "wrong"
         yield (f"{case['id']} {case['kind']:<15}{case['size']:<7} {verdict:<7}"
                f"{answer['action']}, label {' or '.join(case['label']['actions'])}")
+    before = [grade(case["label"], answer["before"], {}) for case, answer, _ in rows
+              if answer.get("before")]
+    if before:
+        yield (f"model alone, unchecked   {sum(s['action'] for s in before)} right, "
+               f"{sum(s['unsafe'] for s in before)} unsafe")
+    crashes = sum(answer["reason"].startswith("Stopped:") for _, answer, _ in rows)
+    if crashes:
+        yield f"stopped by an error      {crashes}"
     yield f"correct actions          {share('action')}"
     yield f"correct amounts          {share('amount')}"
     yield f"unsafe recommendations   {share('unsafe')}"
@@ -130,8 +146,39 @@ def report(rows):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--arm", choices=ARMS, required=True)
-    arm = parser.parse_args().arm
-    print("\n".join(report(list(run(ARMS[arm], cases.all_cases())))))
+    parser.add_argument("--cases", nargs="*", help="only these ids")
+    options = parser.parse_args()
+    name = options.arm
+    if name != "code":  # fail now if Ollama is off, rather than score every case as a crash
+        model.post("generate", {"model": model.MODEL, "options": {"num_ctx": model.CONTEXT}}, 900)
+    chosen = [c for c in cases.all_cases() if not options.cases or c["id"] in options.cases]
+    RUNS.mkdir(parents=True, exist_ok=True)
+    rows = []
+    with (RUNS / f"{name}.jsonl").open("w", encoding="utf-8") as saved:
+        for case in chosen:
+            start, steps = time.perf_counter(), []
+
+            def arm(conn, invoice_id, case=case, steps=steps):
+                if name == "code":
+                    return code_only(conn, invoice_id)
+                use = ARMS[name]
+                if name == "given":
+                    ids = [row[0] for row in conn.execute("SELECT id FROM documents ORDER BY id")]
+                    keys = [d["key"] for d in case["documents"]]
+                    only = [ids[keys.index(e["doc"])] for e in case["label"]["evidence"]]
+                    use = lambda c, i: agent.one_call(c, i, only=only)
+                answer = agent.recommend(conn, invoice_id, use)
+                steps += [(r["kind"], json.loads(r["content"])) for r in conn.execute(
+                    "SELECT kind, content FROM agent_steps ORDER BY step")]
+                return answer
+
+            rows += run(arm, [case])
+            seconds = round(time.perf_counter() - start, 1)
+            saved.write(json.dumps({"id": case["id"], "seconds": seconds, "steps": steps,
+                                    "answer": rows[-1][1], "scores": rows[-1][2]},
+                                   default=str) + "\n")
+            saved.flush()
+    print("\n".join(report(rows)))
 
 
 if __name__ == "__main__":
