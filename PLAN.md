@@ -39,6 +39,8 @@ Each task has a proof: a command and what it must show. The criteria for "finish
   - One model call with the best search results. This is simple RAG, and it is the one the agent has to beat.
   - One call handed the right documents, to show whether search or reasoning is the weak part.
   - The agent.
+- First result, on 20 cases, two runs each: simple RAG 16 and 15 right, the agent 17 and 16, all with 0 unsafe. The website uses simple RAG until the 60 cases say otherwise.
+- Next test: give simple RAG the same second try as the agent, to separate the two effects.
 - Proof: `uv run python -m evals.run --arm all`.
 - Gate: the agent gets at least 6 more of 60 right than one call, with no more unsafe recommendations. Otherwise we ship the simpler version and say so.
 

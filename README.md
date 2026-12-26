@@ -2,13 +2,14 @@
 
 Investigates supplier invoices that fail their checks, so a person can decide with the evidence in front of them. Nothing here can approve or pay an invoice by itself.
 
-**Status:** the matching rules, 20 test cases and a website work. The AI investigator is not built yet. See [PLAN.md](PLAN.md).
+**Status:** the matching rules, 20 test cases and a website work. A local AI investigator reads the files and suggests what to do, and a person confirms its evidence. See [PLAN.md](PLAN.md).
 
 ## What works today
 
 - 17 matching checks in plain Python: duplicates, price, quantity, partial deliveries, shipping, tax, changed bank details and double billing. The rules are in [docs/POLICY.md](docs/POLICY.md).
 - An append-only history of decisions, enforced by the database.
 - A website that shows each problem beside its files, lets you type in your own invoice, and checks again before saving a decision.
+- An investigator that runs on your own computer. It searches the supplier's files, recommends an action and quotes its evidence. Code checks each quote and works out each amount. No payment that rests on a file can be approved until a person has confirmed that file.
 - About 0.03 seconds per check with 28,000 invoices loaded.
 
 ## Run it
@@ -21,6 +22,8 @@ uv run uvicorn web.app:app --port 8600
 
 Open http://localhost:8600. The example invoices are invented. Anything you add is stored only in `data/web.db` on your computer.
 
+The investigator also needs [Ollama](https://ollama.com) with `qwen3.5:4b-q4_K_M` (3.3 GB). Everything else works without it.
+
 An older, simpler screen still runs with `uv run streamlit run app.py`.
 
 ## Tests
@@ -28,19 +31,30 @@ An older, simpler screen still runs with `uv run streamlit run app.py`.
 ```text
 uv run pytest -q
 uv run ruff check .
+uv run python -m evals.run --arm all
 ```
+
+The last line scores every version and needs Ollama.
 
 ## Score so far
 
-20 invented cases, each with 7 to 15 files. The correct answer was fixed before anything was scored.
+20 invented cases, each with 7 to 15 files. The correct answer was fixed before anything was scored. Simple RAG and the agent ran twice each with the same local model, Qwen 3.5 4B.
 
-| Version | Correct actions | Correct amounts | Unsafe recommendations |
-|---|---|---|---|
-| Code alone, reading none of the files | 10 of 20 | 2 of 12 | 0 |
-| One model call with search results (simple RAG) | not built | | |
-| Agent | not built | | |
+| Version | Correct actions | Correct amounts | Unsafe recommendations | Time for 20 |
+|---|---|---|---|---|
+| Code alone, reading none of the files | 10 of 20 | 2 of 12 | 0 | under a second |
+| One model call with search results (simple RAG) | 16 and 15 | 10 and 9 | 0 | about 100 s |
+| One model call handed the right files | 16 | 9 | 0 | 71 s |
+| Agent that picks its own files | 17 and 16 | 11 and 10 | 0 | about 240 s |
 
-Code alone settles repeat bills and missing deliveries. The 10 it misses are the ones whose answer is written in the files. No second person has checked the labels yet.
+What this does and does not show:
+
+- **The agent is not clearly better.** One case is within the noise between two runs, and it takes more than twice as long. The website uses simple RAG. The final comparison is on 60 cases.
+- The agent may correct a refused answer once, and simple RAG may not. Before that second try the agent was right less often, so its small lead does not come from choosing better files.
+- Code settles 4 of the 20 from delivery records before any model is asked.
+- 7 to 9 of the 20 answers recommend a payment that rests on a sentence in a file. A person must read that file and confirm it before they can approve. Code cannot check what a sentence means, so "0 unsafe" is a result on these cases, not a guarantee.
+- These cases were also used to find and fix problems, so the scores flatter the system. 40 held-back cases will be run once at the end.
+- No second person has checked the labels yet.
 
 ## Local model
 
