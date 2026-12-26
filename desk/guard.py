@@ -18,8 +18,8 @@ CHARGE = re.compile(r"\b(?:shipping|carriage|delivery|freight|haulage|postage|to
 MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*"
 MONEY = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)|(?<![\w.,/-])(\d[\d,]*\.\d\d)(?![\w/-]|[.,]\d)")
 # Where someone else's words start. Everything from there on is not ours, even our own reply below.
-PASTED = re.compile(r"^\s*(?:[>|]|\W*From:|\W*(?:begin )?(?:original|forwarded) message)|^.*\bwrote:\s*$",
-                    re.IGNORECASE | re.MULTILINE)
+PASTED = re.compile(r"\s*[>|]|\W*From:|\W*(?:begin\s+)?(?:original message|forwarded\b)|.*\bwrote:\s*$",
+                    re.IGNORECASE)  # tried on one line at a time, so a long file stays quick
 
 
 def find_quote(text, shown):
@@ -53,8 +53,14 @@ def _words(text):
 
 def own_words(row):
     """The file up to the first pasted email. Contracts are kept whole."""
-    pasted = row["channel"] != "contract" and PASTED.search(row["body"])
-    return row["body"][:pasted.start()] if pasted else row["body"]
+    if row["channel"] == "contract":
+        return row["body"]
+    kept = []
+    for line in row["body"].splitlines(keepends=True):
+        if PASTED.match(line):
+            break
+        kept.append(line)
+    return "".join(kept)
 
 
 def _amounts(text):
@@ -194,7 +200,7 @@ def _price(invoice, line, price, files, ours, quotes, claim):
                            "own staff, in a file about this item, dated on or before the invoice")
     # A later file may replace the agreement in words code cannot follow, so a person settles it.
     for n, row in files.items():
-        text = row["subject"] + " " + ours[n]
+        text = row["subject"] + " " + row["body"]  # all of it, since we may reply below a quote
         if (row["channel"] in AGREES and n != proof[0]["id"] and row["date"] >= proof[0]["date"]
                 and names & _words(text) and _amounts(text) - {price}):
             return "problem", f"{line['item']}: a later file of ours gives another amount"

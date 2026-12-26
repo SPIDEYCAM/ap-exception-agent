@@ -65,7 +65,7 @@
   <p class="from">{{ "Our records suggest" if advice.by_records else "The investigator suggests" }}</p>
   <h2 id="advised">{{ advice.headline }}</h2>
   {% if advice.failed %}
-  <p>Its answer did not pass our checks, so read the files yourself.</p>
+  <p>It has no advice that passed our checks, so read the files yourself.</p>
   <details class="checks"><summary>What went wrong</summary><p>{{ advice.reason }}</p></details>
   {% else %}
   <p class="why">{{ advice.reason }}</p>
@@ -76,13 +76,14 @@
   <article class="proof {{ proof.doc.channel }}">
     <header><span class="subject">{{ proof.doc.subject }}</span> <span class="meta">{{ CHANNELS[proof.doc.channel] }}, {{ proof.doc.date|day }}</span></header>
     <div class="body{% if '   ' in proof.doc.body %} columns{% endif %}" tabindex="0">{{ proof.before }}<mark>{{ proof.quote }}</mark>{{ proof.after }}</div>
+    {% if proof.newer %}<p class="newer">Our side has newer files. Check that none of them changes this: {% for d in proof.newer %}<a href="#file-{{ d.id }}">{{ d.subject }}</a> ({{ d.date|day }}){% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
     {% if not invoice.final %}
     <label class="tick"><input type="checkbox" name="confirmed" value="{{ proof.tick }}" form="decision"{% if proof.tick in confirmed %} checked{% endif %}>
       <span>I read all of this, and it says {{ proof.says }}.</span></label>
     {% endif %}
   </article>
   {% else %}
-  <blockquote class="{{ proof.doc.channel }}">{{ proof.quote }}<footer>{% if proof.pasted %}Pasted from someone else into: {% endif %}{{ proof.doc.subject }}, {{ CHANNELS[proof.doc.channel]|lower }}, {{ proof.doc.date|day }}</footer></blockquote>
+  <blockquote class="{{ proof.doc.channel }}">{{ proof.quote }}<footer>{% if proof.pasted %}From a pasted email inside: {% endif %}{{ proof.doc.subject }}, {{ CHANNELS[proof.doc.channel]|lower }}, {{ proof.doc.date|day }}</footer></blockquote>
   {% endif %}
   {% endfor %}
 </section>
@@ -95,7 +96,7 @@
   {% for key, label in CHANNELS.items() %}<span class="{{ key }}">{{ label }}</span> {% endfor %}</p>
   {% endif %}
   {% for doc in documents %}
-  <details class="paper {{ doc.channel }}">
+  <details class="paper {{ doc.channel }}" id="file-{{ doc.id }}">
     <summary><span class="subject">{{ doc.subject }}</span>
       <span class="meta">{{ CHANNELS[doc.channel] }}, {{ doc.date|day }}</span></summary>
     <p class="sender">{{ doc.sender }}</p>

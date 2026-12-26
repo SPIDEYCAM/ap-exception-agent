@@ -88,6 +88,7 @@ rect.warehouse_note { fill: var(--warehouse); } rect.supplier_email { fill: var(
 .proof .subject { font-family: var(--form); }
 .proof .body { max-height: 420px; overflow: auto; }
 mark { background: none; color: inherit; font-weight: 600; text-decoration: underline 2px; text-underline-offset: 3px; }
+.newer { padding: 12px 16px; border-top: 1px dashed var(--ink); font-size: 15px; }
 .tick { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-top: 2px solid var(--ink); font-size: 16px; cursor: pointer; }
 .tick input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--ink); }
 blockquote { max-width: 780px; margin: 12px 0 0; padding: 12px 16px; white-space: pre-line; }

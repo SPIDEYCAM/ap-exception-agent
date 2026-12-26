@@ -1,6 +1,7 @@
 import json
 import re
 import sqlite3
+import time
 
 import pytest
 
@@ -572,7 +573,7 @@ def test_one_item_billed_on_two_lines_goes_to_a_person(shop):
 
 @pytest.mark.parametrize("subject, body", [
     ("Widget price", "It is $11.00 from today."),
-    ("Prices", "WIDGET PRICES\n\n$11.00 each from today."), ("Widget now $11.00", "See above.")])
+    ("Re: price", "> what now?\nWe settled at $11.00 a widget."), ("Prices", "WIDGET PRICES\n\n$11.00 each from today."), ("Widget now $11.00", "See above.")])
 def test_a_later_amount_counts_wherever_the_item_is_named(shop, subject, body):
     note(shop, "I agreed $12.00 a widget on PO-1.", date="2026-01-02")
     note(shop, body, subject=subject, date="2026-01-06")
@@ -610,7 +611,8 @@ def test_misleading_counts_and_orders_also_need_a_person(shop):
 
 
 @pytest.mark.parametrize("marker", [
-    "*From:* Nina", "Begin forwarded message:", "| from Nina", "---- Forwarded Message ----"])
+    "*From:* Nina", "Begin forwarded message:", "| from Nina", "---- Forwarded Message ----",
+    "----- Forwarded by Dana Cole/Acme on 01/05/2026 -----", "-----Original Message-----"])
 def test_more_ways_to_paste_an_email(marker):
     row = {"channel": "internal_email", "body": f"See below.\n{marker}\nIt is $12.00 now."}
     assert guard.own_words(row).strip() == "See below."
@@ -621,3 +623,10 @@ def test_a_decision_on_another_bill_of_the_supplier_drops_the_advice(shop):
     advice.save(shop.conn, bill, agent.to_person("why"))
     shop.reject(other)
     assert advice.latest(shop.conn, bill) is None
+
+
+@pytest.mark.parametrize("body", ["\n" * 200_000, "- " * 200_000, " " * 400_000, "wrote: " * 50_000])
+def test_a_strange_long_file_is_read_quickly(body):
+    start = time.perf_counter()
+    guard.own_words({"channel": "supplier_email", "body": body})
+    assert time.perf_counter() - start < 2

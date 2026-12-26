@@ -61,11 +61,13 @@ Invoice PDF or CSV
 
 **Code handles these alone:** changed bank details (always escalate), wrong totals or tax, exact duplicates.
 
-**The agent handles these:** price differs from the order, billed more than received, no delivery record, missing or wrong order number, and near duplicates.
+**The model handles these:** price differs from the order, billed more than received, no delivery record, and missing or wrong order number. Near duplicates reach it only when delivery records cannot settle them.
 
 **Allowed recommendations:** approve, pay a reduced amount, hold and ask the warehouse or buyer, ask the supplier, reject as duplicate, escalate.
 
-**Tools:** `get_invoice` (fields **and raw text**), `get_purchase_order`, `get_receipts`, `get_vendor` (bank details masked), `search_past_invoices`, `search_documents`, `submit_proposal`. Code limits every tool to the current supplier.
+**Tools:** `search_files`, `open_file` and `finish`, all limited to the current supplier. The invoice, order, receipts and past bills are worked out by code and placed in the prompt of every version, without bank details. That way the versions differ only in how they choose files, and a small model has fewer tools to misuse. Code saves the recommendation, not the model.
+
+**Code proves facts, a person confirms meaning.** Code checks that a quote is real, is in our own file and not in a pasted email, has the right number, is dated in time, and that no later file of ours gives another amount. It cannot tell whether the sentence agrees to the price or refuses it. Three attempts to do that with word lists failed review. So each payment that rests on a sentence shows the whole file, and cannot be approved until a person ticks that it says so.
 
 ### Rules enforced by code
 

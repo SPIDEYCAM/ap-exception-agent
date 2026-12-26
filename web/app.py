@@ -114,6 +114,8 @@ def advice_view(advised, invoice, documents):
         before, _, after = bodies[n]["body"].partition(text)
         proofs.append({"doc": bodies[n], "before": before, "quote": text, "after": after,
                        "says": says, "tick": tick,
+                       "newer": [d for d in documents if says and d["channel"] != "supplier_email"
+                                 and d["date"] >= bodies[n]["date"] and d["id"] != n],
                        "pasted": text not in guard.own_words(bodies[n])})
     return {"headline": headline(advised, invoice), "reason": advised["reason"], "proofs": proofs,
             "failed": advised["refused"], "claims": len(claims),

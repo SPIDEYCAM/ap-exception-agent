@@ -29,9 +29,9 @@ Each task has a proof: a command and what it must show. The criteria for "finish
 - Gate: a second person checks 20 labels.
 
 ## Step 3. The agent (Phase 3)
-- Read-only tools: invoice, order, receipts, supplier (bank details hidden), past invoices, document search, and submit a recommendation. All are limited to the current supplier.
+- Read-only tools: search files, open a file, finish. All are limited to the current supplier. Records go in the prompt of every version, without bank details.
 - Loop: at most 10 steps and 2 minutes. A bad tool call gets one retry. Any crash, timeout or limit sends the case to a person.
-- Code then checks that every quote exists in a document the agent opened, recalculates the amount, and blocks approval of duplicates and bank changes.
+- Code then checks that every quote exists in a document the agent opened, recalculates the amount, and blocks approval of duplicates and bank changes. A payment that rests on a sentence needs a person to read that file and confirm it.
 - Every step is saved, so any run can be replayed.
 - Search: built-in text search first. Add meaning-based search only if the right document is missing from the top 5 in more than 10% of 20 test pairs.
 - Compare four versions on the same cases:
@@ -52,7 +52,7 @@ Each task has a proof: a command and what it must show. The criteria for "finish
 
 ## Step 5. Finish the app (Phase 5)
 - The website in `web/` is the app from now on. The Streamlit screen goes once the website does everything it does. Built so far: the list, the case page with its files, decisions, and typing in your own invoice.
-- An Investigate button with live steps, then the recommendation with quotes. Code-checked facts come first, and AI text is marked unverified.
+- Built: a button that asks the investigator, then the recommendation with quotes to confirm. Code-checked facts come first, and AI text is marked unverified. Still to do: show the steps live.
 - Import invoices from CSV, then text PDFs. Show the raw text beside the fields, and send unreadable numbers to a person. Limit file size and type.
 - Second approver at $5,000, and recording the real order when the number was missing or wrong.
 - Sign-in, so nobody can approve under someone else's name.
