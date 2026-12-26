@@ -21,7 +21,7 @@ One invoice gets one outcome. If several rules fire, report them all and use the
 | P3 | No near duplicate of the same kind, rejected or not: same supplier and number with a different total at any date, or same supplier, order and total with a different number, dated within 30 days | investigate |
 | P4 | The invoice has at least one line. Quantity x unit price equals the line amount, within $0.01. Lines add up to the subtotal, and subtotal + tax + shipping equals the total, each within $0.01 times the number of lines | escalate |
 | P5 | Currency is USD | escalate |
-| P6 | The order number is present and exists | investigate |
+| P6 | The order number is present and exists. Case, spaces and punctuation are ignored, unless that fits more than one order | investigate |
 | P7 | The order belongs to the supplier on the invoice. If not, P8 to P14 are skipped, so one supplier's prices never appear in another's case | investigate |
 | P8 | Every item is on the order | investigate |
 | P9 | The unit on the invoice equals the unit on the order. A case of 12 is not one item | escalate |
@@ -29,6 +29,7 @@ One invoice gets one outcome. If several rules fire, report them all and use the
 | P11 | Quantity billed so far is not more than quantity received so far, per item | investigate |
 | P12 | Quantity billed so far is not more than quantity ordered, per item | investigate |
 | P13 | Shipping billed so far on the order is not more than the shipping agreed on the order | investigate |
+| P19 | No earlier invoice from this supplier, unless rejected, billed the same item without a valid order of its own. It may be a bill for the same goods | investigate |
 | P18 | Tax is at most 15% of subtotal plus shipping. A sanity limit, not a tax calculation | escalate |
 
 "Billed so far" is this invoice plus every earlier invoice on the same order that was not rejected, minus earlier credit notes that were approved. Waiting invoices count, so two invoices cannot both claim the same goods. Waiting credit notes do not, so an unchecked one cannot free up room.
@@ -53,5 +54,7 @@ P16 and P17 are enforced in the app (Phase 5).
 ## Known gaps
 
 - Tax is checked by arithmetic and the P18 limit, not against the real rate.
+- P19 keeps firing after the earlier invoice is approved, because nothing records which order it was really for. The app (Phase 5) should record that on approval.
+- P19 compares item codes exactly.
 - An earlier invoice billed in the wrong unit still counts as plain numbers. P9 has already escalated it.
 - Paying a reduced amount still counts the full billed quantity, so a later invoice for the rest is flagged rather than missed.

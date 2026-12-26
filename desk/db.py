@@ -1,5 +1,6 @@
 """SQLite storage. Money and quantities are Decimal in Python and TEXT in the database."""
 
+import re
 import sqlite3
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -81,8 +82,14 @@ def amount(value):
     return number
 
 
+def normal(text):
+    """A document number without case, spaces or punctuation. Also a SQL function."""
+    return None if text is None else re.sub(r"[\W_]+", "", text).casefold()
+
+
 def connect(path):
     conn = sqlite3.connect(path)
+    conn.create_function("normal", 1, normal, deterministic=True)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA)
@@ -99,7 +106,10 @@ def insert(conn, table, **values):
         if key in AMOUNTS:
             values[key] = str(amount(value))
         elif key == "date":
-            values[key] = date.fromisoformat(value).isoformat()
+            day = date.fromisoformat(value)
+            if not 2000 <= day.year < 2100:
+                raise ValueError(f"implausible date: {value!r}")
+            values[key] = day.isoformat()
         elif key == "discount_days" and (type(value) is not int or not 0 <= value <= 3650):
             raise ValueError(f"bad discount days: {value!r}")
     if values.get("discount_percent") and amount(values["discount_percent"]) > 100:

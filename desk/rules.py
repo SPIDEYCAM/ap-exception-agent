@@ -1,11 +1,10 @@
-"""Matching rules P1 to P15 and P18 of docs/POLICY.md. Read-only."""
+"""Matching rules P1 to P15, P18 and P19 of docs/POLICY.md. Read-only."""
 
-import re
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
-from desk.db import amount
+from desk.db import amount, normal
 
 CENT = Decimal("0.01")
 MAX_TAX = Decimal("0.15")
@@ -44,9 +43,7 @@ def check(conn, invoice_id):
     _duplicates(conn, invoice, fail)
     _arithmetic(invoice, lines, fail)
 
-    order = conn.execute(
-        "SELECT * FROM purchase_orders WHERE number = ?", (invoice["po_number"],)
-    ).fetchone()
+    order = _find_order(conn, invoice["po_number"])
     if order is None:
         fail("P6", "an existing order number", invoice["po_number"], "order missing or unknown")
     else:
@@ -72,8 +69,14 @@ def _header(conn, invoice, fail):
         fail("P5", "USD", invoice["currency"], "currency is not USD")
 
 
-def _number(text):
-    return re.sub(r"[\W_]+", "", text).casefold()
+def _find_order(conn, number):
+    """The order with this exact number, or the only one that differs just in spelling."""
+    matches = conn.execute(
+        "SELECT * FROM purchase_orders WHERE normal(number) = normal(?)", (number,)).fetchall()
+    exact = [row for row in matches if row["number"] == number]
+    if exact:
+        return exact[0]
+    return matches[0] if len(matches) == 1 else None
 
 
 def _duplicates(conn, invoice, fail):
@@ -83,13 +86,13 @@ def _duplicates(conn, invoice, fail):
     )
     total = amount(invoice["total"])
     for other in earlier:
-        same_number = _number(other["number"]) == _number(invoice["number"])
+        same_number = normal(other["number"]) == normal(invoice["number"])
         same_total = amount(other["total"]) == total
         if same_number and same_total:
             fail("P2", None, other["id"], f"exact duplicate of invoice id {other['id']}")
             continue
         same_order = (invoice["po_number"] is not None
-                      and other["po_number"] == invoice["po_number"])
+                      and normal(other["po_number"]) == normal(invoice["po_number"]))
         days = date.fromisoformat(invoice["date"]) - date.fromisoformat(other["date"])
         if same_number or (same_order and same_total and abs(days.days) <= 30):
             fail("P3", None, other["id"], f"near duplicate of invoice id {other['id']}")
@@ -144,24 +147,21 @@ def _order(conn, invoice, lines, order, fail):
 
     # Billed so far: this document and earlier ones on the order that were not rejected.
     # A waiting credit note counts only against another credit note, never to free up room.
-    billed_invoices = """
-        SELECT b.id FROM invoices b LEFT JOIN decisions d ON d.invoice_id = b.id
-        WHERE b.po_number = ? AND b.id <= ?
-        AND (b.id = ? OR d.decision IS NOT 'reject')
-        AND (b.kind = 'invoice' OR ? = 'credit_note' OR d.decision = 'approve')
-    """
-    params = (order["number"], invoice["id"], invoice["id"], invoice["kind"])
-    billed = {}
-    for row in conn.execute(
-        f"SELECT l.item, l.qty, i.kind FROM invoice_lines l JOIN invoices i ON i.id = l.invoice_id"
-        f" WHERE i.id IN ({billed_invoices})", params):
-        sign = -1 if row["kind"] == "credit_note" else 1
-        billed[row["item"]] = billed.get(row["item"], Decimal(0)) + sign * amount(row["qty"])
-    shipping = sum(
-        (-amount(row["shipping"]) if row["kind"] == "credit_note" else amount(row["shipping"])
-         for row in conn.execute(
-             f"SELECT shipping, kind FROM invoices WHERE id IN ({billed_invoices})", params)),
-        Decimal(0))
+    billed, shipping = {}, Decimal(0)
+    for other in conn.execute("""
+            SELECT b.* FROM invoices b LEFT JOIN decisions d ON d.invoice_id = b.id
+            WHERE normal(b.po_number) = normal(?) AND b.id <= ?
+            AND (b.id = ? OR d.decision IS NOT 'reject')
+            AND (b.kind = 'invoice' OR ? = 'credit_note' OR d.decision = 'approve')
+            """, (order["number"], invoice["id"], invoice["id"], invoice["kind"])).fetchall():
+        theirs = _find_order(conn, other["po_number"])
+        if theirs is None or theirs["number"] != order["number"]:
+            continue  # P19 reports the ones that fit no order
+        sign = -1 if other["kind"] == "credit_note" else 1
+        shipping += sign * amount(other["shipping"])
+        for row in conn.execute("SELECT item, qty FROM invoice_lines WHERE invoice_id = ?",
+                                (other["id"],)):
+            billed[row["item"]] = billed.get(row["item"], Decimal(0)) + sign * amount(row["qty"])
     items = dict.fromkeys(line["item"] for line in lines)
 
     if invoice["kind"] == "credit_note":
@@ -171,6 +171,21 @@ def _order(conn, invoice, lines, order, fail):
         if shipping < 0:
             fail("P14", Decimal(0), shipping, "credit exceeds shipping billed")
         return
+
+    # Earlier bills for these items that no valid order accounts for: possible double billing.
+    for other in conn.execute("""
+            SELECT DISTINCT b.id, b.po_number, l.item FROM invoices b
+            JOIN invoice_lines l ON l.invoice_id = b.id
+            LEFT JOIN decisions d ON d.invoice_id = b.id
+            WHERE b.vendor_id = ? AND b.kind = 'invoice' AND b.id < ?
+            AND d.decision IS NOT 'reject'
+            """, (invoice["vendor_id"], invoice["id"])).fetchall():
+        if other["item"] in items:
+            theirs = _find_order(conn, other["po_number"])
+            if theirs is None or theirs["vendor_id"] != invoice["vendor_id"]:
+                fail("P19", None, other["id"],
+                     f"invoice id {other['id']} billed this item without a valid order",
+                     other["item"])
 
     for item in items:
         if item not in ordered:

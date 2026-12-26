@@ -100,3 +100,9 @@ def test_po_item_unique(shop):
     with pytest.raises(sqlite3.IntegrityError):
         shop.add("po_lines", po_number="PO-1", item="widget", unit="each", qty="1",
                  unit_price="1")
+
+
+@pytest.mark.parametrize("day", ["1999-12-31", "2100-01-01", "9999-12-31"])
+def test_implausible_dates_are_refused(shop, day):
+    with pytest.raises(ValueError):
+        shop.invoice(date=day)

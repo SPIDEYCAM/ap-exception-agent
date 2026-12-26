@@ -162,3 +162,9 @@ def test_p7_hides_the_other_suppliers_order(shop):
     shop.order("PO-2", shop.add("vendors", name="Other"), qty="1", price="77.77")
     result = shop.check(shop.invoice(po_number="PO-2", shipping="50"))
     assert [f.rule for f in result.findings] == ["P7"]
+
+
+@pytest.mark.parametrize("qty, rule", [("10", "P2"), ("9", "P3")])
+def test_duplicate_of_a_rejected_invoice_is_still_caught(shop, qty, rule):
+    shop.reject(shop.invoice(number="INV-001"))
+    assert shop.fired(shop.invoice([("widget", qty, "10.00")], number="INV-001")) == {rule}

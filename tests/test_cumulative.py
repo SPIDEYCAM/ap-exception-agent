@@ -103,3 +103,30 @@ def test_p14_shipping_below_zero(shop):
     bill(shop, "10", shipping="5", date="2025-01-01")
     note = bill(shop, "1", shipping="6", kind="credit_note", date="2025-03-01")
     assert shop.fired(note) == {"P14"}
+
+
+@pytest.mark.parametrize("po", ["po-1", "PO 1", "PO-1 "])
+def test_order_number_spelling_does_not_hide_billing(shop, po):
+    first = bill(shop, "100", po_number=po, date="2025-01-01")
+    assert shop.fired(first) == set()
+    assert shop.fired(bill(shop, "100", date="2025-06-01")) == {"P11", "P12"}
+
+
+def test_order_number_spelling_that_fits_two_orders_is_not_guessed(shop):
+    shop.order("PO1", shop.vendor)
+    assert shop.fired(bill(shop, "1", po_number="po 1")) == {"P6"}
+    assert shop.fired(bill(shop, "1", po_number="PO1", date="2026-06-01")) == {"P19"}
+
+
+@pytest.mark.parametrize("po", [None, "PO-999", "PO-2"])  # missing, unknown, another supplier's
+def test_p19_earlier_bill_without_a_valid_order(shop, po):
+    shop.order("PO-2", shop.add("vendors", name="Other"))
+    first = bill(shop, "100", po_number=po, date="2025-01-01")
+    shop.reject(first, "approve")
+    assert shop.fired(bill(shop, "100", date="2025-06-01")) == {"P19"}
+
+
+def test_p19_ignores_rejected_and_unrelated_bills(shop):
+    shop.reject(bill(shop, "100", po_number=None, date="2025-01-01"))
+    shop.invoice([("gadget", "1", "10.00")], po_number=None, date="2025-02-01")
+    assert shop.fired(bill(shop, "100", date="2025-06-01")) == set()
