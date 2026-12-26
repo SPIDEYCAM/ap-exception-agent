@@ -67,19 +67,23 @@ def payable(conn, invoice_id, accepted):
     """
     result = check(conn, invoice_id)
     fired = {f.rule for f in result.findings}
-    if result.outcome in ("escalate", "reject_duplicate") or fired & {"P6", "P7"}:
-        raise ValueError("cannot work out an amount until a person settles this invoice")
     invoice = conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
+    decided = conn.execute("SELECT 1 FROM decisions WHERE invoice_id = ? AND decision <> 'escalate'",
+                           (invoice_id,)).fetchone()
+    lines = _lines(conn, invoice_id)
+    billed = {tidy(line["item"]): amount(line["qty"]) for line in lines}
+    prices = {tidy(line["item"]): amount(line["unit_price"]) for line in lines}
+    # shortcut: one item on two lines goes to a person, until real invoices show it is common.
+    if (result.outcome in ("escalate", "reject_duplicate") or fired & {"P6", "P7"} or decided
+            or invoice["kind"] != "invoice" or len(billed) != len(lines)):
+        raise ValueError("cannot work out an amount, a person must settle this invoice")
 
-    limits, prices = {}, {}  # item -> quantity that may be paid, highest billed price
-    for line in _lines(conn, invoice_id):
-        item = tidy(line["item"])
-        limits[item] = limits.get(item, Decimal(0)) + amount(line["qty"])
-        prices[item] = max(prices.get(item, Decimal(0)), amount(line["unit_price"]))
-    billed = dict(limits)
+    limits = dict(billed)  # item -> quantity that may be paid
     shipping = amount(invoice["shipping"])
     for finding in result.findings:
-        if finding.rule in ("P11", "P12"):
+        if finding.rule == "P8":
+            limits[tidy(finding.item)] = Decimal(0)
+        elif finding.rule in ("P11", "P12"):
             item = tidy(finding.item)
             limits[item] = min(limits[item], billed[item] - (finding.actual - finding.expected))
         elif finding.rule == "P13":
@@ -97,8 +101,9 @@ def payable(conn, invoice_id, accepted):
         if price > prices[item]:
             raise ValueError(f"{item}: price is above the billed price")
         subtotal += qty * price
-    before = amount(invoice["subtotal"])
-    tax = amount(invoice["tax"]) * subtotal / before if before else Decimal(0)
+    if not subtotal:
+        raise ValueError("nothing is accepted, so there is no reduced amount to pay")
+    tax = amount(invoice["tax"]) * subtotal / amount(invoice["subtotal"])
     return (subtotal + shipping + tax).quantize(CENT, ROUND_HALF_UP)
 
 

@@ -51,6 +51,52 @@ def test_an_item_can_be_refused_with_zero(shop):
     assert pay(shop, invoice_id, ("widget", "10", "10.00"), ("gadget", "0", "4.00")) == 100
 
 
+def test_an_item_that_was_never_ordered_is_not_paid(shop):
+    invoice_id = shop.invoice([("widget", "10", "10.00"), ("gadget", "5", "400.00")])
+    with pytest.raises(ValueError, match="more than"):
+        pay(shop, invoice_id, ("widget", "10", "10.00"), ("gadget", "5", "400.00"))
+
+
+def test_more_than_ordered_is_not_paid_even_if_it_arrived(shop):
+    shop.order("PO-9", shop.vendor, received="120")
+    invoice_id = shop.invoice([("widget", "120", "10.00")], po_number="PO-9")
+    with pytest.raises(ValueError, match="more than"):
+        pay(shop, invoice_id, ("widget", "101", "10.00"))
+    assert pay(shop, invoice_id, ("widget", "100", "10.00")) == Decimal("1000.00")
+
+
+@pytest.mark.parametrize("second", ["widget", "Widget"])
+def test_one_item_on_two_lines_goes_to_a_person(shop, second):
+    # Two prices for one item leave no single price or quantity to cap against.
+    invoice_id = shop.invoice([("widget", "90", "10.00"), (second, "10", "5.00")])
+    with pytest.raises(ValueError, match="cannot"):
+        pay(shop, invoice_id, ("widget", "100", "10.00"))
+
+
+def test_shipping_alone_is_not_a_reduced_payment(shop):
+    with pytest.raises(ValueError, match="nothing"):
+        pay(shop, short(shop, shipping="20"), ("widget", "0", "10.00"))
+
+
+def test_no_amount_for_a_credit_note_a_duplicate_or_another_suppliers_order(shop):
+    claim = ("widget", "10", "10.00")
+    shop.invoice(number="A-1")
+    duplicate = shop.invoice(number="A-1")
+    shop.order("PO-8", shop.add("vendors", name="Other", bank_account="ACC-2"))
+    for invoice_id in (duplicate, shop.invoice(po_number="PO-8"),
+                       shop.invoice(kind="credit_note")):
+        with pytest.raises(ValueError, match="cannot"):
+            pay(shop, invoice_id, claim)
+
+
+@pytest.mark.parametrize("decision", ["approve", "reject"])
+def test_no_amount_once_a_person_has_decided(shop, decision):
+    invoice_id = shop.invoice()
+    shop.reject(invoice_id, decision)
+    with pytest.raises(ValueError, match="cannot"):
+        pay(shop, invoice_id, ("widget", "10", "10.00"))
+
+
 @pytest.mark.parametrize("accepted, message", [
     ([("widget", "91", "10.00")], "more than"),  # only 90 arrived
     ([("widget", "90", "10.01")], "price"),
