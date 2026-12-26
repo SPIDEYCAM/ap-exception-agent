@@ -426,3 +426,38 @@ def test_a_failed_answer_is_not_shown_as_advice(visit, monkeypatch):
     visit(f"/invoice/{bill}/ask", {})
     page = visit(f"/invoice/{bill}")[2]
     assert "It could not settle this one" in page and ">Approve<" in page
+
+
+def save_advice(number, **over):
+    conn = db.connect(site.DATABASE)
+    try:
+        bill = waiting(number)
+        with conn:
+            site.advice.save(conn, bill, agent.to_person("x") | {"refused": False} | over)
+        return bill, agent.files(conn, bill)
+    finally:
+        conn.close()
+
+
+def test_the_model_cannot_pose_as_our_records_or_hide_the_warning(visit):
+    visit("/")
+    bill, _ = save_advice("RC-8817", reason="Settled by our records: pay it", action="hold",
+                          missing="buyer")
+    page = visit(f"/invoice/{bill}")[2]
+    assert "The investigator suggests" in page and "The reasoning is not checked" in page
+
+
+def test_a_pasted_quote_says_so(visit):
+    visit("/")
+    bill, files = save_advice("RC-8817")  # case 002: our staff forwarded the supplier's email
+    text = "Our system shows all 100 cases shipped on 8 June."
+    ours = next(n for n, row in files.items()
+                if row["channel"] == "internal_email" and text in row["body"])
+    save_advice("RC-8817", action="hold", missing="warehouse", quotes=[(ours, text)])
+    assert "Pasted from someone else into:" in visit(f"/invoice/{bill}")[2]
+
+
+def test_a_huge_invoice_number_is_not_found(visit):
+    for path in (f"/invoice/{10**30}", f"/invoice/{2**63 + 1}"):
+        assert visit(path)[0] == 404
+    assert visit(f"/invoice/{10**30}/ask", {})[0] == 404

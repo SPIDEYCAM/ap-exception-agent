@@ -82,7 +82,7 @@
     {% endif %}
   </article>
   {% else %}
-  <blockquote class="{{ proof.doc.channel }}">{{ proof.quote }}<footer>{{ proof.doc.subject }}, {{ CHANNELS[proof.doc.channel]|lower }}, {{ proof.doc.date|day }}</footer></blockquote>
+  <blockquote class="{{ proof.doc.channel }}">{{ proof.quote }}<footer>{% if proof.pasted %}Pasted from someone else into: {% endif %}{{ proof.doc.subject }}, {{ CHANNELS[proof.doc.channel]|lower }}, {{ proof.doc.date|day }}</footer></blockquote>
   {% endif %}
   {% endfor %}
 </section>

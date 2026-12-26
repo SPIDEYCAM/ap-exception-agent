@@ -123,7 +123,11 @@ def connect(path):
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA)
     if "amount" not in {row["name"] for row in conn.execute("PRAGMA table_info(decisions)")}:
-        conn.execute("ALTER TABLE decisions ADD COLUMN amount TEXT")  # databases from before it
+        try:
+            conn.execute("ALTER TABLE decisions ADD COLUMN amount TEXT")  # databases from before it
+        except sqlite3.OperationalError as error:
+            if "duplicate column" not in str(error):  # another connection got there first
+                raise
     return conn
 
 

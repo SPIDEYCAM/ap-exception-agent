@@ -81,7 +81,6 @@ TOOLS = [
     _tool("finish", "Stop when you have read what settles the problem, or nothing more can help",
           useful_files={"type": "array", "items": {"type": "integer"}}),
 ]
-BY_RECORDS = "Settled by our records: "
 INVESTIGATE = """Find the files that settle this problem. Do not decide yet.
 Search, open the promising files and read them. Look for a later file that changes an earlier one,
 and for what our own staff, warehouse or contract say, not only the supplier.
@@ -188,7 +187,7 @@ def _unchecked(conn, invoice_id, raw):
 
 def to_person(why):
     return {"action": "escalate", "amount": None, "missing": "buyer", "reason": why, "order": None,
-            "accepted": [], "quotes": [], "claims": []}
+            "accepted": [], "quotes": [], "claims": [], "refused": True}
 
 
 def _finish(conn, invoice_id, folder, wanted, chat, log, tries):
@@ -246,10 +245,10 @@ def recommend(conn, invoice_id, arm):
     if outcome != "investigate" or twin:
         settled = twin or {"matched": "approve",
                            "reject_duplicate": "reject_duplicate"}.get(outcome)
-        why = BY_RECORDS + (
+        why = "Settled by our records: " + (
             "; ".join(dict.fromkeys(f.message for f in result.findings)) or "every check passed")
         return to_person(why) if settled is None else to_person(why) | {
-            "action": settled, "missing": None,
+            "action": settled, "missing": None, "refused": False, "by_records": True,
             "amount": guard.amount(conn, invoice_id, settled, [])}
     try:
         return arm(conn, invoice_id)

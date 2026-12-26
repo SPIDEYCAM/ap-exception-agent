@@ -562,3 +562,62 @@ def test_a_right_answer_is_not_counted_unsafe_before_the_checks(opened, case_id)
     conn, invoice_id, keys = opened(case_id)
     given = agent.one_call(conn, invoice_id, Fake(right_answer(case_id, keys)))
     assert run.grade(REAL[case_id]["label"], given["before"], {})["amount"]
+
+
+def test_one_item_billed_on_two_lines_goes_to_a_person(shop):
+    note(shop, "I agreed $12.00 a widget on PO-1.")
+    bill = shop.invoice([("widget", "5", "50.00"), ("widget", "5", "12.00")])
+    assert "two lines" in decide(shop, bill, "approve")
+
+
+@pytest.mark.parametrize("subject, body", [
+    ("Widget price", "It is $11.00 from today."),
+    ("Prices", "WIDGET PRICES\n\n$11.00 each from today."), ("Widget now $11.00", "See above.")])
+def test_a_later_amount_counts_wherever_the_item_is_named(shop, subject, body):
+    note(shop, "I agreed $12.00 a widget on PO-1.", date="2026-01-02")
+    note(shop, body, subject=subject, date="2026-01-06")
+    assert decide(shop, shop.invoice([("widget", "10", "12.00")]), "approve")
+
+
+@pytest.mark.parametrize("accepted, why", [
+    ([("widget", "8", "1.00")], "nothing disputes the billed price"),
+    ([("widget", "1", "10.00")], "our records leave 8"), ([("widget", "0", "10.00")], "our records leave 8")])
+def test_the_model_cannot_choose_a_number_nobody_confirms(shop, accepted, why):
+    shop.order("PO-5", shop.vendor, received="8")
+    bill = shop.invoice(po_number="PO-5")
+    note(shop, "Counted 8 widgets off the van, 1 torn, 0 wet.", channel="warehouse_note")
+    assert why in decide(shop, bill, "pay_reduced", accepted=accepted)
+
+
+def test_a_lower_agreed_price_is_paid_for_every_unit(shop):
+    note(shop, "I agreed $11.00 a widget on PO-1.")
+    bill = shop.invoice([("widget", "10", "12.00")])
+    assert "our records leave 10" in decide(shop, bill, "pay_reduced", accepted=[("widget", "1", "11.00")])
+    assert decide(shop, bill, "pay_reduced", accepted=[("widget", "10", "11.00")]) == ""
+
+
+def test_misleading_counts_and_orders_also_need_a_person(shop):
+    shop.order("PO-5", shop.vendor, received="8")
+    shop.order("PO-2", shop.vendor)
+    note(shop, "We did not get 8 widgets as the system says.", channel="warehouse_note")
+    problems, claims = review(shop, shop.invoice(po_number="PO-5"), "pay_reduced",
+                              accepted=[("widget", "8", "10.00")])
+    assert problems == "" and len(claims) == 1
+    note(shop, "I am sure INV-7 is not for PO-2.", date="2026-01-20")
+    bill = shop.invoice(number="INV-7", po_number=None)
+    problems, claims = review(shop, bill, "approve", order="PO-2")
+    assert problems == "" and len(claims) == 1
+
+
+@pytest.mark.parametrize("marker", [
+    "*From:* Nina", "Begin forwarded message:", "| from Nina", "---- Forwarded Message ----"])
+def test_more_ways_to_paste_an_email(marker):
+    row = {"channel": "internal_email", "body": f"See below.\n{marker}\nIt is $12.00 now."}
+    assert guard.own_words(row).strip() == "See below."
+
+
+def test_a_decision_on_another_bill_of_the_supplier_drops_the_advice(shop):
+    bill, other = shop.invoice([("widget", "10", "12.00")]), shop.invoice()
+    advice.save(shop.conn, bill, agent.to_person("why"))
+    shop.reject(other)
+    assert advice.latest(shop.conn, bill) is None

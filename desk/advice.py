@@ -13,7 +13,11 @@ def _facts(conn, invoice_id):
     """A fingerprint of what the recommendation was based on."""
     invoice = conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
     shown = [tuple(invoice), rules.check(conn, invoice_id),
-             [tuple(row) for row in evidence.files(conn, invoice_id).values()]]
+             [tuple(row) for row in evidence.files(conn, invoice_id).values()],
+             [tuple(row) for row in conn.execute(
+                 "SELECT d.id, d.invoice_id, d.decision FROM decisions d JOIN invoices i "
+                 "ON i.id = d.invoice_id WHERE i.vendor_id = ? AND d.decision <> 'escalate' "
+                 "AND d.invoice_id <> ? ORDER BY d.id", (invoice["vendor_id"], invoice_id))]]
     return hashlib.sha256(repr(shown).encode()).hexdigest()
 
 
@@ -21,7 +25,8 @@ def save(conn, invoice_id, answer):
     """Keep what a person may see. The caller commits."""
     kept = {key: answer[key] for key in (
         "action", "amount", "missing", "reason", "order", "quotes", "claims")}
-    kept |= {"facts": _facts(conn, invoice_id)}
+    kept |= {"facts": _facts(conn, invoice_id), "refused": answer.get("refused", False),
+             "by_records": answer.get("by_records", False)}
     number = conn.execute("SELECT count(*) FROM agent_steps WHERE invoice_id = ? AND run_id = ?",
                           (invoice_id, RUN)).fetchone()[0]
     db.insert(conn, "agent_steps", invoice_id=invoice_id, run_id=RUN, step=number,

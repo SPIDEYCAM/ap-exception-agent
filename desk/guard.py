@@ -18,7 +18,7 @@ CHARGE = re.compile(r"\b(?:shipping|carriage|delivery|freight|haulage|postage|to
 MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*"
 MONEY = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)|(?<![\w.,/-])(\d[\d,]*\.\d\d)(?![\w/-]|[.,]\d)")
 # Where someone else's words start. Everything from there on is not ours, even our own reply below.
-PASTED = re.compile(r"^\s*(?:>|From:|-{2,}\s*(?:original|forwarded))|^.*\bwrote:\s*$",
+PASTED = re.compile(r"^\s*(?:[>|]|\W*From:|\W*(?:begin )?(?:original|forwarded) message)|^.*\bwrote:\s*$",
                     re.IGNORECASE | re.MULTILINE)
 
 
@@ -51,7 +51,7 @@ def _words(text):
     return {word.rstrip("s") for word in re.findall(r"[^\W\d_]{3,}", db.tidy(text))}
 
 
-def _own_words(row):
+def own_words(row):
     """The file up to the first pasted email. Contracts are kept whole."""
     pasted = row["channel"] != "contract" and PASTED.search(row["body"])
     return row["body"][:pasted.start()] if pasted else row["body"]
@@ -120,7 +120,7 @@ def _paying(conn, invoice_id, answer, files):
     invoice = conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
     result = rules.check(conn, invoice_id)
     fired, action = {f.rule for f in result.findings}, answer["action"]
-    ours = {n: _own_words(row) for n, row in files.items()}
+    ours = {n: own_words(row) for n, row in files.items()}
     quotes = [(files[n], text) for n, text in answer["quotes"] if text in ours[n]]
 
     def claim(row, text, says):
@@ -139,6 +139,20 @@ def _paying(conn, invoice_id, answer, files):
     accepted = {db.tidy(item): (db.amount(qty), db.amount(price))
                 for item, qty, price in answer["accepted"]}
     lines = {db.tidy(line["item"]): line for line in rules._lines(conn, invoice_id)}
+    if len(lines) != len(rules._lines(conn, invoice_id)):
+        yield "problem", "one item is billed on two lines"
+        return
+    if action == "pay_reduced":
+        # The model may only choose a price, and a person confirms that. The rest is the records'.
+        for item, (qty, price) in accepted.items():
+            billed = db.amount(lines[item]["qty"])
+            short = [f for f in result.findings if f.rule == "P11" and db.tidy(f.item) == item]
+            due = billed - (short[0].actual - short[0].expected) if short else billed
+            disputed = any(f.rule == "P10" and db.tidy(f.item) == item for f in result.findings)
+            if qty != due:
+                yield "problem", f"{item}: our records leave {due} to pay for, not {qty}"
+            if not disputed and price != db.amount(lines[item]["unit_price"]):
+                yield "problem", f"{item}: nothing disputes the billed price, so it cannot change"
     for item in sorted({f.item for f in result.findings if f.rule == "P10"}):
         line = lines[db.tidy(item)]
         price = accepted[db.tidy(item)][1] if action == "pay_reduced" else db.amount(line["unit_price"])
@@ -180,10 +194,10 @@ def _price(invoice, line, price, files, ours, quotes, claim):
                            "own staff, in a file about this item, dated on or before the invoice")
     # A later file may replace the agreement in words code cannot follow, so a person settles it.
     for n, row in files.items():
-        if row["channel"] in AGREES and n != proof[0]["id"] and row["date"] >= proof[0]["date"]:
-            for paragraph in re.split(r"\n\s*\n", ours[n]):
-                if names & _words(paragraph) and _amounts(paragraph) - {price}:
-                    return "problem", f"{line['item']}: a later file of ours gives another amount"
+        text = row["subject"] + " " + ours[n]
+        if (row["channel"] in AGREES and n != proof[0]["id"] and row["date"] >= proof[0]["date"]
+                and names & _words(text) and _amounts(text) - {price}):
+            return "problem", f"{line['item']}: a later file of ours gives another amount"
     return claim(*proof, f"we agreed to ${price} for {line['item']}, and it applied on {invoice['date']}")
 
 

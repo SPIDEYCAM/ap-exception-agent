@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
+from starlette.convertors import IntegerConvertor, register_url_convertor
 from starlette.exceptions import HTTPException
 from starlette.middleware import Middleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -18,7 +19,7 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 from starlette.templating import Jinja2Templates
 
-from desk import advice, agent, db, demo, model, rules
+from desk import advice, agent, db, demo, guard, model, rules
 from desk.decide import decide
 from evals import cases
 
@@ -90,7 +91,7 @@ def open_database():
 
 def headline(advised, invoice):
     ask = {"buyer": "our buyer", "warehouse": "our warehouse", "supplier": "the supplier"}
-    return {"approve": "Pay it in full",
+    return {"approve": "Accept this credit" if invoice["kind"] == "credit_note" else "Pay it in full",
             "pay_reduced": f"Pay {cash(advised['amount'] or 0, invoice['currency'])}, not the full "
                            f"{cash(invoice['total'], invoice['currency'])}",
             "hold": f"Wait, and ask {ask.get(advised['missing'])}",
@@ -112,11 +113,12 @@ def advice_view(advised, invoice, documents):
     for n, text, says, tick in claims + others:
         before, _, after = bodies[n]["body"].partition(text)
         proofs.append({"doc": bodies[n], "before": before, "quote": text, "after": after,
-                       "says": says, "tick": tick})
+                       "says": says, "tick": tick,
+                       "pasted": text not in guard.own_words(bodies[n])})
     return {"headline": headline(advised, invoice), "reason": advised["reason"], "proofs": proofs,
-            "failed": advised["action"] == "escalate", "claims": len(claims),
-            "by_records": advised["reason"].startswith(agent.BY_RECORDS),
-            "pays": None if advised["amount"] is None else advised["amount"]}
+            "failed": advised["refused"], "claims": len(claims),
+            "by_records": advised["by_records"],
+            "pays": advised["amount"]}
 
 
 def reasons(result):
@@ -195,8 +197,6 @@ def comparison(conn, invoice, result):
 
 def load_case(conn, invoice_id):
     """Everything a person sees before deciding, with a fingerprint of all of it."""
-    if invoice_id >= 2**63:  # more than the database can hold
-        raise HTTPException(404)
     invoice = conn.execute(INVOICES + " WHERE i.id = ?", (invoice_id,)).fetchone()
     if invoice is None:
         raise HTTPException(404)
@@ -413,9 +413,14 @@ class Guard:
         return await self.app(scope, receive, with_headers)
 
 
+class InvoiceId(IntegerConvertor):
+    regex = "[0-9]{1,18}"  # what the database can hold; anything longer is not found
+
+
+register_url_convertor("invoice", InvoiceId())
 app = Starlette(
-    routes=[Route("/", queue), Route("/invoice/{invoice_id:int}", case, methods=["GET", "POST"]),
-            Route("/invoice/{invoice_id:int}/ask", ask, methods=["POST"]),
+    routes=[Route("/", queue), Route("/invoice/{invoice_id:invoice}", case, methods=["GET", "POST"]),
+            Route("/invoice/{invoice_id:invoice}/ask", ask, methods=["POST"]),
             Route("/check", own, methods=["GET", "POST"]),
             Mount("/static", StaticFiles(directory=HERE / "static"))],
     # Local only for now: a page elsewhere cannot reach it under another name.
