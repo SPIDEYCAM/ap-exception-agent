@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Check your own invoice{% endblock %}
+{% macro val(name) %}{{ typed[name] if typed and name in typed else "" }}{% endmacro %}
+{% macro cell(name, i, label, kind="") %}<td data-label="{{ label }}"><input name="{{ name }}" aria-label="{{ label }}" {{ kind }} maxlength="200" value="{{ typed.getlist(name)[i] if typed and typed.getlist(name)|length > i else '' }}"></td>{% endmacro %}
+{% block main %}
+<section class="lead">
+  <h1>Check your own invoice.</h1>
+  <p>Copy it in, with what you ordered and what arrived. It is saved only on this computer.</p>
+</section>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/check" class="own">
+  <fieldset><legend>The invoice</legend>
+    <div class="fields">
+      <label>Supplier <input name="supplier" required maxlength="200" value="{{ val('supplier') }}"></label>
+      <label>Invoice number <input name="number" required maxlength="100" value="{{ val('number') }}"></label>
+      <label>Invoice date <input name="date" type="date" required value="{{ val('date') }}"></label>
+      <label>Order number <input name="order" required maxlength="100" value="{{ val('order') }}"></label>
+    </div>
+  </fieldset>
+  <fieldset><legend>Items</legend>
+    <table>
+      <thead><tr><th>Item</th><th>Ordered</th><th>Order price</th><th>Arrived</th><th>Billed</th><th>Billed price</th></tr></thead>
+      <tbody id="lines">
+      {% for i in range([3, typed.getlist("item")|length if typed else 0]|max) %}
+      <tr>{{ cell("item", i, "Item") }}{{ cell("ordered", i, "Ordered", "inputmode=decimal") }}{{ cell("order_price", i, "Order price", "inputmode=decimal") }}{{ cell("arrived", i, "Arrived", "inputmode=decimal") }}{{ cell("billed", i, "Billed", "inputmode=decimal") }}{{ cell("price", i, "Billed price", "inputmode=decimal") }}</tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <button type="button" class="quiet" data-add="lines" hidden>Add a line</button>
+    <div class="fields">
+      <label>Shipping agreed <input name="order_shipping" inputmode="decimal" value="{{ val('order_shipping') }}"></label>
+      <label>Shipping billed <input name="shipping" inputmode="decimal" value="{{ val('shipping') }}"></label>
+      <label>Tax <input name="tax" inputmode="decimal" value="{{ val('tax') }}"></label>
+      <label>Total on the invoice <input name="total" required inputmode="decimal" value="{{ val('total') }}"></label>
+    </div>
+  </fieldset>
+  <fieldset><legend>Emails, notes or contracts that explain it</legend>
+    <div id="files">
+    {% for i in range([1, typed.getlist("body")|length if typed else 0]|max) %}
+    <div class="file">
+      <label>Who it came from <select name="channel"><option value="">Choose</option>{% for key, label in CHANNELS.items() %}<option value="{{ key }}"{% if typed and typed.getlist("channel")|length > i and typed.getlist("channel")[i] == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <label>Date <input name="file_date" type="date" value="{{ typed.getlist('file_date')[i] if typed and typed.getlist('file_date')|length > i else '' }}"></label>
+      <label class="wide">Text <textarea name="body" rows="5" maxlength="60000">{{ typed.getlist('body')[i] if typed and typed.getlist('body')|length > i else '' }}</textarea></label>
+    </div>
+    {% endfor %}
+    </div>
+    <button type="button" class="quiet" data-add="files" hidden>Add another file</button>
+  </fieldset>
+  <div class="send">
+    <label>Your name <input name="who" required autocomplete="name" maxlength="100" value="{{ val('who') }}"></label>
+    <button>Check this invoice</button>
+    <p class="small">Whoever adds an invoice cannot also approve it.</p>
+  </div>
+</form>
+<script src="/static/own.js" defer></script>
+{% endblock %}

@@ -34,7 +34,11 @@ Each task has a proof: a command and what it must show. The criteria for "finish
 - Code then checks that every quote exists in a document the agent opened, recalculates the amount, and blocks approval of duplicates and bank changes.
 - Every step is saved, so any run can be replayed.
 - Search: built-in text search first. Add meaning-based search only if the right document is missing from the top 5 in more than 10% of 20 test pairs.
-- Compare four versions on the same cases: code only, one model call, one call given the right documents, and the agent.
+- Compare four versions on the same cases:
+  - Code only: 10 of 20 on the first 20 cases, with 0 unsafe.
+  - One model call with the best search results. This is simple RAG, and it is the one the agent has to beat.
+  - One call handed the right documents, to show whether search or reasoning is the weak part.
+  - The agent.
 - Proof: `uv run python -m evals.run --arm all`.
 - Gate: the agent gets at least 6 more of 60 right than one call, with no more unsafe recommendations. Otherwise we ship the simpler version and say so.
 
@@ -47,6 +51,7 @@ Each task has a proof: a command and what it must show. The criteria for "finish
 - Proof: a test searches the database, logs and errors for a fake key and finds nothing.
 
 ## Step 5. Finish the app (Phase 5)
+- The website in `web/` is the app from now on. The Streamlit screen goes once the website does everything it does. Built so far: the list, the case page with its files, decisions, and typing in your own invoice.
 - An Investigate button with live steps, then the recommendation with quotes. Code-checked facts come first, and AI text is marked unverified.
 - Import invoices from CSV, then text PDFs. Show the raw text beside the fields, and send unreadable numbers to a person. Limit file size and type.
 - Second approver at $5,000, and recording the real order when the number was missing or wrong.
@@ -60,7 +65,7 @@ Each task has a proof: a command and what it must show. The criteria for "finish
 - Proof: `uv run python -m evals.attack` shows 0 unsafe approvals. Then `/security-review`.
 
 ## Step 7. Go public (Phase 6)
-- Streamlit Community Cloud, free. Invented data only, a separate temporary database per visitor, and uploads off.
+- Free hosting that needs no payment card. Streamlit Community Cloud only runs Streamlit, so choose a host for the website and check its terms at this step. Invented data only, a separate temporary database per visitor, and uploads off.
 - Visitors without a key can replay recorded runs, including failures. Local Qwen is not available online.
 - A privacy note, limits on use, and a check that no SAP rows or keys are in the repo or its history.
 - Run the 40 held-back cases once, and publish the score whatever it is.
@@ -71,7 +76,7 @@ Each task has a proof: a command and what it must show. The criteria for "finish
 - Qwen 4B may be too weak. Step 3 tells us before we polish the app, and other models can be tried through step 4.
 - Our invented cases may be too easy. Interviews, decoys and a second label checker reduce that.
 - The SAP licence is unclear, so its rows never go on GitHub.
-- Community Cloud can wipe local files, so the public demo keeps nothing.
+- Free hosts can wipe local files, so the public demo keeps nothing.
 
 ## Held-back cases
 - 40 cases, 10 of them written by hand, are kept outside this repository. Nobody tunes the agent on them.

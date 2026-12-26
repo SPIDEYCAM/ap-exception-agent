@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% macro slips(files) %}
+{% if files %}{% set files = files.split(",") %}
+<svg role="img" aria-label="{{ files|length }} {{ "file" if files|length == 1 else "files" }}" width="{{ files|length * 9 }}" height="17">
+  {% for channel in files %}<rect class="{{ channel }}" x="{{ loop.index0 * 9 + 0.5 }}" y="0.5" width="11" height="16"/>{% endfor %}
+</svg>{% else %}No files{% endif %}
+{% endmacro %}
+{% block main %}
+<section class="lead">
+  <h1>{{ stopped }} {{ "bill" if stopped == 1 else "bills" }} we shouldn’t pay yet.</h1>
+  <p>Each one disagrees with what was ordered or what arrived. Open it, read the files, and decide.
+  The examples are invented.</p>
+  <p class="key">Each slip is a file, coloured by who it came from.
+  {% for key, label in CHANNELS.items() %}<span class="{{ key }}">{{ label }}</span> {% endfor %}</p>
+</section>
+{% for name, rows in groups %}
+<section class="group">
+  <h2>{{ name }}&nbsp;<span class="n">{{ rows|length }}</span></h2>
+  <ul class="ledger">
+  {% for row in rows %}
+    <li><a href="/invoice/{{ row.id }}">
+      <span class="who">{{ row.vendor }}</span>
+      <span class="ref">{{ row.number }}</span>
+      <span class="files">{{ slips(row.files) }}</span>
+      <span class="sum">${{ row.total|money }}</span>
+    </a></li>
+  {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% if decided %}
+<details class="group past">
+  <summary>Already decided <span class="n">{{ decided|length }}</span></summary>
+  <ul class="ledger">
+  {% for row in decided %}
+    <li><a href="/invoice/{{ row.id }}">
+      <span class="who">{{ row.vendor }}</span>
+      <span class="ref">{{ row.number }}</span>
+      <span class="files">{{ "Approved" if row.final == "approve" else "Rejected" }}</span>
+      <span class="sum">${{ row.total|money }}</span>
+    </a></li>
+  {% endfor %}
+  </ul>
+</details>
+{% endif %}
+{% endblock %}

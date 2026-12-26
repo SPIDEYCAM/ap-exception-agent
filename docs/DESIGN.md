@@ -85,7 +85,7 @@ Invoice PDF or CSV
 | Model | Qwen3.5 4B through Ollama first; 9B only if it runs fully on the GPU | 4B is 3.3 GB and leaves room for context; 9B is 6.6 GB on an 8 GB card, so it is tight [S8] |
 | Agent | A small loop of our own | Easy to understand, and lets us swap models |
 | Database and search | SQLite with its built-in text search | One file, no account, suits one small office |
-| App | Streamlit | One Python file, free public hosting |
+| App | Starlette and Jinja, server-rendered pages | Already installed with Streamlit, and gives full control of the design. Streamlit was the first version |
 | Checks | pytest, ruff, GitHub Actions | Free for public repositories |
 | Public demo | Recorded runs as a static site on GitHub Pages | Free, always awake, cannot be abused |
 

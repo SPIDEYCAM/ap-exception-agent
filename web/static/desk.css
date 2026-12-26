@@ -1,0 +1,154 @@
+/* A carbon-copy invoice set: one blue ink, and paper colours that say who a file came from.
+   Red is only ever used for a mismatch. */
+:root {
+  --ink: #232a6b; --soft: #5a608f; --rule: #b9bdd8;
+  --desk: #dfe5e4; --white: #fff; --red: #c8281e;
+  --contract: #cfe6c9; --internal: #fff; --warehouse: #fbe88f; --supplier: #f4c3cc;
+  --form: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --text: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 16px/1.5 var(--text); }
+h1, h2, h3, legend, summary, button, .name, .sum, .facts dd, .value { font-family: var(--form); }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; background: var(--white); padding: 8px; }
+
+.top, main { width: min(1120px, 100% - 40px); margin-inline: auto; }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 20px 0; }
+.name { font-size: 18px; font-weight: 600; text-decoration: none; }
+main { padding-bottom: 96px; }
+
+.lead { padding: 56px 0 40px; }
+h1 { font-size: clamp(34px, 5.4vw, 60px); line-height: 1.02; font-weight: 600; letter-spacing: -.015em; text-wrap: balance; }
+.lead p { max-width: 56ch; margin-top: 16px; font-size: 18px; }
+.lead .key { max-width: none; margin-bottom: 0; font-size: 14px; }
+
+/* queue */
+.group { display: grid; grid-template-columns: 250px 1fr; gap: 0 32px; padding: 10px 0 26px; border-top: 2px solid var(--ink); }
+.group h2 { padding-top: 8px; }
+.group h2, .past summary { font-size: 19px; line-height: 1.25; font-weight: 600; }
+.n { color: var(--soft); font-weight: 400; }
+.ledger li + li { border-top: 1px solid var(--rule); }
+.ledger a { display: grid; grid-template-columns: 1fr 110px 150px 110px; gap: 16px; align-items: baseline; padding: 9px 12px; text-decoration: none; }
+.ledger a:hover { background: var(--white); }
+.who { font-weight: 600; }
+.ref, .files { color: var(--soft); font-size: 15px; }
+.files svg { display: block; overflow: visible; }
+.files rect { stroke: var(--ink); stroke-width: 1; }
+rect.contract { fill: var(--contract); } rect.internal_email { fill: var(--internal); }
+rect.warehouse_note { fill: var(--warehouse); } rect.supplier_email { fill: var(--supplier); }
+.sum { text-align: right; font-size: 19px; font-variant-numeric: tabular-nums; }
+.past { display: block; }
+.past summary { cursor: pointer; }
+.past ul { margin: 12px 0 0 270px; }
+
+/* the invoice against its order */
+.sheet { background: var(--white); padding: 36px 40px 28px; }
+.sheet h1 { font-size: clamp(28px, 3.6vw, 42px); max-width: 17ch; }
+.head { display: grid; grid-template-columns: 1fr auto; gap: 32px; }
+.from { margin-bottom: 10px; }
+.also { margin-top: 10px; font-size: 18px; }
+.facts { min-width: 230px; border: 1.5px solid var(--ink); align-self: start; }
+.facts div { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 6px 12px; }
+.facts div + div { border-top: 1px solid var(--rule); }
+.facts dt { font-size: 14px; color: var(--soft); }
+.facts dd { font-size: 17px; font-variant-numeric: tabular-nums; }
+.facts .big dd { font-size: 28px; }
+.line { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.line h2 { font-size: 19px; font-weight: 600; margin-bottom: 8px; }
+.bar { display: grid; grid-template-columns: 74px minmax(0, 1fr) 190px; gap: 12px; align-items: center; min-height: 28px; }
+.bar svg { width: 100%; height: 14px; display: block; overflow: visible; }
+.bar .label { font-size: 15px; }
+.value b { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.value small { font-family: var(--text); font-size: 13px; color: var(--soft); }
+.bar rect { fill: var(--ink); }
+.bar.ordered rect { fill: var(--white); stroke: var(--ink); stroke-width: 1.5; }
+.bar.arrived rect { fill: #8f95c4; }
+.bar.over rect { fill: var(--red); }
+.bar rect.before { fill: var(--ink) !important; }
+.over b, .differs strong, .error { color: var(--red); }
+.price { margin-top: 6px; padding-left: 86px; font-size: 15px; }
+.extra { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 15px; }
+.checks { margin-top: 10px; font-size: 15px; }
+.checks summary { cursor: pointer; }
+.checks li { margin-top: 6px; }
+
+/* files and decision */
+.desk { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; margin-top: 40px; align-items: start; }
+.papers h2, .decide h2 { font-size: 24px; font-weight: 600; line-height: 1.2; }
+.key { margin: 8px 0 18px; font-size: 14px; line-height: 2; }
+.key span { padding: 2px 8px; white-space: nowrap; }
+.contract { background: var(--contract); } .internal_email { background: var(--internal); }
+.warehouse_note { background: var(--warehouse); } .supplier_email { background: var(--supplier); }
+.paper + .paper { margin-top: 3px; }
+.paper[open] { margin-block: 14px; }
+.paper summary { display: flex; justify-content: space-between; gap: 6px 20px; padding: 11px 16px; cursor: pointer; list-style: none; }
+.paper summary::-webkit-details-marker { display: none; }
+.paper summary:hover .subject { text-decoration: underline; text-underline-offset: 3px; }
+.subject { font-size: 17px; }
+.meta { font: 14px/1.7 var(--text); white-space: nowrap; }
+.sender { padding: 12px 16px 0; border-top: 1px dashed var(--ink); font-size: 14px; }
+.body { padding: 12px 16px 24px; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 74ch; }
+.body.columns { font: 14px/1.6 "Cascadia Mono", Consolas, Menlo, monospace; max-width: none; }
+
+.decide { position: sticky; top: 20px; border: 2px solid var(--ink); padding: 20px; }
+.decide h3 { margin-top: 20px; font-size: 17px; }
+.decide p { margin-top: 8px; }
+.small { font-size: 14px; }
+.error { font-weight: 600; }
+.history li { margin-top: 8px; font-size: 15px; }
+.history small { display: block; color: var(--soft); }
+label { display: block; font-size: 14px; }
+.decide label { margin-top: 14px; }
+input, textarea, select { display: block; width: 100%; margin-top: 4px; padding: 9px 10px; border: 1.5px solid var(--ink); border-radius: 0; background: var(--white); color: var(--ink); font: 16px var(--text); }
+textarea { resize: vertical; }
+button { padding: 11px 18px; border: 1.5px solid var(--ink); border-radius: 0; background: var(--ink); color: var(--white); font-size: 17px; cursor: pointer; }
+button:hover { background: #10153f; }
+button.quiet { background: transparent; color: var(--ink); }
+button.quiet:hover { background: var(--white); }
+.buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.buttons .quiet { grid-column: 1 / -1; }
+
+/* own invoice */
+.own fieldset { margin: 0 0 24px; padding: 24px; border: 0; background: var(--white); min-width: 0; }
+.own legend { float: left; width: 100%; margin-bottom: 14px; padding: 0; font-size: 22px; font-weight: 600; }
+.own legend + * { clear: both; }
+.fields { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+th { text-align: left; font-size: 14px; font-weight: 400; padding-right: 8px; }
+td { padding: 0 8px 4px 0; }
+th:first-child { width: 36%; }
+table + button + .fields { margin-top: 24px; }
+.file { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-bottom: 20px; }
+.wide { grid-column: 1 / -1; }
+.send { display: grid; grid-template-columns: 280px auto 1fr; gap: 16px; align-items: end; }
+main > .error { margin-bottom: 20px; font-size: 18px; }
+
+@media (max-width: 860px) {
+  .group, .desk, .head { grid-template-columns: 1fr; }
+  .group h2 { margin-bottom: 6px; }
+  .past ul { margin-left: 0; }
+  .decide { position: static; background: var(--desk); }
+  .fields { grid-template-columns: 1fr 1fr; }
+  .sheet { margin-inline: -20px; padding: 24px 20px; }
+  .send { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .top { font-size: 15px; } .name { font-size: 17px; white-space: nowrap; }
+  .lead { padding: 32px 0 28px; }
+  .ledger a { grid-template-columns: 1fr auto; gap: 0 12px; padding-inline: 0; }
+  .ledger .ref { order: 3; } .ledger .files { order: 4; text-align: right; }
+  .bar { grid-template-columns: 62px minmax(0, 1fr) 104px; }  /* fixed, so all bars share one scale */
+  .bar small { display: block; }
+  .price { padding-left: 0; }
+  .paper summary { flex-direction: column; }
+  thead { display: none; }
+  tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 20px; }
+  td { padding: 0; } td:first-child { grid-column: 1 / -1; }
+  td::before { content: attr(data-label); font-size: 14px; }
+}

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}AP Exception Desk{% endblock %}</title>
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/desk.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="name" href="/">AP Exception Desk</a>
+  <a href="/check">Check your own invoice</a>
+</header>
+<main id="main">{% block main %}{% endblock %}</main>
+</body>
+</html>
