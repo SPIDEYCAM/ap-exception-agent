@@ -47,7 +47,7 @@ One invoice gets one outcome. If several rules fire, report them all and use the
 
 These decide what the right answer is once an invoice needs investigating. Evidence is judged by how a document arrived, not by who it claims to be from. The channels are `contract` (our signed file), `internal_email`, `warehouse_note` and `supplier_email`.
 
-- E1: a different price is accepted only if a `contract` document, or an `internal_email` from our buyer, agrees to that price for that item and order on or before the invoice date. The latest such agreement in force on the invoice date wins, so a rise that starts later does not count yet. If the price in force is below the billed one: `pay_reduced` at the price in force. Vague replies that name no price do not count. If no such document states a price and only the supplier claims the new one: `ask_supplier` for the signed agreement.
+- E1: a different price is accepted only if a `contract` document, or an `internal_email` from our buyer, agrees to that price for that item and order on or before the invoice date. The latest such agreement in force on the invoice date wins, so a rise that starts later does not count yet. If the price in force is below the billed one: `pay_reduced` at the price in force. If it is above the billed one: `approve` the billed total, since we never pay more than billed. A signed price list counts for every order of that item, unless a later agreement replaces it. Vague replies that name no price do not count, and neither does the order itself or an email that only repeats its price. If no such document states a price and only the supplier claims the new one: `ask_supplier` for the signed agreement.
 - E2: if less arrived than was billed, `pay_reduced` for the quantity received, once a `warehouse_note` or `internal_email` confirms the shortfall. If nothing explains it: `hold` and ask the warehouse.
 - E3: with no delivery record at all: `hold` and ask the warehouse. A supplier saying it was delivered is not proof.
 - E4: a missing or wrong order number is settled only by an `internal_email` or `contract` naming the real order for these goods. The invoice must then pass the other rules against that order. If nobody on our side names it: `hold` and ask the buyer.
@@ -59,6 +59,7 @@ Why these rules:
 
 - E1, E3: the supplier gains if we believe them, so their word can explain a problem but not settle it.
 - E1: the latest agreement wins because old contract versions stay in the files.
+- E1: the order alone settles nothing here, because the question is whether a later deal replaced its price.
 - E1: when our own signed file states the price for that date, there is nothing to ask the supplier.
 - E2: a low receipt count alone could be a counting mistake, so someone on our side must confirm it.
 - E4: a guessed order number could charge one order for another's goods.
