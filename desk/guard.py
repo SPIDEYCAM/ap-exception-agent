@@ -183,7 +183,7 @@ def _order(conn, invoice, answer, files, ours, quotes, claim):
         return "problem", ("it needs a quote from our own staff or contract naming the order, in a file "
                            "that also names this invoice")
     if any(row["channel"] in AGREES and n != proof[0]["id"] and row["date"] >= proof[0]["date"]
-           and _names(ours[n], invoice["number"]) and any(_names(ours[n], o) for o in orders)
+           and _names(row["body"], invoice["number"]) and any(_names(row["body"], o) for o in orders)
            for n, row in files.items()):
         return "problem", "a later file of ours names this invoice with another order"
     return claim(*proof, f"invoice {invoice['number']} is for order {real['number']}")

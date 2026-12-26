@@ -371,7 +371,7 @@ def test_a_payment_needs_the_email_read_and_ticked(visit, thinks):
     page = visit(path)[2]
     assert "Pay $1,680.00, not the full $1,860.00" in page and ">Approve $1,680.00<" in page
     assert "Because &lt;b&gt;it&lt;/b&gt;" in page and "<mark>90 cases received" in page
-    assert "Our side has newer files" in page
+    assert "Our side has files from that day or later" in page
     form = {"decision": "approve", "who": "Dee", "note": "ok", "seen": look(visit, bill)}
     status, _, page = visit(path, form)
     assert status == 400 and "tick that it says so" in page and decisions(bill) == []
@@ -455,7 +455,7 @@ def test_a_pasted_quote_says_so(visit):
     ours = next(n for n, row in files.items()
                 if row["channel"] == "internal_email" and text in row["body"])
     save_advice("RC-8817", action="hold", missing="warehouse", quotes=[(ours, text)])
-    assert "From a pasted email inside:" in visit(f"/invoice/{bill}")[2]
+    assert "From a pasted email, or a reply under one:" in visit(f"/invoice/{bill}")[2]
 
 
 def test_a_huge_invoice_number_is_not_found(visit):

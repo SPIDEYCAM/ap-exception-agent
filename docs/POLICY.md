@@ -84,7 +84,7 @@ P16, P17 and P21 are enforced in `desk/decide.py`.
 
 ## Known gaps
 
-- Stricter than E1 and E4 on purpose: text pasted into an email never counts as proof, and an agreed price above the billed one goes to a person instead of being approved, because code only accepts the exact number.
+- Stricter than E1 and E4 on purpose: text that code recognises as pasted into an email never counts as proof (unusual markers can slip through, so the reader sees the whole file), and an agreed price above the billed one goes to a person instead of being approved, because code only accepts the exact number.
 - The app has no login. Names are typed in, so P16 relies on honesty until there is real sign-in.
 - After a credit for a billing mistake, a correct new bill can trip P11, because returned goods and billing mistakes look the same to the code. The agent or a person clears it.
 - Tax is checked by arithmetic and the P18 limit, not against the real rate.

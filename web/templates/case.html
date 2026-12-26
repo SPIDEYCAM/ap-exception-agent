@@ -76,14 +76,14 @@
   <article class="proof {{ proof.doc.channel }}">
     <header><span class="subject">{{ proof.doc.subject }}</span> <span class="meta">{{ CHANNELS[proof.doc.channel] }}, {{ proof.doc.date|day }}</span></header>
     <div class="body{% if '   ' in proof.doc.body %} columns{% endif %}" tabindex="0">{{ proof.before }}<mark>{{ proof.quote }}</mark>{{ proof.after }}</div>
-    {% if proof.newer %}<p class="newer">Our side has newer files. Check that none of them changes this: {% for d in proof.newer %}<a href="#file-{{ d.id }}">{{ d.subject }}</a> ({{ d.date|day }}){% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+    {% if proof.newer %}<p class="newer">Our side has files from that day or later. Check that none of them changes this: {% for d in proof.newer %}<a href="#file-{{ d.id }}">{{ d.subject }}</a> ({{ d.date|day }}){% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
     {% if not invoice.final %}
     <label class="tick"><input type="checkbox" name="confirmed" value="{{ proof.tick }}" form="decision"{% if proof.tick in confirmed %} checked{% endif %}>
       <span>I read all of this, and it says {{ proof.says }}.</span></label>
     {% endif %}
   </article>
   {% else %}
-  <blockquote class="{{ proof.doc.channel }}">{{ proof.quote }}<footer>{% if proof.pasted %}From a pasted email inside: {% endif %}{{ proof.doc.subject }}, {{ CHANNELS[proof.doc.channel]|lower }}, {{ proof.doc.date|day }}</footer></blockquote>
+  <blockquote class="{{ proof.doc.channel }}">{{ proof.quote }}<footer>{% if proof.pasted %}From a pasted email, or a reply under one: {% endif %}{{ proof.doc.subject }}, {{ CHANNELS[proof.doc.channel]|lower }}, {{ proof.doc.date|day }}</footer></blockquote>
   {% endif %}
   {% endfor %}
 </section>

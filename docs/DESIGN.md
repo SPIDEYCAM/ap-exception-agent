@@ -67,7 +67,7 @@ Invoice PDF or CSV
 
 **Tools:** `search_files`, `open_file` and `finish`, all limited to the current supplier. The invoice, order, receipts and past bills are worked out by code and placed in the prompt of every version, without bank details. That way the versions differ only in how they choose files, and a small model has fewer tools to misuse. Code saves the recommendation, not the model.
 
-**Code proves facts, a person confirms meaning.** Code checks that a quote is real, is in our own file and not in a pasted email, has the right number, is dated in time, and that no later file of ours gives another amount. It cannot tell whether the sentence agrees to the price or refuses it. Three attempts to do that with word lists failed review. So each payment that rests on a sentence shows the whole file, and cannot be approved until a person ticks that it says so.
+**Code proves facts, a person confirms meaning.** Code checks that a quote is real, is in our own file and not in text it recognises as pasted, has the right number, is dated in time, and that no later file of ours that names the item has another amount written like $11 or 11.00. Amounts in words are missed, so the page lists the later files beside the tick. It cannot tell whether the sentence agrees to the price or refuses it. Three attempts to do that with word lists failed review. So each payment that rests on a sentence shows the whole file, and cannot be approved until a person ticks that it says so.
 
 ### Rules enforced by code
 
@@ -126,7 +126,7 @@ We also run a third version that is handed the correct documents. If it wins, ou
 
 ### Reading and matching
 
-**What if the PDF reader is wrong?** `get_invoice` shows raw text beside the fields, so no extra tool is needed. Code also checks that every number appears as a whole number in the text, so $120 does not pass because $1,200 is there. Line items must add up to the subtotal. Any failure goes to a person **before** the agent runs. Scans are out of version 1.
+**What if the PDF reader is wrong?** The page will show the raw text beside the fields. Code also checks that every number appears as a whole number in the text, so $120 does not pass because $1,200 is there. Line items must add up to the subtotal. Any failure goes to a person **before** the agent runs. Scans are out of version 1.
 
 **Is keyword search enough?** Not for "freight surcharge" against "logistics handling fee". Trigram search will not help either: it catches spelling, not meaning. The agent first rewrites its own searches. We test 20 pairs with different wording, and add local embeddings only if the right document is missing from the top 5 more than 10% of the time.
 

@@ -496,7 +496,7 @@ def test_our_own_words_must_name_one_order(shop, body, fine):
     assert (problems == "") is fine
     if fine:
         assert claims[0]["says"] == "invoice INV-7 is for order PO-2"
-        note(shop, "Sorry, INV-7 was PO-1 after all.", date="2026-01-21")
+        note(shop, "> whose is it?\nSorry, INV-7 was PO-1 after all.", date="2026-01-21")
         assert "another order" in decide(shop, bill, "approve", order="PO-2")
 
 
