@@ -239,3 +239,11 @@ def test_report_counts_only_answers_without_a_quote():
 
     lines = list(run.report(list(run.run(arm, [REAL["003"]]))))
     assert "answers without a quote  0" in lines
+
+
+def test_code_only_escalates_a_repeated_credit_note_that_is_alone_on_its_order(shop):
+    on_5 = small_order(shop, "10")
+    for _ in range(2):
+        credit = shop.invoice([("widget", "1", "10.00")], kind="credit_note", **on_5)
+    assert "P3" in shop.fired(credit)
+    assert fallback(shop.conn, credit) == ("escalate", "buyer")
