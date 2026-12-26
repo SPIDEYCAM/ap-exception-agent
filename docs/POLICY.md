@@ -57,6 +57,7 @@ P16 and P17 are enforced in the app (Phase 5).
 
 ## Known gaps
 
+- The app has no login. Names are typed in, so P16 relies on honesty until there is real sign-in.
 - After a credit for a billing mistake, a correct new bill can trip P11, because returned goods and billing mistakes look the same to the code. The agent or a person clears it.
 - Tax is checked by arithmetic and the P18 limit, not against the real rate.
 - P19 keeps firing after the earlier invoice is approved, because nothing records which order line it was really for. The app (Phase 5) should record that on approval.
