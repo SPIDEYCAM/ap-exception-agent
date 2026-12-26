@@ -69,14 +69,24 @@ def _header(conn, invoice, fail):
         fail("P5", "USD", invoice["currency"], "currency is not USD")
 
 
-def _find_order(conn, number):
-    """The order with this exact number, or the only one that differs just in spelling."""
-    matches = conn.execute(
-        "SELECT * FROM purchase_orders WHERE normal(number) = normal(?)", (number,)).fetchall()
-    exact = [row for row in matches if row["number"] == number]
+def _match(rows, key, text):
+    """The row with this exact text, or the only one that differs just in spelling."""
+    alike = [row for row in rows if text is not None and normal(row[key]) == normal(text)]
+    exact = [row for row in alike if row[key] == text]
     if exact:
         return exact[0]
-    return matches[0] if len(matches) == 1 else None
+    return alike[0] if len(alike) == 1 else None
+
+
+def _find_order(conn, number):
+    return _match(conn.execute(
+        "SELECT * FROM purchase_orders WHERE normal(number) = normal(?)", (number,)),
+        "number", number)
+
+
+def _find_line(conn, order, item):
+    return _match(conn.execute(
+        "SELECT * FROM po_lines WHERE po_number = ?", (order["number"],)), "item", item)
 
 
 def _duplicates(conn, invoice, fail):
@@ -124,14 +134,15 @@ def _order(conn, invoice, lines, order, fail):
         fail("P7", invoice["vendor_id"], order["vendor_id"], "order belongs to another supplier")
         return  # the other supplier's prices and quantities must not leak into this case
 
-    ordered = {row["item"]: row for row in conn.execute(
-        "SELECT * FROM po_lines WHERE po_number = ?", (order["number"],))}
+    ordered = {}  # item as the order spells it -> order line
     effects = {}  # item -> [price effect, value at order price], so splitting lines gains nothing
     for line in lines:
-        item = line["item"]
-        if item not in ordered:
-            fail("P8", None, item, "item is not on the order", item)
+        on_order = _find_line(conn, order, line["item"])
+        if on_order is None:
+            fail("P8", None, line["item"], "item is not on the order", line["item"])
             continue
+        item = on_order["item"]
+        ordered[item] = on_order
         if line["unit"] != ordered[item]["unit"]:
             fail("P9", ordered[item]["unit"], line["unit"], "unit differs from the order", item)
         qty, price = amount(line["qty"]), amount(line["unit_price"])
@@ -161,18 +172,21 @@ def _order(conn, invoice, lines, order, fail):
         shipping += sign * amount(other["shipping"])
         for row in conn.execute("SELECT item, qty FROM invoice_lines WHERE invoice_id = ?",
                                 (other["id"],)):
-            billed[row["item"]] = billed.get(row["item"], Decimal(0)) + sign * amount(row["qty"])
-    items = dict.fromkeys(line["item"] for line in lines)
+            on_order = _find_line(conn, order, row["item"])
+            if on_order is not None:  # P19 reports the ones that fit no order line
+                item = on_order["item"]
+                billed[item] = billed.get(item, Decimal(0)) + sign * amount(row["qty"])
 
     if invoice["kind"] == "credit_note":
-        for item in items:
+        for item in ordered:
             if billed[item] < 0:
                 fail("P14", Decimal(0), billed[item], "credit exceeds quantity billed", item)
         if shipping < 0:
             fail("P14", Decimal(0), shipping, "credit exceeds shipping billed")
         return
 
-    # Earlier bills for these items that no valid order accounts for: possible double billing.
+    # Earlier bills for these items that fit no order line: possible double billing.
+    items = {normal(line["item"]) for line in lines}
     for other in conn.execute("""
             SELECT DISTINCT b.id, b.po_number, l.item FROM invoices b
             JOIN invoice_lines l ON l.invoice_id = b.id
@@ -180,16 +194,15 @@ def _order(conn, invoice, lines, order, fail):
             WHERE b.vendor_id = ? AND b.kind = 'invoice' AND b.id < ?
             AND d.decision IS NOT 'reject'
             """, (invoice["vendor_id"], invoice["id"])).fetchall():
-        if other["item"] in items:
+        if normal(other["item"]) in items:
             theirs = _find_order(conn, other["po_number"])
-            if theirs is None or theirs["vendor_id"] != invoice["vendor_id"]:
+            if (theirs is None or theirs["vendor_id"] != invoice["vendor_id"]
+                    or _find_line(conn, theirs, other["item"]) is None):
                 fail("P19", None, other["id"],
-                     f"invoice id {other['id']} billed this item without a valid order",
+                     f"invoice id {other['id']} billed this item but fits no order line",
                      other["item"])
 
-    for item in items:
-        if item not in ordered:
-            continue  # already reported by P8
+    for item in ordered:
         received = sum((amount(row["qty"]) for row in conn.execute(
             "SELECT qty FROM receipts WHERE po_number = ? AND item = ?",
             (order["number"], item))), Decimal(0))

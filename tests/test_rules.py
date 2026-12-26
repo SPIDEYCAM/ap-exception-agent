@@ -168,3 +168,8 @@ def test_p7_hides_the_other_suppliers_order(shop):
 def test_duplicate_of_a_rejected_invoice_is_still_caught(shop, qty, rule):
     shop.reject(shop.invoice(number="INV-001"))
     assert shop.fired(shop.invoice([("widget", qty, "10.00")], number="INV-001")) == {rule}
+
+
+def test_p3_ignores_order_number_spelling(shop):
+    shop.invoice(po_number="po 1")
+    assert shop.fired(shop.invoice()) == {"P3"}
