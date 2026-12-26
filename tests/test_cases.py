@@ -11,7 +11,7 @@ REAL = {c["id"]: c for c in cases.all_cases()}
 
 def test_all_real_cases_validate(capsys):
     validate.main()
-    assert capsys.readouterr().out == "5 valid\n"
+    assert capsys.readouterr().out == f"{len(REAL)} valid\n"
 
 
 def test_load_returns_the_last_invoice_and_document_ids():
