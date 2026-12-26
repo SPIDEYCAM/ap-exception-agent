@@ -37,7 +37,7 @@
     {% elif line.order_price is none %}
     <p class="price">{{ line.billed|count }} billed. No matching order line to compare with.</p>
     {% elif invoice.kind == "credit_note" %}
-    <p class="price">{{ line.billed|count }} credited now{% if line.credited %}, {{ line.credited|count }} credited before{% endif %}. {{ line.before|count }} billed on this order.</p>
+    <p class="price">{{ line.billed|count }} credited now{% if line.credited %}, {{ line.credited|count }} credited before{% endif %}. {{ line.before|count }} billed by this supplier on this order.</p>
     {% else %}
     <p class="price differs"><strong>Billed as {{ line.billed|count }} × {{ line.unit }}</strong>, ordered as {{ line.ordered|count }} × {{ line.order_unit }}. These cannot be compared.</p>
     {% endif %}
