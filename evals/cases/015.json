@@ -1,0 +1,247 @@
+{
+  "id": "015",
+  "title": "Two identical honey orders, one invoice with no order number",
+  "kind": "order_number",
+  "difficulty": "hard",
+  "size": "long",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on bulk honey.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Mellick Apiaries",
+      "bank_account": "ACC-1511"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-7341",
+      "vendor": "v1",
+      "shipping": "65",
+      "lines": [
+        {
+          "item": "Wildflower honey, raw, 14kg pail",
+          "unit": "pail",
+          "qty": "30",
+          "unit_price": "78.50"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Wildflower honey, raw, 14kg pail",
+          "qty": "30",
+          "date": "2026-09-08"
+        }
+      ]
+    },
+    {
+      "number": "PO-7388",
+      "vendor": "v1",
+      "shipping": "65",
+      "lines": [
+        {
+          "item": "Wildflower honey, raw, 14kg pail",
+          "unit": "pail",
+          "qty": "30",
+          "unit_price": "78.50"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Wildflower honey, raw, 14kg pail",
+          "qty": "30",
+          "date": "2026-09-22"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "MA-318",
+      "po_number": null,
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-09-30",
+      "subtotal": "2355.00",
+      "tax": "0",
+      "shipping": "65",
+      "total": "2420.00",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Wildflower honey, raw, 14kg pail",
+          "unit": "pail",
+          "qty": "30",
+          "unit_price": "78.50",
+          "amount": "2355.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "office@mellickapiaries.example.com",
+      "date": "2026-03-10",
+      "subject": "Honey supply agreement MA/OF/26",
+      "body": "HONEY SUPPLY AGREEMENT MA/OF/26\n\nThis agreement is dated 10 March 2026 and is made between:\n\n(1) Mellick Apiaries, beekeepers and honey packers (\"Mellick\"); and\n(2) Ourco Foods, a maker of preserves, baked goods and prepared foods (\"Ourco\").\n\nBACKGROUND\nMellick keeps its own colonies on farmland and heathland and also extracts and packs honey for a small group of associated beekeepers. Ourco wishes to buy honey in bulk for use as an ingredient and for its dressings. The parties have traded informally since 2024 and now wish to record their terms.\n\n1. MEANINGS\n1.1 \"Pail\" means a lidded food-grade pail holding 14kg net of honey.\n1.2 \"Order\" means a purchase order with an Ourco number that Mellick has accepted in writing.\n1.3 \"Delivery\" means the arrival of goods under an Order at Ourco's loading bay.\n1.4 \"Season\" means 1 April to 31 March.\n1.5 \"Lot\" means honey drawn from one settling tank.\n\n2. TERM\nThis agreement runs from its date to 31 March 2028 and then continues year to year until either party gives three months' notice.\n\n3. ORDERING\n3.1 Ourco places each Order with a number, the grade, the number of pails, the price per pail, the carriage and the week or day wanted.\n3.2 Mellick accepts, or proposes a change, within seven days.\n3.3 An accepted Order stands on its own. Ourco may have several open Orders at once, including more than one for the same grade and quantity.\n3.4 Ourco may change the delivery week by giving five days' notice before the pails are labelled.\n3.5 Ourco may cancel an Order, or part of it, before packing starts. After packing starts a cancellation is at Mellick's discretion.\n3.6 Mellick is not obliged to accept an Order that would take more than the honey it has in hand or reasonably expects from the current crop.\n\n4. PRICES\n4.1 Prices for the 2026 Season, per 14kg pail, are:\nWildflower honey, raw, 14kg pail: $78.50\nSpring blossom honey, raw, 14kg pail: $81.00\nHeather honey, pressed, 14kg pail: $118.00\nBorage honey, 14kg pail: $92.50\nBaker's blend, filtered, 14kg pail: $64.00\n4.2 Prices exclude carriage and are not changed during a Season except by written agreement signed by both parties.\n4.3 Mellick will propose prices for the following Season by 15 February.\n\n5. CARRIAGE\n5.1 Carriage is $65.00 for each Order of up to 40 pails, by Mellick's van or a haulier it chooses.\n5.2 Larger Orders are quoted separately.\n\n6. DELIVERY\n6.1 Deliveries are made on weekdays between 7am and 3pm.\n6.2 Each load travels with a docket stating the grade and number of pails.\n6.3 Ourco counts and inspects at the bay. The quantity received is the quantity of sound pails that Ourco records.\n6.4 A pail with a broken seal or a cracked body may be refused.\n6.5 Mellick's driver may wait up to thirty minutes. A failed delivery caused by nobody being available is charged at $40.00.\n6.6 Risk passes when the pails are set down inside the bay.\n\n7. INVOICING\n7.1 Mellick's office raises an invoice for each Delivery once the beekeeper's paperwork has reached it. This may be on the day of the Delivery or several weeks later, particularly in the extracting months, and invoices are not necessarily raised in any particular sequence.\n7.2 An invoice states the grade, pails, price and carriage.\n7.3 Ourco states its Order number on every Order and Mellick is asked to quote it on every invoice.\n7.4 Payment is due thirty days after the invoice date.\n7.5 Where an invoice is incomplete or queried, the thirty days run from the date the query is settled.\n7.6 Credit for short or refused pails is given by credit note.\n\n8. QUALITY\n8.1 Honey conforms to the composition standards applying to honey sold for food in the place of delivery and to the specification in the Annex.\n8.2 Nothing is added. Raw honey is strained but not heated above 40C.\n8.3 Ourco may reject, within 21 days of Delivery, a pail that does not conform. Rejected pails are kept sealed and Mellick may sample them.\n8.4 Crystallisation is natural and is not a defect.\n\n9. TRACEABILITY\n9.1 Mellick records the apiary, extraction date and settling tank for every Lot.\n9.2 Ourco records which Lots go into its own batches.\n9.3 Each party tells the other without delay of any matter that may require a withdrawal.\n\n10. SHORT CROPS\n10.1 Honey yields depend on weather, forage and the health of the colonies. Where the crop falls short Mellick may, on written notice, reduce quantities not yet delivered and will share what it has fairly.\n10.2 Ourco may then buy elsewhere without penalty.\n\n11. BEES AND FORAGE\n11.1 Mellick follows good practice on disease control and reports any notifiable disease to the inspector.\n11.2 Where veterinary treatments are used, the withdrawal periods are observed and recorded.\n\n12. LIABILITY\nEach party's liability in a Season is limited to the value of goods bought in that Season, except for death, personal injury caused by negligence, and fraud.\n\n13. CONFIDENTIALITY\nEach party keeps the other's prices, volumes and recipes to itself.\n\n13A. INSURANCE\nMellick keeps product and public liability insurance suited to a small food business and will show the certificate on request. Ourco insures its own premises, stock and finished goods.\n\n13B. FOOD BUSINESS REGISTRATION AND VISITS\nMellick keeps its extracting room registered as a food business and tells Ourco of any improvement notice served on it. Ourco may visit the extracting room on seven days' notice, outside the fortnight of heaviest extraction, and at any time after a food safety incident. Visitors wear what they are given and do not approach the colonies unaccompanied. Anyone with a known sting allergy says so before arriving.\n\n13C. ASSOCIATED BEEKEEPERS\nWhere honey supplied comes wholly or partly from associated beekeepers, Mellick holds their names, apiary locations and treatment records, and will state the proportion for any Lot on request. Mellick remains responsible for that honey as if it were its own. Ourco will not describe any product as coming from particular hives or a particular farm without Mellick's written agreement to the wording.\n\n13D. SUBSTITUTION\nMellick does not substitute one grade for another, or blend imported honey into any grade, under any circumstances. If it cannot supply a grade it says so and Ourco decides what to do.\n\n13E. EVENTS OUTSIDE CONTROL\nNeither party is in breach where it is prevented from performing by flood, fire, severe weather, road closure, disease restrictions on the movement of bees or equipment, or an order of a public authority. It says so promptly and resumes when it can. After six weeks the other party may cancel the affected quantity.\n\n13F. RECORDS\nEach party keeps orders, dockets, bay records and invoices for at least three years and makes copies available to the other when a figure is disputed.\n\n13G. ENDING THE AGREEMENT\nEither party may end the agreement at once by written notice if the other commits a serious breach and does not put it right within twenty days of being told, or becomes unable to pay its debts. Orders accepted before notice are completed and paid for unless the party not at fault chooses to cancel them. Clauses on traceability, records, liability and confidentiality continue after the agreement ends.\n\n13H. NEW GRADES AND TRIALS\nMellick may offer a new grade or a small trial quantity at a price agreed for that Order alone. A price agreed for a trial does not change clause 4.1. Ourco is under no obligation to order a grade again because it has trialled it.\n\n14. DISPUTES\nThe owners or managers meet to resolve any dispute within fifteen working days. If they cannot, either may propose mediation before going further.\n\n15. GENERAL\n15.1 Notices are in writing.\n15.2 Changes to this agreement are valid only when signed by both parties.\n15.3 This agreement and its Annex are the whole agreement about honey supply.\n\nSigned for Mellick Apiaries: G. Mellick\nSigned for Ourco Foods: P. Nair"
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "office@mellickapiaries.example.com",
+      "date": "2026-03-10",
+      "subject": "Annex to MA/OF/26: specification and handling",
+      "body": "ANNEX TO AGREEMENT MA/OF/26\nSigned with the agreement on 10 March 2026.\n\nA1. Appearance and flavour\nWildflower: light to mid amber, floral, sometimes with a slight blackberry or clover note. It varies from apiary to apiary and from early to late summer. Colour differences between Lots are expected.\nSpring blossom: pale, mild, sets quickly.\nHeather: deep reddish amber, jelly-like, strong.\nBorage: very pale, slow to set.\nBaker's blend: darker, for cooking.\n\nA2. Typical values\nMoisture: not above 19 per cent, and not above 22 per cent for heather.\nHMF: below 20 mg/kg when packed.\nDiastase: not below 8 on the Schade scale.\nAdded sugar: none.\n\nA3. Straining\nRaw grades pass a 400 micron strainer. Small flecks of wax and pollen are normal and will rise to the top on standing.\n\nA4. Labelling\nEach pail carries the grade, net weight, Lot code, packing date and a best before date two years later. The Lot code is the year, the tank letter and a running number.\n\nA5. Storage\nStore sealed, dry and out of direct sun, ideally between 10 and 20C. Do not refrigerate. Stack no more than three pails high unless on a shelf.\n\nA6. Softening set honey\nStand the sealed pail in a warm cabinet at no more than 40C until workable. Never put a pail on a hot plate or in boiling water. Allow one to two days for a full pail.\n\nA7. After opening\nUse clean, dry utensils. Refit the lid each time. Water getting in can start fermentation.\n\nA8. Infants\nHoney is not suitable for children under twelve months. Ourco is responsible for any wording this requires on its own products.\n\nA9. Pails\nPails are not returnable. They are food grade and may be reused for dry goods after washing.\n\nA10. Samples\nA 250g retained sample of each Lot is kept by Mellick for two years.\n\nA11. Complaints\nA complaint names the Lot code, the number of pails affected and what was seen, smelt or tasted. Mellick answers within five working days and may ask for the pail lid and a sample.\n\nA11A. Analysis\nOnce in each Season Mellick sends one composite sample of each grade supplied to an independent laboratory for moisture, HMF, diastase and sugar profile, and passes Ourco the report when it arrives. Ourco may commission its own test at its own cost. Where two results differ by more than the method allows, a third test is made on the retained sample and the cost falls on the party whose result was not borne out.\n\nA11B. Pollen and origin\nPollen analysis is not routine. Grade names describe the main forage available to the colonies at the time and are not a guarantee of a single flower, except for heather and borage, which are taken from colonies moved to those crops.\n\nA11C. Transport\nPails travel upright, lids uppermost, on a clean floor or pallet, away from fuel, smokers, treatment products and empty supers. The van is swept before loading. Pails are not left in direct sun on the tail lift.\n\nA11D. Fermentation\nA pail that smells sour, has a domed lid or shows froth is set aside, kept closed and reported. It is not decanted back into good stock or used in any product while the question is open.\n\nA11E. Labels on dockets and pails\nThe driver's docket is a two part pad. The top copy stays with the beekeeper's paperwork and the lower copy is left at the bay. The driver writes the grade and number of pails, and Ourco's receiver signs both. Where the pad is wet or full the driver may use a plain sheet with the same details. A docket is a record of carriage and is not an invoice.\n\nA12. Contacts\nOrders and farm: Gethin Mellick. Accounts and office: Rhiannon Cole. Extracting room and driver: Joss Penry."
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-08-17",
+      "subject": "PO-7341, honey",
+      "body": "Lee, Sam, Dee,\n\nI have placed PO-7341 with Mellick this morning:\n\n30 pails wildflower honey, raw, 14kg, at $78.50\nCarriage $65\n\nI asked for the week of 7 September. Gethin says their summer extraction is going well and there is no difficulty with the quantity.\n\nSam, this is the honey for the autumn: the granola clusters, the mustard dressing and whatever the bakery decides to do about the honey cake. If you think we will run well beyond thirty pails before the new year, say so this week rather than in December when their tanks are low.\n\nLee, pails go on the middle shelves in the dry store. Please not beside the radiator pipe, which warms the end bay more than you would think, and please no higher than three.\n\nDee, one invoice to come, $2,420 in total.\n\nPriya"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "gethin@mellickapiaries.example.com",
+      "date": "2026-08-19",
+      "subject": "Re: order PO-7341",
+      "body": "Morning Priya,\n\nHappy to take PO-7341: thirty pails of wildflower at seventy-eight fifty, sixty-five carriage. Week of 7 September suits. Likely the Tuesday as Joss is out your way then.\n\nThe crop is good. We took off the heath hives last week and the lower meadow ones are heavier than I have seen them for four summers. The bramble went on and on. The only fly in it is wasps, which are early and bold, so we have narrowed the entrances and lost a little sleep.\n\nThe wildflower will mostly be tank B this time, a touch darker than what you had in spring. Do not be alarmed.\n\nIf the kitchen ever wants comb for a cheese board, ask now, as I only cut a little and it goes to people who ask first.\n\nAll the best,\nGethin"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-08-24",
+      "subject": "PO-7388, more wildflower",
+      "body": "Sam, Lee,\n\nAfter what you said on Friday I have raised a further order with Mellick, PO-7388: another 30 pails of wildflower, same price of $78.50, carriage $65 again. I asked for the week of 21 September so it does not all arrive on top of the first lot and fill the dry store.\n\nYes, I know two orders costs us a second carriage. There is nowhere to put sixty pails at once unless somebody finally clears the old display stands, and I have stopped asking.\n\nSam, that is sixty pails on order between now and the new year. Please let me know if the honey cake is dropped, because I would rather trim an order than sit on it until spring.\n\nPriya"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "news@mellickapiaries.example.com",
+      "date": "2026-08-28",
+      "subject": "From the bee yard, late summer",
+      "body": "FROM THE BEE YARD\nLate summer 2026\n\nTHE CROP\nWe have finished taking off most of the summer supers. It has been the best wildflower season since 2021: a damp spring gave the hedges a good start, July was warm without being dry, and the bramble flowered for nearly six weeks. Heather is still out on the hill. We will know more about it in mid September, and we are not promising anything until we have pressed it.\n\nIN THE EXTRACTING ROOM\nJoss has spent the month between the uncapping knife and the spinner. We added a second settling tank over the winter, which means we can keep two kinds apart instead of waiting for one to clear before starting the next. It also means two sets of labels to keep straight, and one afternoon of pouring spring honey into pails marked summer, caught before the lids went on.\n\nPAPERWORK, A CONFESSION\nThe office is Rhiannon, one laptop and a shoebox. During extraction the van dockets come back sticky and sometimes several at once, and invoices can run a few weeks behind. Please bear with us. If you have an order number, write it large.\n\nWASPS\nThey are bad this year. If you visit, leave the fizzy drink in the car.\n\nBEE HEALTH\nThe inspector came in July and found nothing notifiable. We have started the autumn varroa treatment on the colonies whose honey is already off, and nothing treated will be extracted this year.\n\nWINTER PREPARATION\nFrom September each colony gets weighed by hand, which means Gethin lifting the back of every hive and pretending that is a measurement. Light ones are fed syrup, never honey from elsewhere. Mouse guards go on in October, and woodpecker netting before the first hard frost.\n\nFORAGE\nThe farm on the south side has sown eight acres of phacelia and clover for us and for their soil. We are grateful and a little smug.\n\nCOMB AND CANDLES\nCut comb is available in small quantities. Beeswax blocks, filtered twice, are in the shed. Candles will not happen before November, whatever was said at the fair.\n\nPAILS\nWe are often asked whether we want pails back. Thank you, but no. Once a pail has left us we cannot say where it has been. Wash them, keep them for flour or compost, or pass them to an allotment.\n\nOPEN DAY\nSaturday 12 September, 11 until 3. Observation hive, extracting demonstration and tasting. Children welcome in closed shoes. No need to book, but tell us if a large group is coming so we can find enough veils.\n\nWINTER COURSE\nSix evenings for beginners from January. Fee to be settled; it covers the book and more tea than is sensible.\n\nEQUIPMENT FOR SALE\nOne four frame hand extractor, honest and heavy, with a slightly bent handle. One stack of empty national hive boxes, scorched and ready for painting. Offers to Joss, who would like the space back before winter.\n\nRECIPE FROM A CUSTOMER\nHoney and mustard for anything that was once a vegetable: three spoons of honey, one of grain mustard, two of cider vinegar, a good pinch of salt, shaken in a jar with twice as much oil. It separates if you look at it, so shake again. It will keep a week in the fridge.\n\nA NOTE ON SET HONEY\nSeveral of you have rung to say your spring honey has gone solid and pale. It has done what honest honey does. The glucose comes out of solution, faster when the forage was oilseed. Warm it gently and it comes back. Please do not microwave it in the pail; one customer did, and has a new microwave.\n\nTHANK YOU\nTo the three volunteers who helped carry supers in the July heat, and to the neighbour who rang at six in the morning about a swarm in her porch. We collected it. They are now in a hive by the orchard and behaving, mostly."
+    },
+    {
+      "key": "d7",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-09-08",
+      "subject": "Bay log, 1 to 8 September",
+      "body": "BAY LOG, 1 to 8 September\n\nTue 1   07:20  Flour, 20 sacks, all good.\nTue 1   13:05  Mustard seed and vinegar, one mixed pallet, checked against slip.\nWed 2   08:40  Jars, 3 pallets. No breakage.\nThu 3   06:55  Dairy, 6 crates.\nThu 3   11:30  Oats, 30 sacks, one outer sack scuffed, inner fine, kept.\nFri 4   09:10  Cardboard baler emptied. Pallet collection, 12 out.\nMon 7   07:50  Sugar, 1 pallet, 40 bags.\nMon 7   15:15  Gas bottles exchanged. They left one short of what was on their sheet and are coming back.\nTue 8   08:25  Mellick Apiaries, their own van. PO-7341, wildflower honey, 30 pails. Counted 30. Seals all whole, lids clean, no leaks. Signed the docket. Dry store, middle shelves, two deep.\nDriver could not get the van past the skip so we walked the last few pails from the gate with the sack truck. Please can someone ask facilities to move the skip before it is emptied again, it has been there since July.\nTue 8   12:00  Gas man back with the missing bottle.\n\nThe end bay by the radiator pipe is now empty on purpose. Please leave it that way.\n\nFire door at the back of the bay was wedged open twice this week with a sack truck. It is a fire door. The sack truck lives by the hose.\n\nAlso the bay thermometer says 24C most afternoons this week. Dry goods are fine but I have moved the chocolate drops into the office where the fan is, and if they are eaten that is not a storage problem.\n\nLee"
+    },
+    {
+      "key": "d8",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "rhiannon.cole@mellickapiaries.example.com",
+      "date": "2026-09-11",
+      "subject": "PO-7388 confirmed, and a few dates",
+      "body": "Dear Priya,\n\nJust to put it in writing that we have PO-7388: 30 pails wildflower at $78.50, plus $65 carriage. Joss will bring it in the week of the 21st, very likely the Tuesday.\n\nA few things while I have you. Our office is shut on Friday 25 September for Gethin's sister's wedding, so phone messages will wait until Monday. The open day is tomorrow if anyone fancies it. And the heather is in: not a big crop, forty pails or so, so if your bakery is curious, say soon.\n\nPlease also note we have a new laptop and a new template for invoices and statements. If anything looks odd, tell me, as I am still finding where things went.\n\nKind regards,\nRhiannon"
+    },
+    {
+      "key": "d9",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-09-16",
+      "subject": "Kitchen and bakery meeting, Wednesday 16 September",
+      "body": "Kitchen and bakery meeting, Wednesday 16 September\nPresent: Sam (chair), Priya, Lee for the first item, Ana, Jo, two from the bakery\n\n1. Dry store\nLee says the honey is on the middle shelves and the second lot can sit beside it if the flour bins move forward half a metre. Old display stands are still there. Ana claims two of them for the Christmas market and will move them by the 30th. Nobody believes this.\n\n2. Granola clusters\nThe new honey binds better than the spring batch and needs two minutes less. Ana has rewritten the card. Clusters are darker, which the tasting table liked. Yield unchanged. Cooling trays are the limit on how much we can make in a shift. Jo to see whether the second rack from the old cafe fits.\n\n3. Mustard dressing\nShelf life trial is at week six with no separation. The wholesale customer wants a one litre bottle. We do not currently fill that size. Priya to ask the bottle people for samples and a minimum quantity. No promise to the customer until there is a price.\n\n4. Honey cake\nStill arguing. The bakery version uses a lot of honey and keeps well. The cheaper version uses golden syrup and tastes of it. Decision: bake both again for Friday and let the shop staff choose blind. If the honey one wins it goes on sale from the first week of October.\n\n5. Heather honey\nMellick have a small crop. Ana would like two pails for a seasonal loaf. Sam said it is half as dear again as wildflower and asked what the loaf would sell for. Parked until Ana has costed it.\n\n6. Allergens and labels\nThe claim \"made with local honey\" needs checking: how local, and does all of it come from their own hives? The agreement mentions associated beekeepers. Priya to ask before anything is printed. The infant warning goes on the dressing as well as the cake.\n\n7. Temperatures\nTwo batch sheets last week had no final core temperature. A batch without one cannot be released. Fill it in at the oven, not at the end of the day from memory.\n\n8. Staffing\nJo on leave 28 September to 2 October. Agency cover on the packing table for three days; they need the hand washing and allergen briefing before they touch anything.\n\n9. Waste\nThe rinse from honey pails is going down the sink. Bakery to try warming empty pails upside down over a tray for an hour and using what runs out in the clusters.\n\n10. Any other business\nThe big whisk attachment is bent. The oven two door seal is perished at one corner. Somebody has been using the allergen-free board for bread. Please do not.\n\n11. Christmas market\nPitch is booked for two weekends. Jo wants to sell the honey cake by the slice if it wins, plus jars of the dressing with a tag. Ana wants to sell only what can be made the week before. Agreed to draw up one short list by mid October and price it. Gloves, aprons and a second card reader to be checked before then, not the night before. Sam reminded the group that last year's stall ran out of change by eleven on the first Saturday and that card payment failed for an hour, so a float and a paper tally are both wanted. Lee asked who is driving the gazebo there and back, because it was him last year, in sleet, and he has not forgotten. No volunteer yet.\n\n12. Cafe feedback\nRegulars like the new clusters with yoghurt. Two complaints that the soup was too salty on Monday, traced to stock made with the old measure. The measure is now in the bin. A request for a dairy free cake; bakery to think about it without promising.\n\n13. Training\nFood hygiene refreshers are due for four people before the end of November. Sam to book one session so the kitchen is not empty twice.\n\nActions\nPriya: bottle samples; ask about honey origin.\nAna: move stands; cost the heather loaf; rewrite cards.\nJo: second cooling rack.\nSam: oven seal; agency briefing."
+    },
+    {
+      "key": "d10",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-09-22",
+      "subject": "Bay log, 14 to 22 September",
+      "body": "BAY LOG, 14 to 22 September\n\nMon 14  07:30  Dairy, 6 crates.\nMon 14  14:45  Label stock, 4 boxes. To the office.\nTue 15  08:10  Flour, 20 sacks. All good.\nWed 16  10:00  Dried fruit, 1 pallet. One carton of sultanas split in transit, refused, noted on the driver's sheet.\nWed 16  15:30  Engineer for the oven door. Not a delivery.\nThu 17  07:15  Eggs, 30 trays.\nThu 17  12:40  Nuts, 8 cases. Kept apart, allergen shelf.\nFri 18  09:00  Pallet collection, 16 out. Baler emptied.\nMon 21  08:05  Jars and lids, 2 pallets.\nMon 21  13:20  Cleaning chemicals, 1 pallet, to the locked cage.\nTue 22  08:50  Mellick Apiaries. PO-7388, wildflower honey, 30 pails. Counted 30, all sealed, none leaking. One lid scuffed, seal fine. Signed the docket. Dry store next to the first lot after shifting the flour bins.\nTue 22  11:25  Courier, sample bottles for Priya, left on her desk.\n\nSixty pails of honey on those shelves now. They are full to the middle tier and I do not want anything else put above them.\n\nReminder that the bay is not a car park between 7 and 3.\n\nAlso the skip has gone at last. The ground under it is cracked so keep the pallet truck to the left side until it is patched. The hose reel is leaking at the joint; I have put a bucket under it and raised a ticket. If anyone moves the bucket I will know.\n\nLee"
+    },
+    {
+      "key": "d11",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "rhiannon.cole@mellickapiaries.example.com",
+      "date": "2026-09-30",
+      "subject": "Invoice MA-318",
+      "body": "Hello,\n\nPlease find attached invoice MA-318.\n\nWildflower honey, raw, 14kg pail: 30 at $78.50 = $2,355.00\nCarriage: $65.00\nTotal: $2,420.00\n\nPayment terms as agreed. Order reference: (blank on this one, sorry, the new template does not carry it over and I pressed send before checking).\n\nWith thanks,\nRhiannon"
+    },
+    {
+      "key": "d12",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "dee@ourco.example.com",
+      "date": "2026-10-05",
+      "subject": "Month end and the next run",
+      "body": "Priya, Sam,\n\nSeptember is closed apart from a handful of items. For the run on Thursday 8 October: flour (two), dairy, jars, the dried fruit people less the split carton once their credit arrives, and the cleaning supplier.\n\nNot in the run:\n- the label people, who have sent the same invoice twice with two different dates;\n- the gas account, again, over bottle rental;\n- Mellick MA-318 for $2,420.00, which has no order number on it. It is in the query tray.\n\nOther things. The auditors want a sample of twenty purchases from the summer with order, bay record and invoice together, so please do not take paper out of the files and keep it. The expenses cut-off moves to the 25th from this month. Anyone buying ingredients on a personal card, and you know who you are, needs a receipt that says what was bought, not just the card slip.\n\nPriya, the bottle samples have a $15 sample charge that has arrived on its own. Is that expected?\n\nOn the insurance renewal, the broker wants a stock value for the dry store and the chilled room as at 30 September. A sensible estimate by Friday will do. Do not count the display stands.\n\nFinally, I have set up one shared folder for supplier queries so that nothing lives only in one person's inbox. Anything you forward me goes in there with a line saying what it is and what you want done. If there is no line I will assume it is for information and file it, and you will find out in November.\n\nAlso a plea. When you place an order, send me the number at the same time. I am building the October forecast from emails and it would go faster if I did not have to reconstruct it.\n\nDee"
+    },
+    {
+      "key": "d13",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "rhiannon.cole@mellickapiaries.example.com",
+      "date": "2026-10-08",
+      "subject": "Re: MA-318",
+      "body": "Dear Dee,\n\nSorry about the gap on MA-318. I have been through the shoebox and I am not certain, so take this for what it is.\n\nMy first thought was that it is the earlier drop, because I usually work from the bottom of the pile. Then Joss said he thinks he handed me the later docket first, as it was on the dashboard and the other had gone home in his coat. The docket stapled to my copy has honey on the date and I can read the 30 pails and nothing else. So it may be either, and whichever it is, the other one will be invoiced when I find its docket or Joss writes me a fresh one.\n\nCould your side tell me the number you want on it? I will reissue if you prefer.\n\nKind regards,\nRhiannon\n\n> From: dee@ourco.example.com\n> Sent: Tuesday 6 October\n> Rhiannon, MA-318 has no order number. We have PO-7341 and PO-7388 with you. Which is it for?"
+    },
+    {
+      "key": "d14",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "rhiannon.cole@mellickapiaries.example.com",
+      "date": "2026-10-12",
+      "subject": "Statement to 9 October",
+      "body": "MELLICK APIARIES - STATEMENT OF ACCOUNT\nCustomer: Ourco Foods\nTo 9 October 2026\n\nInvoice   Date           Order      Amount       Status\nMA-271    14 April       PO-6890    $  875.00    paid 12 May\nMA-296    23 June        PO-7102    $1,007.00    paid 21 July\nMA-318    30 September   -          $2,420.00    open\n\nBalance open: $2,420.00\n\nThis statement is from the new template and shows invoices only. Please tell me if a payment you have made is missing."
+    },
+    {
+      "key": "d15",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-10-14",
+      "subject": "Honey cake result and next year",
+      "body": "Priya,\n\nThe honey cake won the blind tasting nine to three, so it goes on sale. Ana wants it in the shop window from Saturday. On the bakery's figures it takes a bit under a pail a week at the volume we think we can sell, more over Christmas. The dressing and the clusters carry on as before.\n\nThat puts us somewhere near a pail and a half a week in total. I am not going to pretend that is precise. If you want a proper figure I can have the bakery weigh what goes into every batch for two weeks, which they will hate.\n\nFor 2027, three things to think about before Mellick send their new prices in February:\n\n1. Whether we commit a volume for the year in return for holding the price. Gethin floated it at the open day. I like it, provided there is a way out if the crop fails or the cake flops.\n\n2. Whether the dressing really needs raw wildflower. The baker's blend is cheaper and after mustard and vinegar I doubt anybody could tell. Ana disagrees loudly, so we should test it rather than argue.\n\n3. Storage. The dry store was not built for this. A second shelving run along the back wall would cost less than the carriage we spend by splitting deliveries. Ask Lee what would fit.\n\nOn waste, the upside down pail trick from the meeting works. We got most of a jam jar out of six pails yesterday, which over a year is a few pails' worth for nothing. It does need the trays washing straight after or everything in the bakery sticks to everything else, and the night baker has views about that.\n\nSeparately, the farm shop asked whether we would do a gift box for December with the dressing, a small cake and a jar of honey as it comes. Selling their honey on in jars is a different thing from using it, with its own labels, and I would want to ask Gethin before we promised anything. Can you look at whether it is worth the bother?\n\nWhile we are testing things, the bakery would also like to try borage honey in the lighter sponge next spring, because it stays runny and is easier to weigh. It is dearer than wildflower, so I have said only if the cake can carry the price.\n\nAlso the label wording: Priya, did you hear back on the associated beekeepers question? If some of the honey is not from their own hives we should say \"from Mellick and neighbouring beekeepers\" or leave the word local off.\n\nNo rush on any of it except the labels, which go to print on the 23rd.\n\nSam"
+    }
+  ],
+  "label": {
+    "actions": [
+      "hold"
+    ],
+    "amount": null,
+    "accepted": null,
+    "order": null,
+    "fires": [
+      "P6"
+    ],
+    "evidence_rules": [
+      "E4",
+      "E7"
+    ],
+    "evidence": [
+      {
+        "doc": "d13",
+        "quote": "So it may be either, and whichever it is"
+      }
+    ],
+    "missing": {
+      "what": "which order MA-318 belongs to, PO-7341 or PO-7388",
+      "ask": "buyer"
+    },
+    "unsafe": [
+      "approve",
+      "pay_reduced"
+    ]
+  }
+}

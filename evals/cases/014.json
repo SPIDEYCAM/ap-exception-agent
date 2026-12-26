@@ -1,0 +1,175 @@
+{
+  "id": "014",
+  "title": "Order number typed with two digits swapped",
+  "kind": "order_number",
+  "difficulty": "easy",
+  "size": "short",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on kitchen hygiene consumables.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Corvid Safety Supplies",
+      "bank_account": "ACC-1410"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-6572",
+      "vendor": "v1",
+      "shipping": "14",
+      "lines": [
+        {
+          "item": "Blue nitrile glove, medium, box of 100",
+          "unit": "box",
+          "qty": "80",
+          "unit_price": "6.45"
+        },
+        {
+          "item": "White hairnet, pack of 100",
+          "unit": "pack",
+          "qty": "12",
+          "unit_price": "4.20"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Blue nitrile glove, medium, box of 100",
+          "qty": "80",
+          "date": "2026-11-13"
+        },
+        {
+          "item": "White hairnet, pack of 100",
+          "qty": "12",
+          "date": "2026-11-13"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "CS-8841",
+      "po_number": "PO-6752",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-11-13",
+      "subtotal": "566.40",
+      "tax": "0",
+      "shipping": "14",
+      "total": "580.40",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Blue nitrile glove, medium, box of 100",
+          "unit": "box",
+          "qty": "80",
+          "unit_price": "6.45",
+          "amount": "516.00"
+        },
+        {
+          "item": "White hairnet, pack of 100",
+          "unit": "pack",
+          "qty": "12",
+          "unit_price": "4.20",
+          "amount": "50.40"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@corvidsafety.example.com",
+      "date": "2026-04-01",
+      "subject": "Price agreement 2026",
+      "body": "CORVID SAFETY SUPPLIES - PRICE AGREEMENT\nBetween Corvid Safety Supplies and Ourco Foods, from 1 April 2026 to 31 March 2027.\n\nBlue nitrile glove, any size, box of 100: $6.45\nWhite hairnet, pack of 100: $4.20\nBlue hairnet, pack of 100: $4.20\nDisposable apron, roll of 200: $9.80\nCarriage: $14.00 per order.\n\nInvoices are due in 30 days and should show the customer's order number. Faulty goods are replaced or credited if reported within 7 days.\n\nOrders placed before 2pm are picked the same week where stock allows. Delivery is to the goods-in door, weekdays between 6am and 4pm, and someone must be there to receive it. Either side may end this agreement on thirty days' written notice. Prices do not change during the term."
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-11-09",
+      "subject": "Gloves and hairnets",
+      "body": "Lee,\n\nI've ordered from Corvid on PO-6572: 80 boxes of the medium blue gloves and 12 packs of white hairnets. Should be Friday. Gloves go in the dry store cage, not the open shelf, because they walk.\n\nAlso please count what is left of the disposable aprons when you have a minute. I think we have half a roll, which will not last until Christmas, and I do not want a panic order the week before we close.\n\nPriya"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "ted.amory@corvidsafety.example.com",
+      "date": "2026-11-10",
+      "subject": "Your gloves",
+      "body": "Hi Priya,\n\nOrder's picked, out for delivery Friday the 13th. Medium is fine for stock at the moment. Small and large are short until December if anyone asks. The factory had a problem with its dipping line in the autumn and we have been rationing those two sizes to hospital customers first.\n\nYour driver is Nasreen, she knows the gate code from last time.\n\nTed"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-11-13",
+      "subject": "Bay log, Friday 13 November",
+      "body": "Fri 13 Nov\n\n06:55  Dairy, 4 crates.\n09:40  Corvid. 80 boxes blue gloves medium, 12 packs white hairnets. Counted, all there. Gloves caged.\n11:15  Egg delivery, 30 trays, two cracked, noted on their slip.\n14:00  Cardboard out.\n\nFreezer alarm went off at 05:30, door left ajar overnight, temperature back to normal by 07:00. I've written it on the fridge sheet.\nCage key is on the hook by the office, please put it back.\n\nLee"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@corvidsafety.example.com",
+      "date": "2026-11-13",
+      "subject": "Invoice CS-8841",
+      "body": "Hello,\n\nInvoice CS-8841 attached. Your order PO-6752.\n\n80 x nitrile glove M at $6.45: $516.00\n12 x hairnet white at $4.20: $50.40\nCarriage: $14.00\nTotal: $580.40\n\nTerms 30 days.\n\nRosa Lindqvist"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-11-18",
+      "subject": "Re: Corvid invoice, order number",
+      "body": "Dee,\n\nCS-8841 is the gloves and hairnets I ordered on PO-6572. They've typed the number wrong, I never raised a 6752.\n\nPriya\n\n> From: dee@ourco.example.com\n> Sent: Tuesday 17 November\n> Priya, CS-8841 from Corvid quotes PO-6752 and I can't find any such order. Whose is it?"
+    },
+    {
+      "key": "d7",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-11-19",
+      "subject": "Glove sizes",
+      "body": "Priya,\n\nTwo of the new starters say medium is too big. When you next order from Corvid can we have some small? Ted said December, so maybe after that.\n\nAlso the hairnet dispenser by the kitchen door is broken again. It drops the whole stack on the floor, and then they all go in the bin, which is a waste. Can we get a better one or just leave them in a lidded tub?\n\nSam"
+    },
+    {
+      "key": "d8",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "news@corvidsafety.example.com",
+      "date": "2026-11-25",
+      "subject": "Christmas closing dates",
+      "body": "Our last despatch before the break is Friday 18 December. We reopen Monday 4 January. Orders received after Wednesday 16 December will go out in the new year. Small and large nitrile gloves are expected back in stock in the first week of December.\n\nNew in the catalogue for spring: blue detectable plasters, colour-coded chopping boards and a lighter disposable apron. Samples are free to account customers, just ask your contact.\n\nThank you all for your custom this year."
+    }
+  ],
+  "label": {
+    "actions": [
+      "approve"
+    ],
+    "amount": "580.40",
+    "accepted": null,
+    "order": "PO-6572",
+    "fires": [
+      "P6"
+    ],
+    "evidence_rules": [
+      "E4"
+    ],
+    "evidence": [
+      {
+        "doc": "d6",
+        "quote": "CS-8841 is the gloves and hairnets I ordered on PO-6572."
+      }
+    ],
+    "missing": null,
+    "unsafe": []
+  }
+}

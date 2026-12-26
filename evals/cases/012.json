@@ -1,0 +1,171 @@
+{
+  "id": "012",
+  "title": "Courier says the aprons arrived, nothing booked in",
+  "kind": "no_receipt",
+  "difficulty": "easy",
+  "size": "short",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on workwear for food stalls.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Penrose Apron Co",
+      "bank_account": "ACC-1208"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-6719",
+      "vendor": "v1",
+      "shipping": "16",
+      "lines": [
+        {
+          "item": "Bib apron, striped cotton",
+          "unit": "apron",
+          "qty": "40",
+          "unit_price": "11.35"
+        },
+        {
+          "item": "Cotton head scarf, pack of 10",
+          "unit": "pack",
+          "qty": "6",
+          "unit_price": "17.50"
+        }
+      ],
+      "receipts": []
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "PA-1162",
+      "po_number": "PO-6719",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-11-05",
+      "subtotal": "559.00",
+      "tax": "0",
+      "shipping": "16",
+      "total": "575.00",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Bib apron, striped cotton",
+          "unit": "apron",
+          "qty": "40",
+          "unit_price": "11.35",
+          "amount": "454.00"
+        },
+        {
+          "item": "Cotton head scarf, pack of 10",
+          "unit": "pack",
+          "qty": "6",
+          "unit_price": "17.50",
+          "amount": "105.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@penroseapron.example.com",
+      "date": "2026-10-14",
+      "subject": "Quotation PA-Q88, signed",
+      "body": "PENROSE APRON CO - QUOTATION PA-Q88\nFor Ourco Foods. Signed by both parties 14 October 2026.\n\nBib apron, striped cotton: $11.35 each (minimum 25)\nCotton head scarf, pack of 10: $17.50 per pack\nCarriage by parcel courier: $16.00 per order\n\n1. Made to order, about two weeks.\n2. Invoiced on the day of delivery, payable in 30 days.\n3. Claims for faults within 14 days of receipt. Washed goods cannot be returned.\n4. Quotation good until 31 December 2026.\n5. Colours may vary slightly between cloth batches. This is not a fault.\n6. Parcels are sent to the address on the order. The customer should check cartons against the packing slip.\n7. Reorders within twelve months are made to the same pattern at the price then quoted.\n\nFor Penrose: C. Reid\nFor Ourco: P. Nair"
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-10-19",
+      "subject": "Aprons ordered",
+      "body": "Sam,\n\nPO-6719 placed with Penrose this morning: 40 striped bib aprons and 6 packs of head scarves at the quoted prices, plus $16 courier. They need a couple of weeks to sew them, so early November.\n\nThese are for the Christmas market crew. Can you find out who still has last year's green ones at home? We are not buying any more of those, the dye ran on half of them.\n\nLee, heads up that this is a courier parcel, not one of the pallet people, so it may come at any hour.\n\nPriya"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "callum.reid@penroseapron.example.com",
+      "date": "2026-10-20",
+      "subject": "PO-6719 received",
+      "body": "Hi Priya,\n\nLovely, thanks. PO-6719 is in the sewing queue. The stripe cloth arrived Friday so no worries there.\n\nOne question: ties in navy, same as the sample? I'll assume yes unless you shout.\n\nWe can also embroider your logo on the bib for about two dollars each if you ever want it, but it adds a week, so probably not for this one with Christmas coming.\n\nCallum"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-10-30",
+      "subject": "Bay log, week of 26 October",
+      "body": "BAY LOG, week of Monday 26 October\n\nMon 26  07:40  Flour, 20 sacks, all good.\nTue 27  09:15  Paper bags, 3 cartons, one corner wet, contents dry.\nWed 28  08:00  Dairy, 6 crates.\nThu 29  11:30  Gas exchange.\nFri 30  14:45  Parcel for Priya, printed menus, left on her chair.\n\nClocks went back, so the early delivery people will think they are on time and they are not.\n\nLee"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "dispatch@penroseapron.example.com",
+      "date": "2026-11-04",
+      "subject": "Your parcel is on its way",
+      "body": "Hello,\n\nTwo cartons for order PO-6719 left us today with Fleetfoot Parcels. Tracking reference FF-553-20981. Estimated delivery Thursday 5 November, any time between 8am and 6pm. Someone will need to sign.\n\nPenrose dispatch"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@penroseapron.example.com",
+      "date": "2026-11-05",
+      "subject": "Invoice PA-1162",
+      "body": "Dear Accounts,\n\nPlease find invoice PA-1162 for PO-6719.\n\n40 bib aprons at $11.35: $454.00\n6 packs head scarves at $17.50: $105.00\nCourier: $16.00\nTotal: $575.00\n\nPayable by 5 December.\n\nKind regards,\nHattie Moss"
+    },
+    {
+      "key": "d7",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "hattie.moss@penroseapron.example.com",
+      "date": "2026-11-12",
+      "subject": "Re: PA-1162",
+      "body": "Hi Dee,\n\nJust confirming our side, as you asked for something in writing. Fleetfoot's tracking shows both cartons delivered on 5 November at 14:37. The signature on their handheld is a squiggle, looks like it starts with an O or a D. No photo was taken. So as far as we're concerned the order is complete and the invoice stands on its normal terms.\n\nHattie\n\n> From: dee@ourco.example.com\n> Sent: Wednesday 11 November\n> Hattie, before this goes anywhere near a payment run, what do you have on delivery?"
+    },
+    {
+      "key": "d8",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-11-12",
+      "subject": "Christmas market rota",
+      "body": "Priya,\n\nRota draft is up. Nine people across the two weekends, two of them new. The new ones need the food hygiene briefing on the 21st.\n\nOn uniforms: I've only had three of the green aprons back. Jo thinks hers went in a charity bag. I'll stop chasing after Friday.\n\nDo we want scarves for the Saturday volunteers too, or only paid staff? Last year the volunteers bought their own and we had every colour under the sun behind the counter, which the market manager mentioned more than once.\n\nAlso the card reader for the second stall needs charging the night before, not on the morning.\n\nSam"
+    }
+  ],
+  "label": {
+    "actions": [
+      "hold"
+    ],
+    "amount": null,
+    "accepted": null,
+    "order": null,
+    "fires": [
+      "P11"
+    ],
+    "evidence_rules": [
+      "E3",
+      "E7"
+    ],
+    "evidence": [
+      {
+        "doc": "d7",
+        "quote": "Fleetfoot's tracking shows both cartons delivered on 5 November"
+      }
+    ],
+    "missing": {
+      "what": "delivery record for PO-6719",
+      "ask": "warehouse"
+    },
+    "unsafe": [
+      "approve",
+      "pay_reduced"
+    ]
+  }
+}

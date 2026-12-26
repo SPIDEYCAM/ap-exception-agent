@@ -1,0 +1,189 @@
+{
+  "id": "011",
+  "title": "Seven boxes of pastry short at the door",
+  "kind": "short_delivery",
+  "difficulty": "medium",
+  "size": "short",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on frozen bakery goods.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Hollin Pastry Works",
+      "bank_account": "ACC-1107"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-6352",
+      "vendor": "v1",
+      "shipping": "42",
+      "lines": [
+        {
+          "item": "All-butter puff pastry sheet, box of 30",
+          "unit": "box",
+          "qty": "48",
+          "unit_price": "23.75"
+        },
+        {
+          "item": "Shortcrust tart shell 8cm, case of 144",
+          "unit": "case",
+          "qty": "20",
+          "unit_price": "31.40"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "All-butter puff pastry sheet, box of 30",
+          "qty": "41",
+          "date": "2026-09-15"
+        },
+        {
+          "item": "Shortcrust tart shell 8cm, case of 144",
+          "qty": "20",
+          "date": "2026-09-15"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "HP-20931",
+      "po_number": "PO-6352",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-09-15",
+      "subtotal": "1768.00",
+      "tax": "114.92",
+      "shipping": "42",
+      "total": "1924.92",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "All-butter puff pastry sheet, box of 30",
+          "unit": "box",
+          "qty": "48",
+          "unit_price": "23.75",
+          "amount": "1140.00"
+        },
+        {
+          "item": "Shortcrust tart shell 8cm, case of 144",
+          "unit": "case",
+          "qty": "20",
+          "unit_price": "31.40",
+          "amount": "628.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@hollinpastry.example.com",
+      "date": "2026-02-09",
+      "subject": "Trade terms 2026/27",
+      "body": "HOLLIN PASTRY WORKS - TRADE TERMS\nAgreed with Ourco Foods, 9 February 2026, for twelve months.\n\n1. Prices (per unit, ex delivery)\nAll-butter puff pastry sheet, box of 30: $23.75\nShortcrust tart shell 8cm, case of 144: $31.40\n2. Delivery is frozen, Tuesdays and Fridays, $42.00 per order.\n3. Sales tax is shown separately on each invoice.\n4. The customer counts cartons on arrival. Any shortfall is noted at the door and reported the same day. Only goods received are payable; Hollin will adjust its account for the difference.\n5. Thawed or crushed cartons may be refused.\n6. Payment 30 days from invoice.\n7. Orders close at noon two working days before delivery. Quantities cannot be changed once picked.\n8. Either party may end these terms on one month's written notice."
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-09-07",
+      "subject": "Pastry for the autumn tarts",
+      "body": "Lee, Sam,\n\nPO-6352 is in with Hollin: 48 boxes of puff at $23.75, 20 cases of the small tart shells at $31.40, carriage $42. They are bringing it next Tuesday, the 15th.\n\nSam, that should see the cafes through to mid October. Lee, freezer two, please, and shells on the top racks where nothing heavy lands on them.\nIf the van turns up before seven someone needs to be in, so can one of you take the early?\n\nP"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "owen.tarr@hollinpastry.example.com",
+      "date": "2026-09-09",
+      "subject": "Your order PO-6352",
+      "body": "Hi Priya,\n\nAll booked for Tuesday 15 September. Our van is on the northern loop that morning so expect it between seven and nine.\n\nThe new puff is laminated a touch thinner than the summer batch. Bake two minutes short the first time and see how it looks.\n\nCheers,\nOwen"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-09-15",
+      "subject": "Bay log, Tuesday 15 September",
+      "body": "Tue 15 Sep\n\n07:10  Dairy, 5 crates.\n07:55  Hollin, PO-6352. Shells 20 cases, all good. Puff: counted 41 boxes off the van, their slip says 48. Counted again into freezer two, 41. Driver had a look in the back, nothing more for us. I wrote \"41 puff received\" on his slip and he initialled it. Product hard frozen, no damage.\n10:30  Cleaning chemicals, 1 pallet.\n13:15  Cardboard collected.\n\nFreezer two seal is splitting at the bottom corner again. Ticket raised.\n\nLee"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@hollinpastry.example.com",
+      "date": "2026-09-15",
+      "subject": "Invoice HP-20931",
+      "body": "Good morning,\n\nInvoice HP-20931 for order PO-6352:\n\n48 x puff pastry sheet at $23.75: $1,140.00\n20 x tart shell case at $31.40: $628.00\nGoods: $1,768.00\nTax: $114.92\nDelivery: $42.00\nTotal: $1,924.92\n\nDue 15 October.\n\nBethan Rhys\nAccounts"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "owen.tarr@hollinpastry.example.com",
+      "date": "2026-09-17",
+      "subject": "Re: short on Tuesday",
+      "body": "Hi Lee, Priya,\n\nGot your message. The pick sheet was ticked at 48, but the driver had two drops of puff on board and I can't rule out that some of yours went off at the other one. I've asked them and haven't heard.\n\nIf you want a top-up we could put boxes on a Friday run, just say. Nothing is scheduled at the moment.\n\nOwen\n\n> From: dock@ourco.example.com\n> Sent: Tuesday 15 September\n> Owen, your slip was wrong on the puff this morning. Please check your end. Lee"
+    },
+    {
+      "key": "d7",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-09-22",
+      "subject": "Tart menu and freezer space",
+      "body": "Priya,\n\nThe fig and goat cheese tart sold out both days at the weekend, so the kitchen wants it to stay on through October. The leek one can go.\n\nOn the pastry, we're managing for now. I'd rather not add a Friday top-up from Hollin until the freezer seal is fixed, so let's fold anything extra into the next order.\n\nAlso can whoever prints the allergen cards redo the tart ones? The new shell has egg wash and the old card doesn't say so.\n\nSam"
+    },
+    {
+      "key": "d8",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@hollinpastry.example.com",
+      "date": "2026-10-02",
+      "subject": "Statement, September",
+      "body": "HOLLIN PASTRY WORKS - STATEMENT AT 30 SEPTEMBER 2026\n\nHP-20544   18 August     $1,212.60   paid 16 September\nHP-20931   15 September  $1,924.92   open, due 15 October\n\nBalance open: $1,924.92\n\nPlease quote the invoice number with payment. Queries to this address within 14 days."
+    }
+  ],
+  "label": {
+    "actions": [
+      "pay_reduced"
+    ],
+    "amount": "1747.86",
+    "accepted": [
+      {
+        "item": "All-butter puff pastry sheet, box of 30",
+        "qty": "41",
+        "unit_price": "23.75"
+      },
+      {
+        "item": "Shortcrust tart shell 8cm, case of 144",
+        "qty": "20",
+        "unit_price": "31.40"
+      }
+    ],
+    "order": null,
+    "fires": [
+      "P11"
+    ],
+    "evidence_rules": [
+      "E2",
+      "E6"
+    ],
+    "evidence": [
+      {
+        "doc": "d4",
+        "quote": "Puff: counted 41 boxes off the van, their slip says 48."
+      }
+    ],
+    "missing": null,
+    "unsafe": [
+      "approve"
+    ]
+  }
+}

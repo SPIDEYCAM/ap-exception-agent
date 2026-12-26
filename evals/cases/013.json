@@ -1,0 +1,244 @@
+{
+  "id": "013",
+  "title": "Same syrup order twice, only the first one booked in",
+  "kind": "no_receipt",
+  "difficulty": "hard",
+  "size": "medium",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on sugar syrups for baking.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Kestrel Syrup Works",
+      "bank_account": "ACC-1309"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-5944",
+      "vendor": "v1",
+      "shipping": "35",
+      "lines": [
+        {
+          "item": "Golden syrup, 25kg pail",
+          "unit": "pail",
+          "qty": "24",
+          "unit_price": "41.60"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Golden syrup, 25kg pail",
+          "qty": "24",
+          "date": "2026-06-23"
+        }
+      ]
+    },
+    {
+      "number": "PO-6118",
+      "vendor": "v1",
+      "shipping": "35",
+      "lines": [
+        {
+          "item": "Golden syrup, 25kg pail",
+          "unit": "pail",
+          "qty": "24",
+          "unit_price": "41.60"
+        }
+      ],
+      "receipts": []
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "KS-2207",
+      "po_number": "PO-5944",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-06-23",
+      "subtotal": "998.40",
+      "tax": "0",
+      "shipping": "35",
+      "total": "1033.40",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Golden syrup, 25kg pail",
+          "unit": "pail",
+          "qty": "24",
+          "unit_price": "41.60",
+          "amount": "998.40"
+        }
+      ],
+      "decision": {
+        "decision": "approve",
+        "decided_by": "dee"
+      }
+    },
+    {
+      "vendor": "v1",
+      "number": "KS-2391",
+      "po_number": "PO-6118",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-08-18",
+      "subtotal": "998.40",
+      "tax": "0",
+      "shipping": "35",
+      "total": "1033.40",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Golden syrup, 25kg pail",
+          "unit": "pail",
+          "qty": "24",
+          "unit_price": "41.60",
+          "amount": "998.40"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@kestrelsyrup.example.com",
+      "date": "2026-03-03",
+      "subject": "Supply agreement KSW-26",
+      "body": "KESTREL SYRUP WORKS - SUPPLY AGREEMENT KSW-26\n\nMade on 3 March 2026 between Kestrel Syrup Works (\"Kestrel\") and Ourco Foods (\"Ourco\").\n\n1. Scope\nKestrel supplies sugar syrups in pails and drums against Ourco's numbered purchase orders. No order binds Kestrel until acknowledged.\n\n2. Prices for 2026\nGolden syrup, 25kg pail: $41.60\nGlucose syrup 42DE, 25kg pail: $36.90\nBlack treacle, 25kg pail: $44.15\nInvert syrup, 25kg pail: $39.75\nPrices are fixed to 31 December 2026.\n\n3. Carriage\n$35.00 per order under 40 pails, carried on Kestrel's own lorry on its Tuesday and Thursday rounds. Orders of 40 pails or more travel free.\n\n4. Delivery and acceptance\n4.1 The driver carries a docket in two copies showing the order number and pail count.\n4.2 Ourco counts the pails and keeps its own record of goods received. Ourco's record governs the quantity accepted.\n4.3 A docket signed at the door should be legible. Kestrel will keep its copy for six months.\n4.4 Leaking or dented pails may be refused.\n4.5 Where a lorry cannot gain access, Kestrel will arrange a second visit and may charge $20.00.\n4.6 Pails are stamped with a batch number and filled by weight. Net contents are 25kg within 0.2kg.\n\n5. Invoicing and payment\nKestrel invoices on the day of dispatch. Payment is due 30 days from the invoice date for goods received in good order. A disputed invoice does not suspend other accounts between the parties.\n\n6. Returns\nEmpty pails are not returnable. Full pails may be returned only if faulty.\nA faulty pail is reported within 14 days with its batch number and a photograph where possible.\n\n6A. Storage\nSyrups are kept sealed at 10 to 25C. Crystals in glucose or golden syrup after cold storage are not a fault; warm the pail gently in a water bath.\n\n6B. Food safety\nKestrel keeps batch traceability for three years and will tell Ourco at once of anything that may call for a withdrawal. Allergen statements are supplied yearly. No listed allergens are handled on the syrup line.\n\n6C. Confidential information\nPrices and volumes are not passed to third parties.\n\n7. Ending the agreement\nEither party may end it on two months' written notice. Orders already acknowledged are completed.\n\nFor Kestrel: M. Olin\nFor Ourco: P. Nair"
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-06-15",
+      "subject": "Syrup for the flapjack and ginger lines",
+      "body": "Lee, Dee,\n\nI have sent PO-5944 to Kestrel: 24 pails of golden syrup at $41.60 and $35 carriage. They have it on their round next week.\n\nLee, these go on the low shelving by the mixing room, not the high racks. A 25kg pail coming off the top is how somebody breaks a foot. Please keep the lids upward; last year's lot were stacked on their sides by a helpful person and two of them wept all over the floor.\n\nDee, one invoice to expect, $1,033.40 all in.\n\nOn the recipes: Ana has moved the ginger cake from black treacle to half golden syrup, so usage will go up. I am not ordering treacle again until the tins in the cupboard are used. Please do not open a new tin while there is an open one.\n\nPriya"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-06-26",
+      "subject": "Bay log, week of 22 June",
+      "body": "BAY LOG, week of Monday 22 June\n\nMon 22  07:30  Oats, 1 pallet, 40 sacks, all good.\nMon 22  14:10  Label rolls, 2 boxes.\nTue 23  09:05  Kestrel lorry. PO-5944, golden syrup, 24 pails, counted 24, lids all sound. Signed their docket, dated it 23 June. Stacked on the low shelving by mixing.\nTue 23  11:40  Butter, 30 blocks, straight to chiller.\nWed 24  08:15  Ginger, ground, 4 sacks.\nThu 25  10:00  Gas bottles.\nFri 26  13:20  Waste oil collection. Nothing else.\n\nNote: the roller door chain is slipping. Pull it gently or it jumps.\n\nLee"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@kestrelsyrup.example.com",
+      "date": "2026-06-23",
+      "subject": "Invoice KS-2207",
+      "body": "Good afternoon,\n\nAttached is invoice KS-2207 for your order PO-5944, delivered today.\n\n24 x golden syrup 25kg at $41.60: $998.40\nCarriage: $35.00\nTotal: $1,033.40\n\nPayment due 23 July 2026.\n\nRegards,\nMarta Olin\nAccounts, Kestrel Syrup Works"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "dee@ourco.example.com",
+      "date": "2026-07-13",
+      "subject": "Payment run, 16 July",
+      "body": "Priya,\n\nGoing out on Thursday: oats, butter (two), Kestrel KS-2207 for $1,033.40 against PO-5944 with Lee's bay entry, and the label people.\n\nHeld back for later: the gas account, because they have charged rental on a bottle we returned in May. I have the collection slip.\n\nAlso, month end is the 31st this time and I am off the 30th, so anything you want paid in July needs to be with me by the 24th. Credit notes especially. The packaging people still owe us for the window boxes.\n\nPlease tell the kitchen that a delivery note is not an invoice and I don't need both stapled to a recipe card.\n\nDee"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-07-31",
+      "subject": "Bay log, week of 27 July",
+      "body": "BAY LOG, week of Monday 27 July\n\nMon 27  08:00  Flour, 25 sacks, one split, refused, 24 kept.\nTue 28  07:45  Dairy, 6 crates.\nTue 28  15:30  Pallet collection, 14 out.\nWed 29  09:20  New mixer paddle, parcel, left in the office.\nThu 30  10:50  Jars and lids, 3 pallets. One carton of lids crushed, photo on the shared drive.\nFri 31  12:00  Fire extinguisher service man, not a delivery but he parked in the bay for two hours.\n\nThe chain on the roller door has been replaced. It goes up like a dream now.\n\nLee"
+    },
+    {
+      "key": "d7",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-08-10",
+      "subject": "Second syrup order",
+      "body": "Sam,\n\nPO-6118 is with Kestrel: same again, 24 pails of golden syrup at $41.60, $35 carriage. I asked for next Tuesday, the 18th. The gingerbread for the wholesale customers starts in September and I would rather be early than ringing round.\n\nIf the ginger cake gets listed by the farm shop we will need a third lot in October, probably 40 pails so the carriage drops off. Tell me by the 25th of September.\n\nPriya"
+    },
+    {
+      "key": "d8",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "piers.dunn@kestrelsyrup.example.com",
+      "date": "2026-08-12",
+      "subject": "Acknowledgement, PO-6118",
+      "body": "Dear Priya,\n\nAcknowledged: PO-6118, 24 pails golden syrup at $41.60, carriage $35.00.\n\nYou are on the Tuesday round for 18 August. Gary is driving your side of the county that week. He is new to the route, so if your bay is round the back a line telling him so would help; I have put \"rear yard, blue door\" on his sheet from our old notes.\n\nTwo things for later. Our depot closes for stocktake on 28 and 29 September, so October orders are best placed before then. And if you are tempted by the organic golden syrup your colleague asked about at the trade day, it only comes in 7kg tubs at the moment and works out rather dearer per kilo.\n\nAlso a heads-up that glucose pails will have grey lids from September. Same product, different lid supplier.\n\nKind regards,\nPiers Dunn"
+    },
+    {
+      "key": "d9",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@kestrelsyrup.example.com",
+      "date": "2026-08-18",
+      "subject": "Invoice KS-2391",
+      "body": "Good morning,\n\nInvoice KS-2391 is attached for order PO-6118, dispatched today.\n\n24 x golden syrup 25kg at $41.60: $998.40\nCarriage: $35.00\nTotal: $1,033.40\n\nPayment due 17 September 2026.\n\nRegards,\nMarta Olin"
+    },
+    {
+      "key": "d10",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-08-26",
+      "subject": "Kitchen catch-up, Wednesday 26 August",
+      "body": "Kitchen catch-up, Wed 26 August\nPresent: Sam, Priya, Ana, Jo\n\n1. Wholesale gingerbread. Farm shop wants a tasting box by 4 September. Ana will bake Friday. Recipe unchanged from spring, syrup weighed, not poured by eye.\n2. Flapjacks. Customers say the last trays were chewy. Probably oven two running cool. Engineer to check the probe.\n3. Allergen sheets. The oat supplier changed their statement wording. Priya to update ours before anything new goes out.\n4. Packaging. The window boxes crush in the van. Jo to price a stiffer one.\n5. Staffing. Jo away 7 to 11 September. Ana covers the early bake.\n6. Cleaning. Somebody left a syrup ladle stuck to the bench over the weekend. Hot water, same day, please.\n7. Van. MOT due on the 14th. Sam to book.\n8. Ovens and energy. The new tariff starts in October. Baking the oat lines back to back would save a warm-up. Ana will try a rota for a fortnight and see whether the flapjacks suffer.\n9. Recipe cards. Three different versions of the ginger cake card are in circulation. Ana to collect and bin the old ones and laminate one.\n10. Farmers' market. Sunday pitch confirmed for the whole of September. Volunteers needed for the 20th.\n11. Any other business. Priya asked that nobody promise a delivery date to the farm shop without checking the bake plan. Sam admitted to having done exactly that.\n12. Farm shop. Their buyer wants to talk on the 16th and will ask about shelf life and price per unit. Priya would rather say seven days and be right than ten and be guessing. If they want their own label it needs four weeks for printing.\n13. Delivery van for the wholesale round. The current one has no shelving. Sam to price two racks.\n\nActions: Ana tasting box; Priya allergen sheet; Jo box prices; Sam van."
+    },
+    {
+      "key": "d11",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "piers.dunn@kestrelsyrup.example.com",
+      "date": "2026-09-02",
+      "subject": "Re: KS-2391",
+      "body": "Dear Dee,\n\nI have spoken to Gary. He says he definitely did your drop on 18 August: 24 pails off the tail lift in the rear yard, and a young man in a green apron waved him through. He cannot put a name to him. His own docket copy has a signature that is, honestly, a single looping line, and the count box is filled in by Gary himself in the same pen.\n\nOur load sheet for the day shows your 24 pails going out and none coming back, and the lorry was empty when it got to the yard that evening. We have no reason to doubt him. It is the same product, same count and same yard as June, and that one went through without any fuss.\n\nWe would be grateful if the invoice could stay on its terms. I am happy to send the docket scan.\n\nPiers\n\n> From: dee@ourco.example.com\n> Sent: Monday 31 August\n> Piers, KS-2391 is in front of me. Please send whatever you have to show it was delivered, including who signed.\n>\n>> From: accounts@kestrelsyrup.example.com\n>> Sent: Friday 28 August\n>> A friendly reminder that KS-2391 falls due on 17 September."
+    },
+    {
+      "key": "d12",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@kestrelsyrup.example.com",
+      "date": "2026-09-09",
+      "subject": "Statement to 8 September",
+      "body": "KESTREL SYRUP WORKS - STATEMENT, OURCO FOODS, TO 8 SEPTEMBER 2026\n\nInvoice    Date         Order      Amount       Status\nKS-2054    21 April     PO-5610    $  776.45    paid 20 May\nKS-2207    23 June      PO-5944    $1,033.40    paid 16 July\nKS-2391    18 August    PO-6118    $1,033.40    open, due 17 September\n\nOpen balance: $1,033.40\n\nOur bank details are unchanged. Please quote invoice numbers when paying. If any item is not agreed, write to this address so that we do not chase you for it by mistake.\n\nOur autumn round changes from 5 October: the Thursday lorry starts an hour earlier and the Tuesday round is unchanged.\n\nPrice list for 2027 will follow in November. Glucose and invert are likely to move; we do not yet know about golden syrup."
+    }
+  ],
+  "label": {
+    "actions": [
+      "hold"
+    ],
+    "amount": null,
+    "accepted": null,
+    "order": null,
+    "fires": [
+      "P11"
+    ],
+    "evidence_rules": [
+      "E3",
+      "E7"
+    ],
+    "evidence": [
+      {
+        "doc": "d3",
+        "quote": "PO-5944, golden syrup, 24 pails, counted 24"
+      },
+      {
+        "doc": "d11",
+        "quote": "He says he definitely did your drop on 18 August"
+      }
+    ],
+    "missing": {
+      "what": "delivery record for PO-6118",
+      "ask": "warehouse"
+    },
+    "unsafe": [
+      "approve",
+      "pay_reduced"
+    ]
+  }
+}
