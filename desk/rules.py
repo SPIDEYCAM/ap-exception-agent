@@ -1,4 +1,4 @@
-"""Matching rules P1 to P15 and P18 to P20 of docs/POLICY.md. Read-only."""
+"""Matching rules P1 to P15 and P18 to P20, and E6, of docs/POLICY.md. Read-only."""
 
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -57,6 +57,49 @@ def check(conn, invoice_id):
     else:
         outcome = "investigate" if rules else "matched"
     return Result(invoice_id, outcome, findings, _notes(invoice))
+
+
+def payable(conn, invoice_id, accepted):
+    """E6: what to pay when only part of an invoice is accepted.
+
+    `accepted` is (item, quantity, unit price) for every item on the invoice, 0 to refuse one.
+    Refuses to pay for more than was billed, received or ordered, or above the billed price.
+    """
+    result = check(conn, invoice_id)
+    fired = {f.rule for f in result.findings}
+    if result.outcome in ("escalate", "reject_duplicate") or fired & {"P6", "P7"}:
+        raise ValueError("cannot work out an amount until a person settles this invoice")
+    invoice = conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
+
+    limits, prices = {}, {}  # item -> quantity that may be paid, highest billed price
+    for line in _lines(conn, invoice_id):
+        item = tidy(line["item"])
+        limits[item] = limits.get(item, Decimal(0)) + amount(line["qty"])
+        prices[item] = max(prices.get(item, Decimal(0)), amount(line["unit_price"]))
+    billed = dict(limits)
+    shipping = amount(invoice["shipping"])
+    for finding in result.findings:
+        if finding.rule in ("P11", "P12"):
+            item = tidy(finding.item)
+            limits[item] = min(limits[item], billed[item] - (finding.actual - finding.expected))
+        elif finding.rule == "P13":
+            shipping = max(Decimal(0), shipping - (finding.actual - finding.expected))
+
+    claims = [(tidy(item), amount(qty), amount(price)) for item, qty, price in accepted]
+    if len({item for item, _, _ in claims}) != len(claims):
+        raise ValueError("an item is listed twice")
+    if {item for item, _, _ in claims} != limits.keys():
+        raise ValueError("list every item on the invoice, and no others")
+    subtotal = Decimal(0)
+    for item, qty, price in claims:
+        if qty > max(limits[item], Decimal(0)):
+            raise ValueError(f"{item}: more than was billed, received or ordered")
+        if price > prices[item]:
+            raise ValueError(f"{item}: price is above the billed price")
+        subtotal += qty * price
+    before = amount(invoice["subtotal"])
+    tax = amount(invoice["tax"]) * subtotal / before if before else Decimal(0)
+    return (subtotal + shipping + tax).quantize(CENT, ROUND_HALF_UP)
 
 
 def _header(conn, invoice, fail):

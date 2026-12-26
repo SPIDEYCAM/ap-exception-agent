@@ -3,6 +3,7 @@
   "title": "Ten cases short, warehouse confirms",
   "kind": "short_delivery",
   "difficulty": "easy",
+  "size": "short",
   "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on food and packaging goods.",
   "vendors": [
     {
@@ -127,6 +128,13 @@
       "pay_reduced"
     ],
     "amount": "1680.00",
+    "accepted": [
+      {
+        "item": "Tomato paste 800g tin, case of 6",
+        "qty": "90",
+        "unit_price": "18.00"
+      }
+    ],
     "fires": [
       "P11"
     ],

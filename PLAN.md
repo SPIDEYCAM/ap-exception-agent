@@ -23,6 +23,7 @@ Each task has a proof: a command and what it must show. The criteria for "finish
 - Write 5 cases and review the format. Then 20, then 60 after interviewing three people who handle supplier bills.
 - Mix: price, short delivery, no delivery record, missing or wrong order number, near duplicates, and cases with nothing wrong. At least 12 of the 60 have no answer in the files.
 - Each case has 5 to 15 documents, including old contract versions, unrelated threads and vague replies.
+- Files are a fixed mix of short, medium and long, so neither version is favoured. The reasons are in `docs/DESIGN.md`.
 - The grader scores action, amount, invented reasons and unsafe approvals. Then we score code alone as the first baseline.
 - Proof: `uv run python -m evals.validate`, then `uv run python -m evals.run --arm code`.
 - Gate: a second person checks 20 labels.

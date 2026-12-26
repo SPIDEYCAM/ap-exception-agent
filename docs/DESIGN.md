@@ -104,6 +104,14 @@ Never add a payment card to any of these services. Then a bug cannot create a bi
 
 **How messy are the documents?** Each case gets 5 to 15 documents: the useful ones, plus old contract versions, unrelated threads, conflicting replies and vague approvals such as "yeah go ahead with the new rate". Difficulty is fixed when we write the case. We never remove cases because a baseline solved them, since that would favour the agent.
 
+**How long are the documents?** A fixed mix, set on 2026-12-27 before any version was scored: of the first 20 cases, 7 short (under 1,000 words in all), 7 medium (1,000 to 3,000) and 6 long (5,000 to 8,000). The later cases keep the same thirds.
+
+- Short files fit in one call, so the single call gets a fair chance. If every file were long, the test would favour the agent.
+- Long files do not fit in the local model's 8,192-token window, so something must choose what to read. That is the job the agent claims to do better.
+- Results are reported for each size, so a reader can see where an agent helps and where it is wasted.
+
+Documents are written the way people write them, never to defeat a particular search.
+
 **How is the single-call baseline fair?** It uses the same model, policy and output rules. It receives:
 
 - the full order, receipts, supplier record and billing history

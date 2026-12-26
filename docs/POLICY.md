@@ -52,8 +52,18 @@ These decide what the right answer is once an invoice needs investigating. Evide
 - E3: with no delivery record at all: `hold` and ask the warehouse. A supplier saying it was delivered is not proof.
 - E4: a missing or wrong order number is settled only by an `internal_email` or `contract` naming the real order for these goods. The invoice must then pass the other rules against that order.
 - E5: a near duplicate is a separate bill if separate deliveries cover both. If one delivery covers both: `reject_duplicate`.
-- E6: the amount to pay is the accepted quantity x the accepted price, plus the shipping billed up to the shipping agreed, plus the tax billed scaled to the reduced subtotal. Round half up to the cent.
+- E6: the amount to pay is the accepted quantity x the accepted price, plus the shipping billed up to the shipping agreed, plus the tax billed scaled to the reduced subtotal. Round half up to the cent. Code works this out (`rules.payable`) and refuses to pay for more than was billed, received or ordered, or above the billed price.
 - E7: if the documents do not settle the question, say what is missing and who to ask. Never guess a reason.
+
+Why these rules:
+
+- E1, E3: the supplier gains if we believe them, so their word can explain a problem but not settle it.
+- E1: the latest agreement wins because old contract versions stay in the files.
+- E2: a low receipt count alone could be a counting mistake, so someone on our side must confirm it.
+- E4: a guessed order number could charge one order for another's goods.
+- E5: two real deliveries deserve two payments. Refusing a genuine bill harms the supplier.
+- E6: a small language model is unreliable at arithmetic, so it never does any.
+- E7: an invented reason is worse than none, because the reviewer may trust it.
 
 Actions: `approve`, `pay_reduced`, `hold`, `ask_supplier`, `reject_duplicate`, `escalate`.
 

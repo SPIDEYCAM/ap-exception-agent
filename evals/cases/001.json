@@ -3,6 +3,7 @@
   "title": "Pouch price differs from the order, later amendment agrees it",
   "kind": "price",
   "difficulty": "medium",
+  "size": "short",
   "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on food and packaging goods.",
   "vendors": [
     {
@@ -150,6 +151,7 @@
       "approve"
     ],
     "amount": "2445.00",
+    "accepted": null,
     "fires": [
       "P10"
     ],

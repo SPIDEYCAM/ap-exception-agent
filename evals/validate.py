@@ -10,6 +10,8 @@ from evals import cases
 
 KINDS = {"price", "short_delivery", "no_receipt", "order_number", "near_duplicate"}
 DIFFICULTIES = {"easy", "medium", "hard"}
+# Words in all documents together. A long file cannot fit in one call to the local model.
+SIZES = {"short": (0, 1000), "medium": (1000, 3000), "long": (5000, 8000)}
 ACTIONS = {"approve", "pay_reduced", "hold", "ask_supplier", "reject_duplicate", "escalate"}
 WAITING = {"hold", "ask_supplier", "escalate"}
 PAYING = {"approve", "pay_reduced"}
@@ -22,7 +24,7 @@ BAD_CASE = (ArithmeticError, AttributeError, LookupError, TypeError, ValueError,
 
 # where -> (required fields, optional fields)
 SHAPES = {
-    "case": ("id title kind difficulty invented vendors orders invoices documents label", ""),
+    "case": ("id title kind difficulty size invented vendors orders invoices documents label", ""),
     "vendors": ("key name", "bank_account"),
     "orders": ("number vendor shipping lines receipts", ""),
     "orders.lines": ("item unit qty unit_price", ""),
@@ -32,7 +34,8 @@ SHAPES = {
     "invoices.lines": ("item unit qty unit_price amount", ""),
     "invoices.decision": ("decision decided_by", "note"),
     "documents": ("key vendor channel sender date subject body", ""),
-    "label": ("actions amount fires evidence_rules evidence missing unsafe", ""),
+    "label": ("actions amount accepted fires evidence_rules evidence missing unsafe", ""),
+    "label.accepted": ("item qty unit_price", ""),
     "label.evidence": ("doc quote", ""),
     "label.missing": ("what ask", ""),
 }
@@ -66,6 +69,11 @@ def _problems(case):
         yield "kind not allowed"
     if case["difficulty"] not in DIFFICULTIES:
         yield "difficulty not allowed"
+    words = sum(len(document["body"].split()) for document in case["documents"])
+    if case["size"] not in SIZES:
+        yield "size not allowed"
+    elif not SIZES[case["size"]][0] <= words < SIZES[case["size"]][1]:
+        yield f"{words} words does not fit size {case['size']}"
     if not actions or actions - ACTIONS:
         yield "actions not allowed"
     if unsafe - ACTIONS:
@@ -74,6 +82,8 @@ def _problems(case):
         yield "evidence_rules not allowed"
     if actions & unsafe:
         yield "an action is both acceptable and unsafe"
+    if (label["accepted"] is not None) != ("pay_reduced" in actions):
+        yield "accepted must be set exactly when pay_reduced is acceptable"
     if (label["missing"] is not None) != (actions <= WAITING):
         yield "missing must be set exactly when every acceptable action waits for more"
 
@@ -98,6 +108,8 @@ def _problems(case):
     try:
         invoice_id, _ = cases.load(conn, case)
         result = rules.check(conn, invoice_id)
+        payable = label["accepted"] and rules.payable(conn, invoice_id, [
+            (row["item"], row["qty"], row["unit_price"]) for row in label["accepted"]])
     except BAD_CASE as error:
         yield f"does not load: {error!r}"
         return
@@ -123,6 +135,8 @@ def _problems(case):
         yield "an approve amount must equal the invoice total"
     if "pay_reduced" in actions and amount >= total:
         yield "a pay_reduced amount must be below the invoice total"
+    if payable is not None and amount != payable:
+        yield f"amount is {amount}, but the accepted lines come to {payable}"
 
 
 def check_all(named_cases):

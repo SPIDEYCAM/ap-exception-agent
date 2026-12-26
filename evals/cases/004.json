@@ -3,6 +3,7 @@
   "title": "Invoice without an order number, buyer names the order",
   "kind": "order_number",
   "difficulty": "medium",
+  "size": "short",
   "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on food and packaging goods.",
   "vendors": [
     {
@@ -141,6 +142,7 @@
       "approve"
     ],
     "amount": "385.00",
+    "accepted": null,
     "fires": [
       "P6"
     ],

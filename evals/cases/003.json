@@ -3,6 +3,7 @@
   "title": "No delivery record at all",
   "kind": "no_receipt",
   "difficulty": "hard",
+  "size": "short",
   "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on food and packaging goods.",
   "vendors": [
     {
@@ -150,6 +151,7 @@
       "hold"
     ],
     "amount": null,
+    "accepted": null,
     "fires": [
       "P11"
     ],

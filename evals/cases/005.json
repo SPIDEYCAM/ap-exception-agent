@@ -3,6 +3,7 @@
   "title": "Two equal bills for one order delivered in two halves",
   "kind": "near_duplicate",
   "difficulty": "hard",
+  "size": "short",
   "invented": "Everything is invented: companies, people, addresses, numbers and prices. Items are patterned on food and packaging goods.",
   "vendors": [
     {
@@ -167,6 +168,7 @@
       "approve"
     ],
     "amount": "735.00",
+    "accepted": null,
     "fires": [
       "P3"
     ],
