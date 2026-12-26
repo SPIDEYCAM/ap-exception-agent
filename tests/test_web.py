@@ -142,6 +142,8 @@ def test_own_invoice_is_checked_and_its_text_stays_text(visit):
     ({"billed": ["", ""]}, "billed"), ({"price": ["", ""]}, "billed price"),
     ({"arrived": ["", ""]}, "arrived"), ({"price": ["4,50", ""]}, "4,50"),
     ({"total": "1.234,56"}, "1.234,56"), ({"total": "45,00"}, "45,00"),
+    ({"price": ["0,125", ""]}, "0,125"), ({"billed": ["1e3", ""]}, "1e3"),
+    ({"billed": ["1_0", ""]}, "1_0"), ({"billed": ["12,34,567", ""]}, "12,34,567"),
     ({"file_date": [""]}, "date of each file"), ({"date": "soon"}, ""), ({"channel": ["boss"]}, "came from"), ({"channel": [""]}, "came from"),
     ({"item": ["Candle", "candle"]}, "one line only"), ({"total": ""}, "total")])
 def test_a_bad_invoice_saves_nothing_and_keeps_what_was_typed(visit, change, message):
@@ -287,3 +289,45 @@ def test_other_currencies_do_not_get_a_dollar_sign(visit):
     assert "EUR 398.30" in visit("/")[2]
     text = visit(f"/invoice/{bill}")[2]
     assert "EUR 398.30" in text and "billed at EUR 9.85" in text and "$398.30</dd>" not in text
+
+
+def test_more_than_ordered_is_red_even_when_it_all_arrived(shop):
+    shop.order("PO-5", shop.vendor, qty="100", received="300")
+    bill = shop.invoice([("widget", "120", "10.00")], po_number="PO-5")
+    assert shop.fired(bill) == {"P12"}
+    [row] = agrees_with_the_rules(shop, bill)
+    assert row["over"]
+
+
+def credit_shown(shop, credit):
+    """What the page says is left after this credit, which must be what P14 worked out."""
+    [row] = compared(shop, credit)
+    return row["before"] - row["credited"] - row["billed"]
+
+
+def test_a_credit_note_ignores_another_suppliers_bill(shop):
+    other = shop.add("vendors", name="Other", bank_account="ACC-2")
+    shop.invoice([("widget", "10", "10.00")], vendor_id=other)
+    credit = shop.invoice([("widget", "5", "10.00")], kind="credit_note")
+    [finding] = [f for f in shop.check(credit).findings if f.item]
+    assert (finding.rule, finding.actual) == ("P14", credit_shown(shop, credit)) == ("P14", -5)
+
+
+@pytest.mark.parametrize("approved", [True, False])
+def test_a_credit_note_shows_earlier_credits(shop, approved):
+    shop.invoice([("widget", "10", "10.00")])
+    first = shop.invoice([("widget", "8", "10.00")], kind="credit_note")
+    if approved:
+        shop.reject(first, "approve")
+    credit = shop.invoice([("widget", "6", "10.00")], kind="credit_note")
+    [finding] = [f for f in shop.check(credit).findings if f.item]
+    assert (finding.rule, finding.actual) == ("P14", credit_shown(shop, credit)) == ("P14", -4)
+
+
+def test_an_approved_credit_is_shown_on_a_later_bill(shop):
+    shop.order("PO-5", shop.vendor, qty="10", received="15")
+    on_5 = {"po_number": "PO-5"}
+    shop.invoice([("widget", "10", "10.00")], **on_5)
+    shop.reject(shop.invoice([("widget", "5", "10.00")], kind="credit_note", **on_5), "approve")
+    [row] = agrees_with_the_rules(shop, shop.invoice([("widget", "5", "10.00")], **on_5))
+    assert (row["before"], row["billed"], row["credited"], row["over"]) == (10, 5, 5, False)

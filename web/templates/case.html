@@ -33,10 +33,11 @@
       {{ bar("Arrived", line.arrived, line.scale, "arrived", note=("in %d deliveries" % line.receipts|length) if line.receipts|length > 1 else ("no delivery recorded" if not line.receipts else "")) }}
       {{ bar("Billed", line.billed, line.scale, "over" if line.over else "billed", before=line.before, note=("%s before, %s now"|format(line.before|count, line.billed|count)) if line.before else "") }}
     </div>
+    {% if line.credited %}<p class="price">{{ line.credited|count }} of those were credited back.</p>{% endif %}
     {% elif line.order_price is none %}
     <p class="price">{{ line.billed|count }} billed. No matching order line to compare with.</p>
     {% elif invoice.kind == "credit_note" %}
-    <p class="price">{{ line.billed|count }} credited. {{ line.before|count }} billed on this order so far.</p>
+    <p class="price">{{ line.billed|count }} credited now{% if line.credited %}, {{ line.credited|count }} credited before{% endif %}. {{ line.before|count }} billed on this order.</p>
     {% else %}
     <p class="price differs"><strong>Billed as {{ line.billed|count }} × {{ line.unit }}</strong>, ordered as {{ line.ordered|count }} × {{ line.order_unit }}. These cannot be compared.</p>
     {% endif %}

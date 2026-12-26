@@ -120,8 +120,7 @@ def queue(request):
 def comparison(conn, invoice, result):
     """Ordered, arrived and billed, one row per order line. Order details only if it is theirs.
 
-    Lines are matched by the same functions as the checks, and red comes only from a failed check,
-    so the page cannot disagree with desk/rules.py.
+    Totals and red both come from the checks' own result, so the page cannot disagree with them.
     """
     order = rules.find_order(conn, invoice["po_number"])
     if order is not None and order["vendor_id"] != invoice["vendor_id"]:
@@ -137,7 +136,7 @@ def comparison(conn, invoice, result):
             continue
         item = on_order["item"]
         row = rows.setdefault(item, {
-            "item": item, "billed": Decimal(0), "prices": [], "before": Decimal(0),
+            "item": item, "billed": Decimal(0), "prices": [],
             "ordered": Decimal(on_order["qty"]), "order_price": on_order["unit_price"],
             "order_unit": on_order["unit"], "unit": on_order["unit"],
             "receipts": conn.execute("SELECT qty FROM receipts WHERE po_number = ? AND item = ?",
@@ -149,18 +148,11 @@ def comparison(conn, invoice, result):
             row["prices"].append(line["unit_price"])
         if line["unit"] != on_order["unit"]:
             row["unit"] = line["unit"]
-    ordered = {name: row for name, row in rows.items() if "ordered" in row}
-    for other in rules._others(conn, invoice) if ordered else ():
-        theirs = rules.find_order(conn, other["po_number"])
-        if (other["kind"] != "invoice" or other["final"] == "reject"
-                or theirs is None or theirs["number"] != order["number"]):
-            continue
-        for line in rules._lines(conn, other["id"]):
-            on_order = rules._find_line(conn, order, line["item"])
-            if on_order and on_order["item"] in ordered:
-                ordered[on_order["item"]]["before"] += Decimal(line["qty"])
-    for row in ordered.values():
-        row["arrived"] = sum((Decimal(r["qty"]) for r in row["receipts"]), Decimal(0))
+    for item, used in result.counts.items():
+        row = rows[item]
+        row["arrived"] = used.received
+        row["before"] = used.billed - (0 if credit else row["billed"])
+        row["credited"] = used.credited - (row["billed"] if credit else 0)
         row["scale"] = max(row["ordered"], row["arrived"], row["before"] + row["billed"], 1)
         row["bars"] = not credit and row["unit"] == row["order_unit"]
         row["price_differs"] = any(Decimal(p) != Decimal(row["order_price"])
@@ -226,17 +218,16 @@ def save_own(conn, form):
         return value
 
     def number(value, label):
-        # A comma may only group thousands: guessing at 4,50 could turn it into 450.
+        # Only plain digits, or commas grouping thousands: guessing at 4,50 could make it 450.
         value = value.strip()
         if not value:
             raise ValueError(f"Fill in {label}. Use 0 if there is none.")
-        plain = value.removeprefix("$")
-        if re.fullmatch(r"\d{1,3}(,\d{3})+(\.\d+)?", plain):
-            plain = plain.replace(",", "")
         try:
-            return db.amount(plain)
+            if not re.fullmatch(r"\$?((\d+|[1-9]\d{0,2}(,\d{3})+)(\.\d+)?|\.\d+)", value, re.ASCII):
+                raise ValueError
+            return db.amount(value.removeprefix("$").replace(",", ""))
         except ValueError:
-            raise ValueError(f"{label}: “{value}” is not a number we can use.") from None
+            raise ValueError(f"{label}: “{value}” is not a number we can use. Write it like 1,234.50.") from None
 
     supplier, order = need("supplier", "the supplier"), need("order", "the order number")
     lines = [[str(v).strip() for v in row] for row in zip(*(form.getlist(name) for name in (

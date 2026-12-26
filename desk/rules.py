@@ -21,11 +21,20 @@ class Finding:
 
 
 @dataclass
+class Count:
+    """Quantities the checks used for one order line, including this invoice."""
+    billed: Decimal
+    credited: Decimal
+    received: Decimal
+
+
+@dataclass
 class Result:
     invoice_id: int  # so a result can never be mistaken for another invoice's
     outcome: str
     findings: list[Finding]
     notes: list[str]
+    counts: dict[str, Count]  # by item as the order spells it, for screens to show
 
 
 def check(conn, invoice_id):
@@ -33,7 +42,7 @@ def check(conn, invoice_id):
     if invoice is None:
         raise LookupError(f"no invoice {invoice_id}")
     lines = _lines(conn, invoice_id)
-    findings = []
+    findings, counts = [], {}
 
     def fail(rule, expected, actual, message, item=None):
         findings.append(Finding(rule, item, expected, actual, message))
@@ -47,7 +56,7 @@ def check(conn, invoice_id):
     if order is None:
         fail("P6", "an existing order number", invoice["po_number"], "order missing or unknown")
     else:
-        _order(conn, invoice, lines, order, others, fail)
+        _order(conn, invoice, lines, order, others, fail, counts)
 
     rules = {f.rule for f in findings}
     if rules & ESCALATE:
@@ -56,7 +65,7 @@ def check(conn, invoice_id):
         outcome = "reject_duplicate"
     else:
         outcome = "investigate" if rules else "matched"
-    return Result(invoice_id, outcome, findings, _notes(invoice))
+    return Result(invoice_id, outcome, findings, _notes(invoice), counts)
 
 
 def payable(conn, invoice_id, accepted):
@@ -209,7 +218,7 @@ def _arithmetic(invoice, lines, fail):
         fail("P18", tax_limit, amount(invoice["tax"]), "tax is implausibly high")
 
 
-def _order(conn, invoice, lines, order, others, fail):
+def _order(conn, invoice, lines, order, others, fail, counts):
     """P7 to P14 and P19: everything that needs the purchase order."""
     if order["vendor_id"] != invoice["vendor_id"]:
         fail("P7", invoice["vendor_id"], order["vendor_id"], "order belongs to another supplier")
@@ -291,13 +300,14 @@ def _order(conn, invoice, lines, order, others, fail):
                  "price differences on all invoices for the order are over the limit", item)
 
         net = bills[item] - credits[item]
+        received = sum((amount(row["qty"]) for row in conn.execute(
+            "SELECT qty FROM receipts WHERE po_number = ? AND item = ?",
+            (order["number"], item))), Decimal(0))
+        counts[item] = Count(bills[item], credits[item], received)
         if is_credit:
             if net < 0:
                 fail("P14", Decimal(0), net, "credit exceeds quantity billed", item)
             continue
-        received = sum((amount(row["qty"]) for row in conn.execute(
-            "SELECT qty FROM receipts WHERE po_number = ? AND item = ?",
-            (order["number"], item))), Decimal(0))
         # Credits are left out: returned goods were received once, so only a delivery makes room.
         if bills[item] > received:
             fail("P11", received, bills[item], "billed more than received", item)
