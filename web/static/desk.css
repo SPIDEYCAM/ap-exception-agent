@@ -2,7 +2,7 @@
    Red is only ever used for a mismatch. */
 :root {
   --ink: #232a6b; --soft: #5a608f; --rule: #b9bdd8;
-  --desk: #dfe5e4; --white: #fff; --red: #c8281e;
+  --desk: #dfe5e4; --white: #fff; --red: #b3211a;
   --contract: #cfe6c9; --internal: #fff; --warehouse: #fbe88f; --supplier: #f4c3cc;
   --form: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
   --text: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;

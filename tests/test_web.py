@@ -13,11 +13,12 @@ from web import app as site
 def visit(tmp_path, monkeypatch):
     monkeypatch.setattr(site, "DATABASE", tmp_path / "web.db")
 
-    def visit(path, form=None, origin="http://localhost", host="localhost"):
+    def visit(path, form=None, origin="http://localhost", host="localhost",
+              kind="application/x-www-form-urlencoded"):
         """One request straight to the app. Returns (status, headers, text)."""
         body = urlencode(form, doseq=True).encode() if form is not None else b""
         headers = [(b"host", host.encode()), (b"content-length", str(len(body)).encode()),
-                   (b"content-type", b"application/x-www-form-urlencoded")]
+                   (b"content-type", kind.encode())]
         if origin:
             headers.append((b"origin", origin.encode()))
         sent = []
@@ -65,7 +66,7 @@ OWN = {"supplier": "Tallow & Wick", "number": "TW-1", "date": "2026-12-01", "ord
        "item": ["Candle", ""], "ordered": ["10", ""], "order_price": ["4.00", ""],
        "arrived": ["8", ""], "billed": ["10", ""], "price": ["4.50", ""],
        "order_shipping": "5", "shipping": "5", "tax": "", "total": "50.00", "who": "ann",
-       "channel": ["supplier_email"], "file_date": [""], "body": ["<script>alert(1)</script>"]}
+       "channel": ["supplier_email"], "file_date": ["2026-12-01"], "body": ["<script>alert(1)</script>"]}
 
 
 def test_every_page_opens_and_no_answer_is_shown(visit):
@@ -86,7 +87,7 @@ def test_a_decision_is_saved_once(visit):
     bill = waiting("LS-0562")
     form = {"seen": look(visit, bill), "who": "bo", "note": "Priya agreed", "decision": "approve"}
     assert visit(f"/invoice/{bill}", form)[0] == 303
-    assert "already" in visit(f"/invoice/{bill}", form)[2] or decisions(bill) == [("approve", "bo")]
+    assert visit(f"/invoice/{bill}", form)[0] == 400  # the same form sent again
     assert decisions(bill) == [("approve", "bo")]
     assert "Approved" in visit(f"/invoice/{bill}")[2]
 
@@ -120,6 +121,7 @@ def test_other_host_names_and_huge_posts_are_refused(visit):
 
 def test_missing_invoice(visit):
     assert visit("/invoice/99999")[0] == 404
+    assert visit("/invoice/99999999999999999999")[0] == 404
     assert visit("/invoice/99999", {"decision": "approve"})[0] == 404
 
 
@@ -137,7 +139,10 @@ def test_own_invoice_is_checked_and_its_text_stays_text(visit):
     ({"supplier": " "}, "supplier"), ({"order": "PO-7810"}, "already here"),
     ({"order": "po 7810"}, "already here"), ({"billed": ["ten", ""]}, "ten"),
     ({"billed": ["-1", ""]}, "-1"), ({"item": ["", ""]}, "item name"),
-    ({"date": "soon"}, ""), ({"channel": ["boss"]}, "came from"), ({"channel": [""]}, "came from"),
+    ({"billed": ["", ""]}, "billed"), ({"price": ["", ""]}, "billed price"),
+    ({"arrived": ["", ""]}, "arrived"), ({"price": ["4,50", ""]}, "4,50"),
+    ({"total": "1.234,56"}, "1.234,56"), ({"total": "45,00"}, "45,00"),
+    ({"file_date": [""]}, "date of each file"), ({"date": "soon"}, ""), ({"channel": ["boss"]}, "came from"), ({"channel": [""]}, "came from"),
     ({"item": ["Candle", "candle"]}, "one line only"), ({"total": ""}, "total")])
 def test_a_bad_invoice_saves_nothing_and_keeps_what_was_typed(visit, change, message):
     visit("/")
@@ -164,3 +169,121 @@ def test_another_suppliers_order_is_not_shown(visit):
     text = visit(f"/invoice/{bill}")[2]
     assert "belongs to another supplier" in text and "11.50" not in text
     assert "order allows" not in text
+
+
+def test_thousands_separators_are_understood(visit):
+    form = OWN | {"price": ["1,234.50", ""], "total": "$12,345.00"}
+    status, headers, _ = visit("/check", form)
+    assert status == 303
+    text = visit(headers[b"location"].decode())[2]
+    assert "$12,345.00" in text and "$1,234.50" in text
+
+
+def test_only_plain_forms_are_accepted(visit):
+    assert visit("/check", OWN, kind="multipart/form-data; boundary=x")[0] == 415
+
+
+@pytest.mark.parametrize("change", ["file", "escalation", "delivery note"])
+def test_an_old_page_cannot_decide_after_anything_on_it_changed(visit, change):
+    visit("/")
+    bill = waiting("LS-0562")
+    form = {"seen": look(visit, bill), "who": "bo", "note": "fine", "decision": "approve"}
+    conn = db.connect(site.DATABASE)
+    if change == "file":
+        vendor = conn.execute("SELECT vendor_id FROM invoices WHERE id = ?", (bill,)).fetchone()[0]
+        db.insert(conn, "documents", vendor_id=vendor, channel="internal_email", sender="x",
+                  date="2026-12-01", subject="Stop", body="Do not pay this")
+    elif change == "escalation":
+        db.insert(conn, "decisions", invoice_id=bill, decision="escalate", decided_by="cy",
+                  note="do not approve")
+    else:
+        db.insert(conn, "receipts", po_number="PO-7810", item="Smoked sea salt, 500g tub",
+                  qty="1", date="2026-12-01")
+    conn.commit()
+    conn.close()
+    status, _, text = visit(f"/invoice/{bill}", form)
+    assert status == 400 and "changed" in text
+    assert ("approve", "bo") not in decisions(bill)
+
+
+def compared(shop, invoice_id):
+    invoice = shop.conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
+    return site.comparison(shop.conn, invoice, shop.check(invoice_id))[1]
+
+
+def agrees_with_the_rules(shop, invoice_id):
+    """Every bar shows the numbers P11 used, and is red only if a quantity rule fired."""
+    found = {f.item: f for f in shop.check(invoice_id).findings if f.rule == "P11"}
+    over = {f.item for f in shop.check(invoice_id).findings if f.rule in ("P11", "P12")}
+    rows = [row for row in compared(shop, invoice_id) if row.get("bars")]
+    assert {row["item"] for row in rows if row["over"]} == over
+    for row in rows:
+        if row["item"] in found:
+            assert row["before"] + row["billed"] == found[row["item"]].actual
+            assert row["arrived"] == found[row["item"]].expected
+    return rows
+
+
+def test_two_lines_for_one_item_share_one_bar(shop):
+    shop.order("PO-5", shop.vendor, received="10")
+    bill = shop.invoice([("widget", "6", "10.00"), ("Widget", "6", "10.00")], po_number="PO-5")
+    [row] = agrees_with_the_rules(shop, bill)
+    assert (row["billed"], row["over"]) == (12, True)
+
+
+def test_a_credit_note_is_not_drawn_as_another_bill(shop):
+    shop.invoice([("widget", "10", "10.00")])
+    credit = shop.invoice([("widget", "4", "10.00")], kind="credit_note")
+    assert shop.fired(credit) == set()
+    [row] = compared(shop, credit)
+    assert not row["bars"] and not row["over"]
+
+
+def test_items_that_differ_only_in_capitals_stay_apart(shop):
+    for name in ("Bolt", "BOLT"):
+        shop.add("po_lines", po_number="PO-1", item=name, unit="each", qty="10", unit_price="1.00")
+        shop.receive("10", item=name)
+    shop.invoice([("Bolt", "10", "1.00")])
+    second = shop.invoice([("BOLT", "10", "1.00")])
+    [row] = agrees_with_the_rules(shop, second)
+    assert (row["before"], row["over"]) == (0, False)
+
+
+@pytest.mark.parametrize("ending", ["waiting", "rejected"])
+def test_earlier_bills_count_as_the_rules_count_them(shop, ending):
+    shop.order("PO-5", shop.vendor, received="10")
+    first = shop.invoice([("widget", "10", "10.00")], po_number="PO-5")
+    if ending == "rejected":
+        shop.reject(first)
+    [row] = agrees_with_the_rules(shop, shop.invoice([("widget", "5", "10.00")], po_number="PO-5"))
+    assert row["before"] == (10 if ending == "waiting" else 0)
+
+
+def test_a_small_price_difference_is_shown_but_not_red(shop):
+    [row] = agrees_with_the_rules(shop, shop.invoice([("widget", "10", "10.01")]))
+    assert row["price_differs"] and not row["price_failed"]
+
+
+def test_different_units_are_never_drawn_on_one_scale(shop):
+    [row] = compared(shop, shop.invoice([("widget", "10", "10.00", "case")]))
+    assert not row["bars"] and row["unit"] == "case" and row["order_unit"] == "each"
+
+
+def test_every_example_agrees_with_the_rules(visit, shop):
+    visit("/")
+    shop.conn = db.connect(site.DATABASE)
+    ids = [row[0] for row in shop.conn.execute("SELECT id FROM invoices")]
+    assert sum(len(agrees_with_the_rules(shop, i)) for i in ids) > 30
+    shop.conn.close()
+
+
+def test_other_currencies_do_not_get_a_dollar_sign(visit):
+    visit("/")
+    bill = waiting("LS-0562")
+    conn = db.connect(site.DATABASE)
+    conn.execute("UPDATE invoices SET currency = 'EUR' WHERE id = ?", (bill,))
+    conn.commit()
+    conn.close()
+    assert "EUR 398.30" in visit("/")[2]
+    text = visit(f"/invoice/{bill}")[2]
+    assert "EUR 398.30" in text and "billed at EUR 9.85" in text and "$398.30</dd>" not in text

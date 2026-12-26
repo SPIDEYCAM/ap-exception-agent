@@ -19,7 +19,7 @@
       {% for sentence in why[1:] %}<p class="also">{{ sentence }}</p>{% endfor %}
     </div>
     <dl class="facts">
-      <div class="big"><dt>Total</dt><dd>{% if invoice.currency == "USD" %}${% else %}{{ invoice.currency }} {% endif %}{{ invoice.total|money }}</dd></div>
+      <div class="big"><dt>Total</dt><dd>{{ invoice.total|cash(invoice.currency) }}</dd></div>
       <div><dt>Dated</dt><dd>{{ invoice.date|day }}</dd></div>
       <div><dt>Order</dt><dd>{{ invoice.po_number or "None given" }}</dd></div>
     </dl>
@@ -27,21 +27,25 @@
   {% for line in lines %}
   <div class="line">
     <h2>{{ line.item }}</h2>
-    {% if line.ordered is not none %}
+    {% if line.bars %}
     <div class="bars">
       {{ bar("Ordered", line.ordered, line.scale, "ordered") }}
       {{ bar("Arrived", line.arrived, line.scale, "arrived", note=("in %d deliveries" % line.receipts|length) if line.receipts|length > 1 else ("no delivery recorded" if not line.receipts else "")) }}
-      {{ bar("Billed", line.billed, line.scale, "over" if line.before + line.billed > line.arrived else "billed", before=line.before, note=("%s before, %s now"|format(line.before|count, line.billed|count)) if line.before else "") }}
+      {{ bar("Billed", line.billed, line.scale, "over" if line.over else "billed", before=line.before, note=("%s before, %s now"|format(line.before|count, line.billed|count)) if line.before else "") }}
     </div>
-    <p class="price{% if line.dearer %} differs{% endif %}">
-      {% if line.dearer %}Ordered at ${{ line.order_price|money }}, <strong>billed at ${{ line.price|money }}</strong>
-      {% else %}${{ line.price|money }} each, as ordered{% endif %}</p>
+    {% elif line.order_price is none %}
+    <p class="price">{{ line.billed|count }} billed. No matching order line to compare with.</p>
+    {% elif invoice.kind == "credit_note" %}
+    <p class="price">{{ line.billed|count }} credited. {{ line.before|count }} billed on this order so far.</p>
     {% else %}
-    <p class="price">{{ line.billed|count }} billed at ${{ line.price|money }}. No matching order line to compare with.</p>
+    <p class="price differs"><strong>Billed as {{ line.billed|count }} × {{ line.unit }}</strong>, ordered as {{ line.ordered|count }} × {{ line.order_unit }}. These cannot be compared.</p>
     {% endif %}
+    <p class="price{% if line.price_failed %} differs{% endif %}">
+      {% if line.order_price is not none and line.price_differs %}Ordered at {{ line.order_price|cash }}, <strong>billed at {% for p in line.prices %}{{ p|cash(invoice.currency) }}{% if not loop.last %} and {% endif %}{% endfor %}</strong>
+      {% else %}{{ line.prices[0]|cash(invoice.currency) }} each{% if line.order_price is not none %}, as ordered{% endif %}{% endif %}</p>
   </div>
   {% endfor %}
-  <p class="extra">Shipping ${{ invoice.shipping|money }}{% if order %}, order allows ${{ order.shipping|money }}{% endif %}. Tax ${{ invoice.tax|money }}.</p>
+  <p class="extra">Shipping {{ invoice.shipping|cash(invoice.currency) }}{% if order %}, order allows {{ order.shipping|cash }}{% endif %}. Tax {{ invoice.tax|cash(invoice.currency) }}.</p>
   {% if result.findings or result.notes %}
   <details class="checks">
     <summary>Checks behind this</summary>

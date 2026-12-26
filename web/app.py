@@ -1,6 +1,7 @@
 """The website. Run with: uv run uvicorn web.app:app --port 8600"""
 
 import hashlib
+import re
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
@@ -55,6 +56,10 @@ def money(value):
     return f"{value:,.{max(2, -value.normalize().as_tuple().exponent)}f}"
 
 
+def cash(value, currency="USD"):
+    return f"${money(value)}" if currency == "USD" else f"{currency} {money(value)}"
+
+
 def count(value):
     return f"{Decimal(value).normalize():,f}"
 
@@ -65,7 +70,7 @@ def day(value):
 
 
 templates = Jinja2Templates(HERE / "templates")
-templates.env.filters |= {"money": money, "count": count, "day": day}
+templates.env.filters |= {"cash": cash, "count": count, "day": day}
 templates.env.globals |= {"CHANNELS": CHANNELS}
 
 
@@ -84,11 +89,6 @@ def open_database():
 def reasons(result):
     fired = {f.rule for f in result.findings}
     return [why for rule, why in WHY.items() if rule in fired] or [CLEAN]
-
-
-def fingerprint(result):
-    """Lets decide() notice that something changed after the page was loaded."""
-    return hashlib.sha256(repr(result).encode()).hexdigest()
 
 
 INVOICES = """
@@ -117,53 +117,77 @@ def queue(request):
         "groups": groups, "decided": decided, "stopped": stopped})
 
 
-def comparison(conn, invoice):
-    """Ordered, arrived and billed for each invoice line. Order details only if it is theirs."""
+def comparison(conn, invoice, result):
+    """Ordered, arrived and billed, one row per order line. Order details only if it is theirs.
+
+    Lines are matched by the same functions as the checks, and red comes only from a failed check,
+    so the page cannot disagree with desk/rules.py.
+    """
     order = rules.find_order(conn, invoice["po_number"])
     if order is not None and order["vendor_id"] != invoice["vendor_id"]:
         order = None
-    earlier = []
-    if order is not None:
-        for other in rules._others(conn, invoice):  # the one place that says which bills count
-            theirs = rules.find_order(conn, other["po_number"])
-            if (other["kind"] == "invoice" and other["final"] != "reject"
-                    and theirs is not None and theirs["number"] == order["number"]):
-                earlier += rules._lines(conn, other["id"])
-    rows = []
-    for line in rules._lines(conn, invoice["id"]):
-        row = {"item": line["item"], "unit": line["unit"], "billed": Decimal(line["qty"]),
-               "price": line["unit_price"], "ordered": None}
+    failed = {(f.rule, f.item) for f in result.findings}
+    credit = invoice["kind"] == "credit_note"
+    rows = {}
+    for number, line in enumerate(rules._lines(conn, invoice["id"])):
         on_order = order and rules._find_line(conn, order, line["item"])
-        if on_order:
-            receipts = conn.execute("SELECT qty, date FROM receipts WHERE po_number = ? "
-                                    "AND item = ? ORDER BY date, id",
-                                    (order["number"], on_order["item"])).fetchall()
-            before = sum((Decimal(e["qty"]) for e in earlier
-                          if db.tidy(e["item"]) == db.tidy(line["item"])), Decimal(0))
-            row |= {"ordered": Decimal(on_order["qty"]), "order_price": on_order["unit_price"],
-                    "receipts": receipts, "before": before,
-                    "arrived": sum((Decimal(r["qty"]) for r in receipts), Decimal(0))}
-            row["scale"] = max(row["ordered"], row["arrived"], before + row["billed"], 1)
-            row["dearer"] = Decimal(row["price"]) != Decimal(row["order_price"])
-        rows.append(row)
-    return order, rows
+        if not on_order:
+            rows[number] = {"item": line["item"], "billed": Decimal(line["qty"]), "over": False,
+                            "prices": [line["unit_price"]], "bars": False, "order_price": None}
+            continue
+        item = on_order["item"]
+        row = rows.setdefault(item, {
+            "item": item, "billed": Decimal(0), "prices": [], "before": Decimal(0),
+            "ordered": Decimal(on_order["qty"]), "order_price": on_order["unit_price"],
+            "order_unit": on_order["unit"], "unit": on_order["unit"],
+            "receipts": conn.execute("SELECT qty FROM receipts WHERE po_number = ? AND item = ?",
+                                     (order["number"], item)).fetchall(),
+            "over": ("P11", item) in failed or ("P12", item) in failed,
+            "price_failed": ("P10", item) in failed})
+        row["billed"] += Decimal(line["qty"])
+        if line["unit_price"] not in row["prices"]:
+            row["prices"].append(line["unit_price"])
+        if line["unit"] != on_order["unit"]:
+            row["unit"] = line["unit"]
+    ordered = {name: row for name, row in rows.items() if "ordered" in row}
+    for other in rules._others(conn, invoice) if ordered else ():
+        theirs = rules.find_order(conn, other["po_number"])
+        if (other["kind"] != "invoice" or other["final"] == "reject"
+                or theirs is None or theirs["number"] != order["number"]):
+            continue
+        for line in rules._lines(conn, other["id"]):
+            on_order = rules._find_line(conn, order, line["item"])
+            if on_order and on_order["item"] in ordered:
+                ordered[on_order["item"]]["before"] += Decimal(line["qty"])
+    for row in ordered.values():
+        row["arrived"] = sum((Decimal(r["qty"]) for r in row["receipts"]), Decimal(0))
+        row["scale"] = max(row["ordered"], row["arrived"], row["before"] + row["billed"], 1)
+        row["bars"] = not credit and row["unit"] == row["order_unit"]
+        row["price_differs"] = any(Decimal(p) != Decimal(row["order_price"])
+                                   for p in row["prices"])
+    return order, list(rows.values())
 
 
-def show_case(request, conn, invoice_id, error=None, typed=None):
+def load_case(conn, invoice_id):
+    """Everything a person sees before deciding, with a fingerprint of all of it."""
+    if invoice_id >= 2**63:  # more than the database can hold
+        raise HTTPException(404)
     invoice = conn.execute(INVOICES + " WHERE i.id = ?", (invoice_id,)).fetchone()
     if invoice is None:
         raise HTTPException(404)
     result = rules.check(conn, invoice_id)
-    order, lines = comparison(conn, invoice)
+    order, lines = comparison(conn, invoice, result)
     documents = conn.execute("SELECT * FROM documents WHERE vendor_id = ? ORDER BY date, id",
                              (invoice["vendor_id"],)).fetchall()
     history = conn.execute("SELECT * FROM decisions WHERE invoice_id = ? ORDER BY id",
                            (invoice_id,)).fetchall()
-    return templates.TemplateResponse(request, "case.html", {
-        "invoice": invoice, "result": result, "why": list(dict.fromkeys(
-            sentence for _, sentence in reasons(result))),
-        "seen": fingerprint(result), "order": order, "lines": lines, "documents": documents,
-        "history": history, "error": error, "typed": typed or {}}, status_code=400 if error else 200)
+    shown = [result, tuple(invoice), order and tuple(order),
+             [row | {"receipts": [tuple(r) for r in row.get("receipts", ())]} for row in lines],
+             [tuple(d) for d in documents], [tuple(h) for h in history]]
+    return {"invoice": invoice, "result": result, "order": order, "lines": lines,
+            "documents": documents, "history": history,
+            "why": list(dict.fromkeys(sentence for _, sentence in reasons(result))),
+            "seen": hashlib.sha256(repr(shown).encode()).hexdigest()}
 
 
 async def case(request):
@@ -171,22 +195,24 @@ async def case(request):
     form = await request.form() if request.method == "POST" else None
     conn = open_database()
     try:
-        if form is None:
-            return show_case(request, conn, invoice_id)
-        try:
-            seen = rules.check(conn, invoice_id)
-        except LookupError:
-            raise HTTPException(404) from None
-        decision = form.get("decision")
-        try:
-            if decision not in ("approve", "reject", "escalate"):
-                raise ValueError("Choose approve, reject or pass on.")
-            if form.get("seen") != fingerprint(seen):
-                raise ValueError("Something changed since you opened this. Look again, then decide.")
-            decide(conn, invoice_id, decision, form.get("who", ""), form.get("note", ""), seen)
-        except ValueError as problem:
-            return show_case(request, conn, invoice_id, str(problem), form)
-        return RedirectResponse(f"/invoice/{invoice_id}#history", 303)
+        page = load_case(conn, invoice_id)
+        error = None
+        if form is not None:
+            # shortcut: safe because nothing here awaits, so one server process cannot change the
+            # page between this check and decide(). Move it into decide() before running several.
+            try:
+                if form.get("decision") not in ("approve", "reject", "escalate"):
+                    raise ValueError("Choose approve, reject or pass on.")
+                if form.get("seen") != page["seen"]:
+                    raise ValueError(
+                        "Something changed since you opened this. Look again, then decide.")
+                decide(conn, invoice_id, form["decision"], form.get("who", ""),
+                       form.get("note", ""), page["result"])
+                return RedirectResponse(f"/invoice/{invoice_id}#history", 303)
+            except ValueError as problem:
+                error = str(problem)
+        return templates.TemplateResponse(request, "case.html", page | {
+            "error": error, "typed": form or {}}, status_code=400 if error else 200)
     finally:
         conn.close()
 
@@ -200,8 +226,15 @@ def save_own(conn, form):
         return value
 
     def number(value, label):
+        # A comma may only group thousands: guessing at 4,50 could turn it into 450.
+        value = value.strip()
+        if not value:
+            raise ValueError(f"Fill in {label}. Use 0 if there is none.")
+        plain = value.removeprefix("$")
+        if re.fullmatch(r"\d{1,3}(,\d{3})+(\.\d+)?", plain):
+            plain = plain.replace(",", "")
         try:
-            return db.amount(value.strip().replace(",", "").removeprefix("$") or "0")
+            return db.amount(plain)
         except ValueError:
             raise ValueError(f"{label}: “{value}” is not a number we can use.") from None
 
@@ -225,7 +258,7 @@ def save_own(conn, form):
     vendor = known[0] if known else db.insert(conn, "vendors", name=supplier)
     day = need("date", "the invoice date")
     db.insert(conn, "purchase_orders", number=order, vendor_id=vendor,
-              shipping=number(form.get("order_shipping", ""), "Shipping agreed"))
+              shipping=number(form.get("order_shipping") or "0", "Shipping agreed"))
     rows, subtotal = [], Decimal(0)
     for item, ordered, order_price, arrived, billed, price in lines:
         db.insert(conn, "po_lines", po_number=order, item=item, unit="each",
@@ -242,8 +275,8 @@ def save_own(conn, form):
     invoice_id = db.insert(
         conn, "invoices", vendor_id=vendor, number=need("number", "the invoice number"),
         po_number=order, kind="invoice", currency="USD", date=day, subtotal=subtotal,
-        tax=number(form.get("tax", ""), "Tax"),
-        shipping=number(form.get("shipping", ""), "Shipping billed"),
+        tax=number(form.get("tax") or "0", "Tax"),
+        shipping=number(form.get("shipping") or "0", "Shipping billed"),
         total=number(need("total", "the total on the invoice"), "Total"),
         uploaded_by=need("who", "your name"))
     for row in rows:
@@ -251,8 +284,10 @@ def save_own(conn, form):
     for channel, written, body in files:
         if channel not in CHANNELS:
             raise ValueError("Say who each file came from.")
+        if not written:  # the date decides whether an agreement was already in force
+            raise ValueError("Fill in the date of each file.")
         db.insert(conn, "documents", vendor_id=vendor, channel=channel, sender=CHANNELS[channel],
-                  date=written or day, subject=body.strip().splitlines()[0][:80], body=body)
+                  date=written, subject=body.strip().splitlines()[0][:80], body=body)
     return invoice_id
 
 
@@ -303,6 +338,9 @@ class Guard:
             if urlsplit(headers.get(b"origin", b"")).netloc != headers.get(b"host"):
                 refusal = PlainTextResponse("This form was sent from another website.", 403)
                 return await refusal(scope, receive, with_headers)
+            if headers.get(b"content-type") != b"application/x-www-form-urlencoded":
+                return await PlainTextResponse("Only plain forms are accepted.", 415)(
+                    scope, receive, with_headers)
             length = headers.get(b"content-length", b"")
             if not length.isdigit() or int(length) > MAX_BODY:
                 return await PlainTextResponse("That is too large.", 413)(scope, receive,
