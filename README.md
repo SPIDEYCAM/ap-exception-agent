@@ -9,7 +9,7 @@ Investigates supplier invoices that fail their checks, so a person can decide wi
 - 17 matching checks in plain Python: duplicates, price, quantity, partial deliveries, shipping, tax, changed bank details and double billing. The rules are in [docs/POLICY.md](docs/POLICY.md).
 - An append-only history of decisions, enforced by the database.
 - A website that shows each problem beside its files, lets you type in your own invoice, and checks again before saving a decision.
-- An investigator that runs on your own computer. It searches the supplier's files, recommends an action and quotes its evidence. Code checks each quote and works out each amount. No payment that rests on a file can be approved until a person has confirmed that file.
+- An investigator that runs on your own computer. It searches the supplier's files, recommends an action and quotes its evidence. Code checks each quote and works out each amount. A payment it recommends because of a file can be approved only after a person confirms that file. Someone can still approve without asking it, by giving a written reason.
 - About 0.03 seconds per check with 28,000 invoices loaded.
 
 ## Run it
