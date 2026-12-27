@@ -20,7 +20,7 @@
   {% for row in rows %}
     <li><a href="/invoice/{{ row.id }}">
       <span class="who">{{ row.vendor }}</span>
-      <span class="ref">{{ row.number }}</span>
+      <span class="ref">{{ row.number }}{% if row.once %}<br>Approved once{% endif %}</span>
       <span class="files">{{ slips(row.files) }}</span>
       <span class="sum">{{ row.total|cash(row.currency) }}</span>
     </a></li>

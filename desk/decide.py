@@ -7,6 +7,14 @@ from desk import advice, db, rules
 SECOND_APPROVER = Decimal(5000)  # P17
 
 
+def first_approval(conn, invoice_id):
+    """The approval waiting for a second one (P17), or None. It lapses if anything changed since,
+    or if anyone passed the invoice on after it."""
+    last = conn.execute("SELECT * FROM decisions WHERE invoice_id = ? ORDER BY id DESC LIMIT 1",
+                        (invoice_id,)).fetchone()
+    return last if last and last["basis"] and last["basis"] == advice.basis(conn, invoice_id) else None
+
+
 def decide(conn, invoice_id, decision, who, note, seen, advised=None, ticks=(),
            still=None):
     """Save approve, reject or escalate, or raise ValueError saying why not.
@@ -17,9 +25,12 @@ def decide(conn, invoice_id, decision, who, note, seen, advised=None, ticks=(),
     `advised` is the recommendation they were looking at (advice.latest). Approving one that says
     to pay follows it: for its amount, and only once every sentence it rests on is in `ticks`.
 
+    At $5,000 or more the first approval is saved as passed on, so the invoice stays open. Another
+    person approving the same amount, with nothing changed, makes it final.
+
     `still` is called once nothing else can write, and says whether the whole page is unchanged.
     """
-    who, note = who.strip(), note.strip()
+    who, note, basis = who.strip(), note.strip(), None
     if not who:
         raise ValueError("Enter your name first.")
     with conn:
@@ -32,10 +43,6 @@ def decide(conn, invoice_id, decision, who, note, seen, advised=None, ticks=(),
         if decision == "approve":
             if db.tidy(who) == db.tidy(invoice["uploaded_by"]):
                 raise ValueError("The person who uploaded an invoice cannot approve it (P16).")
-            if db.amount(invoice["total"]) >= SECOND_APPROVER:
-                # shortcut: refused outright, until decisions can hold a first of two approvals
-                raise ValueError("$5,000 or more needs a second approver (P17). Not built yet, "
-                                 "so escalate it.")
             amount = invoice["total"]
             if advised and advised["amount"] is not None:
                 if not set(advised["ticks"]) <= set(ticks):
@@ -49,5 +56,11 @@ def decide(conn, invoice_id, decision, who, note, seen, advised=None, ticks=(),
         if conn.execute("SELECT 1 FROM decisions WHERE invoice_id = ? AND decision <> 'escalate'",
                         (invoice_id,)).fetchone():
             raise ValueError("Someone has already decided this invoice.")
+        if decision == "approve" and db.amount(invoice["total"]) >= SECOND_APPROVER:
+            first = first_approval(conn, invoice_id)
+            if first is None or db.amount(first["amount"]) != db.amount(amount):
+                decision, basis = "escalate", advice.basis(conn, invoice_id)
+            elif db.tidy(first["decided_by"]) == db.tidy(who):
+                raise ValueError("You approved this already. $5,000 or more needs a second person (P17).")
         db.insert(conn, "decisions", invoice_id=invoice_id, decision=decision, decided_by=who,
-                  note=note, amount=amount)
+                  note=note, amount=amount, basis=basis)

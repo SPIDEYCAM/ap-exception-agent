@@ -47,9 +47,8 @@
     <button type="button" class="quiet" data-add="files" hidden>Add another file</button>
   </fieldset>
   <div class="send">
-    <label>Your name <input name="who" required autocomplete="name" maxlength="100" value="{{ val('who') }}"></label>
     <button>Check this invoice</button>
-    <p class="small">Whoever adds an invoice cannot also approve it.</p>
+    <p class="small">You add this as {{ request.state.who }}. Whoever adds an invoice cannot also approve it.</p>
   </div>
 </form>
 <script src="/static/own.js" defer></script>

@@ -1,6 +1,7 @@
 import asyncio
 import json
 import re
+import time
 from urllib.parse import urlencode
 
 import pytest
@@ -13,15 +14,22 @@ from web import app as site
 @pytest.fixture
 def visit(tmp_path, monkeypatch):
     monkeypatch.setattr(site, "DATABASE", tmp_path / "web.db")
+    monkeypatch.setattr(site, "PEOPLE", {})
 
     def visit(path, form=None, origin="http://localhost", host="localhost",
-              kind="application/x-www-form-urlencoded", cookie=None):
-        """One request straight to the app. Returns (status, headers, text)."""
+              kind="application/x-www-form-urlencoded", cookie=None, person="bo"):
+        """One request straight to the app, signed in as `who` in the form, else `person`.
+
+        Returns (status, headers, text)."""
         body = urlencode(form, doseq=True).encode() if form is not None else b""
         headers = [(b"host", host.encode()), (b"content-length", str(len(body)).encode()),
                    (b"content-type", kind.encode())]
         if origin:
             headers.append((b"origin", origin.encode()))
+        if person:
+            person = (form or {}).get("who") or person
+            site.PEOPLE[person] = [person, time.monotonic()]
+            cookie = f"{site.PERSON}={person}" + (f"; {cookie}" if cookie else "")
         if cookie:
             headers.append((b"cookie", cookie.encode()))
         sent = []
@@ -96,7 +104,7 @@ def test_a_decision_is_saved_once(visit):
 
 
 @pytest.mark.parametrize("change, message", [
-    ({"who": ""}, "name"), ({"note": ""}, "reason"), ({"seen": "old"}, "changed"),
+    ({"note": ""}, "reason"), ({"seen": "old"}, "changed"),
     ({"seen": ""}, "changed"), ({"decision": "pay"}, "Choose"), ({"who": "Ann"}, "P16")])
 def test_a_refused_decision_keeps_what_was_typed(visit, change, message):
     visit("/")

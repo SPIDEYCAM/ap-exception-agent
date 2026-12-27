@@ -18,13 +18,14 @@ from starlette.convertors import IntegerConvertor, register_url_convertor
 from starlette.exceptions import HTTPException
 from starlette.middleware import Middleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.requests import HTTPConnection
 from starlette.responses import PlainTextResponse, RedirectResponse
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 from starlette.templating import Jinja2Templates
 
-from desk import advice, agent, db, demo, guard, model, rules
-from desk.decide import decide
+from desk import advice, agent, db, demo, guard, model, people, rules
+from desk.decide import SECOND_APPROVER, decide, first_approval
 from evals import cases
 
 HERE = Path(__file__).parent
@@ -78,21 +79,30 @@ def day(value):
 
 COOKIE, IDLE = "desk_session", 2 * 60 * 60
 KEYS = {}  # session cookie -> [provider, key, last used]. In memory only, never in the database
+PERSON = "desk_person"
+PEOPLE = {}  # session cookie -> [name, last used]. In memory, so a restart signs everyone out
+TRIES, WAIT = 5, 5 * 60
+MISSES = {}  # name -> [wrong passwords, when the last one was]
+
+
+def recent(store, token):
+    """The entry for this cookie, or None. Drops every entry left unused for two hours.
+
+    No timer runs, so an old one stays in memory, unusable, until the next call.
+    """
+    now = time.monotonic()
+    for old in [t for t, entry in list(store.items()) if now - entry[-1] > IDLE]:
+        store.pop(old, None)
+    found = store.get(token)
+    if found:
+        found[-1] = now
+    return found
 
 
 def own_key(request):
-    """This browser's (provider, key), or None. Drops every key left unused for two hours.
-
-    No timer runs, so an old key stays in memory, unusable, until the next call.
-    """
-    now = time.monotonic()
-    for token in [t for t, (_, _, used) in list(KEYS.items()) if now - used > IDLE]:
-        KEYS.pop(token, None)
-    found = KEYS.get(request.cookies.get(COOKIE))
-    if found is None:
-        return None
-    found[2] = now
-    return found[0], found[1]
+    """This browser's (provider, key), or None."""
+    found = recent(KEYS, request.cookies.get(COOKIE))
+    return found and (found[0], found[1])
 
 
 def online(request):
@@ -163,7 +173,9 @@ def reasons(result):
 INVOICES = """
     SELECT i.*, v.name AS vendor, d.decision AS final,
         (SELECT group_concat(channel) FROM (SELECT channel FROM documents f
-            WHERE f.vendor_id = i.vendor_id ORDER BY f.date, f.id)) AS files
+            WHERE f.vendor_id = i.vendor_id ORDER BY f.date, f.id)) AS files,
+        (SELECT basis IS NOT NULL FROM decisions s WHERE s.invoice_id = i.id
+            ORDER BY s.id DESC LIMIT 1) AS once
     FROM invoices i JOIN vendors v ON v.id = i.vendor_id
     LEFT JOIN decisions d ON d.invoice_id = i.id AND d.decision <> 'escalate'"""
 
@@ -246,6 +258,8 @@ def load_case(conn, invoice_id):
              [tuple(d) for d in documents], [tuple(h) for h in history]]
     return {"invoice": invoice, "result": result, "order": order, "lines": lines,
             "documents": documents, "history": history, "advised": advised,
+            "first": first_approval(conn, invoice_id),
+            "large": db.amount(invoice["total"]) >= SECOND_APPROVER,
             "advice": advice_view(advised, invoice, documents),
             "why": list(dict.fromkeys(sentence for _, sentence in reasons(result))),
             "seen": hashlib.sha256(repr(shown).encode()).hexdigest()}
@@ -268,7 +282,7 @@ def show_case(request, form=None, error=None):
                 if form.get("seen") != page["seen"]:
                     raise ValueError(
                         "Something changed since you opened this. Look again, then decide.")
-                decide(conn, invoice_id, form["decision"], form.get("who", ""),
+                decide(conn, invoice_id, form["decision"], request.state.who,
                        form.get("note", ""), page["result"], page["advised"],
                        form.getlist("confirmed"),
                        lambda: load_case(conn, invoice_id)["seen"] == form["seen"])
@@ -391,7 +405,7 @@ async def choose_model(request):
     return back
 
 
-def save_own(conn, form):
+def save_own(conn, form, who):
     """Store a typed-in invoice, its order, what arrived and any files. Returns the invoice id."""
     def need(name, label):
         value = str(form.get(name, "")).strip()
@@ -451,7 +465,7 @@ def save_own(conn, form):
         tax=number(form.get("tax") or "0", "Tax"),
         shipping=number(form.get("shipping") or "0", "Shipping billed"),
         total=number(need("total", "the total on the invoice"), "Total"),
-        uploaded_by=need("who", "your name"))
+        uploaded_by=who)
     for row in rows:
         db.insert(conn, "invoice_lines", invoice_id=invoice_id, **row)
     for channel, written, body in files:
@@ -475,13 +489,117 @@ def add_own(request, form):
     try:
         with conn:
             conn.execute("BEGIN IMMEDIATE")
-            invoice_id = save_own(conn, form)
+            invoice_id = save_own(conn, form, request.state.who)
     except ValueError as problem:
         return templates.TemplateResponse(request, "own.html", {
             "typed": form, "error": str(problem)}, status_code=400)
     finally:
         conn.close()
     return RedirectResponse(f"/invoice/{invoice_id}", 303)
+
+
+def let_in(name, request):
+    """Start a session for this person, and drop any API key the last person left in this browser."""
+    leave(request)
+    token = secrets.token_urlsafe(32)
+    PEOPLE[token] = [name, time.monotonic()]
+    back = RedirectResponse("/", 303)
+    # shortcut: no Secure flag, as for the key cookie. Add it before hosting.
+    back.set_cookie(PERSON, token, httponly=True, samesite="strict")
+    return back
+
+
+def leave(request):
+    PEOPLE.pop(request.cookies.get(PERSON), None)
+    KEYS.pop(request.cookies.get(COOKIE), None)
+
+
+async def sign_out(request):
+    leave(request)
+    back = RedirectResponse("/sign-in", 303)
+    for cookie in (PERSON, COOKIE):
+        back.delete_cookie(cookie, httponly=True, samesite="strict")
+    return back
+
+
+async def sign_in(request):
+    form = await request.form() if request.method == "POST" else None
+    return await run_in_threadpool(show_sign_in, request, form)
+
+
+def show_sign_in(request, form):
+    """Sign in, or make the first account when there is none."""
+    conn, error = open_database(), None
+    try:
+        first = not people.everyone(conn)
+        if form is not None:
+            name, password = str(form.get("name", "")), str(form.get("password", ""))
+            try:
+                if not first:
+                    return let_in(known(conn, name, password), request)
+                with conn:
+                    conn.execute("BEGIN IMMEDIATE")
+                    if people.everyone(conn):
+                        raise ValueError("Someone else just made the first account. Ask them to add you.")
+                    name = people.add(conn, name, password)
+                return let_in(name, request)
+            except ValueError as problem:
+                error = str(problem)
+        return templates.TemplateResponse(request, "sign_in.html", {
+            "first": first, "error": error, "name": form and form.get("name", "")},
+            status_code=400 if error else 200)
+    finally:
+        conn.close()
+
+
+def known(conn, name, password):
+    """The person's name, or ValueError. After a few wrong passwords for a name, it waits."""
+    now, key = time.monotonic(), db.tidy(name)[:100]
+    for old in [k for k, (_, last) in list(MISSES.items()) if now - last > WAIT]:
+        MISSES.pop(old, None)
+    if MISSES.get(key, [0])[0] >= TRIES:
+        raise ValueError("Too many wrong passwords. Try again in 5 minutes.")
+    # Counted before the check, so many tries at once cannot all get in under the limit.
+    MISSES[key] = [MISSES.get(key, [0])[0] + 1, now]
+    found = people.find(conn, name, password)
+    if found is None:
+        raise ValueError("That name and password do not match.")
+    MISSES.pop(key, None)
+    return found
+
+
+async def team(request):
+    form = await request.form() if request.method == "POST" else None
+    return await run_in_threadpool(show_team, request, form)
+
+
+def show_team(request, form):
+    """Everyone who can sign in. The first person adds others, and each changes their own password."""
+    conn, who, error = open_database(), request.state.who, None
+    try:
+        names = people.everyone(conn)
+        if form is not None:
+            try:
+                with conn:
+                    conn.execute("BEGIN IMMEDIATE")
+                    if "new" in form:
+                        known(conn, who, str(form.get("old", "")))
+                        people.change(conn, who, str(form.get("old", "")), str(form["new"]))
+                    elif who != names[0]:
+                        raise HTTPException(403)
+                    else:
+                        people.add(conn, str(form.get("name", "")), str(form.get("password", "")))
+                if "new" in form:  # sign out this person's other browsers
+                    here = request.cookies.get(PERSON)
+                    for token in [t for t, (n, _) in list(PEOPLE.items()) if n == who and t != here]:
+                        PEOPLE.pop(token, None)
+                return RedirectResponse("/people", 303)
+            except ValueError as problem:
+                error = str(problem)
+        return templates.TemplateResponse(request, "people.html", {
+            "names": names, "error": error}, status_code=400 if error else 200)
+    finally:
+        conn.close()
 
 
 def missing(request, _):
@@ -530,6 +648,23 @@ class Guard:
         return await self.app(scope, receive, with_headers)
 
 
+class SignedIn:
+    """Nothing but the sign-in page and the static files is served to a stranger."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            found = recent(PEOPLE, HTTPConnection(scope).cookies.get(PERSON))
+            scope.setdefault("state", {})["who"] = found and found[0]
+            open_to_all = scope["path"] == "/sign-in" or (
+                scope["path"].startswith("/static/") and ".." not in scope["path"])
+            if not found and not open_to_all:
+                return await RedirectResponse("/sign-in", 303)(scope, receive, send)
+        return await self.app(scope, receive, send)
+
+
 class InvoiceId(IntegerConvertor):
     regex = "[0-9]{1,18}"  # what the database can hold; anything longer is not found
 
@@ -538,10 +673,14 @@ register_url_convertor("invoice", InvoiceId())
 app = Starlette(
     routes=[Route("/", queue), Route("/invoice/{invoice_id:invoice}", case, methods=["GET", "POST"]),
             Route("/invoice/{invoice_id:invoice}/ask", ask, methods=["POST"]),
+            Route("/sign-in", sign_in, methods=["GET", "POST"]),
+            Route("/sign-out", sign_out, methods=["POST"]),
+            Route("/people", team, methods=["GET", "POST"]),
             Route("/model", choose_model, methods=["GET", "POST"]),
             Route("/check", own, methods=["GET", "POST"]),
             Mount("/static", StaticFiles(directory=HERE / "static"))],
     # Local only for now: a page elsewhere cannot reach it under another name.
     middleware=[Middleware(Guard),
-                Middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])],
+                Middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"]),
+                Middleware(SignedIn)],
     exception_handlers={404: missing, sqlite3.OperationalError: busy})

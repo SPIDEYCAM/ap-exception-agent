@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}People{% endblock %}
+{% block main %}
+<section class="lead">
+  <h1>People</h1>
+  <p>{{ names|join(", ") }}</p>
+</section>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if request.state.who == names[0] %}
+<form method="post" class="own sign">
+  <fieldset><legend>Add a person</legend>
+    <label>Name <input name="name" required autocomplete="off" maxlength="100"></label>
+    <label>First password, at least 10 characters <input type="password" name="password" required maxlength="200" autocomplete="new-password"></label>
+    <button>Add</button>
+    <p class="small">Until they change this password, you know it and could sign in as them.</p>
+  </fieldset>
+</form>
+{% endif %}
+<form method="post" class="own sign">
+  <fieldset><legend>Change your password</legend>
+    <label>Old password <input type="password" name="old" required maxlength="200" autocomplete="current-password"></label>
+    <label>New password, at least 10 characters <input type="password" name="new" required maxlength="200" autocomplete="new-password"></label>
+    <button>Change</button>
+  </fieldset>
+</form>
+{% endblock %}

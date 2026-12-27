@@ -128,7 +128,9 @@
   {% endif %}
   <form method="post" action="/invoice/{{ invoice.id }}#decide" id="decision">
     <input type="hidden" name="seen" value="{{ seen }}">
-    <label>Your name <input name="who" autocomplete="name" maxlength="100" value="{{ typed.who or '' }}"></label>
+    <p class="small">You decide as {{ request.state.who }}.</p>
+    {% if first %}<p><strong>First approval by {{ first.decided_by }}{% if first.amount != invoice.total %}, for {{ first.amount|cash(invoice.currency) }}{% endif %}.</strong> A second person must approve the same amount to make it final.</p>
+    {% elif large %}<p class="small">$5,000 or more: your approval counts as the first, and a second person must approve it too.</p>{% endif %}
     <label>Reason <textarea name="note" rows="3" maxlength="1000">{{ typed.note or "" }}</textarea></label>
     <div class="buttons">
       <button name="decision" value="approve">Approve{% if advice and advice.pays is not none and advice.pays|string != invoice.total %} {{ advice.pays|cash(invoice.currency) }}{% endif %}</button>
@@ -142,7 +144,7 @@
   {% if history %}
   <h3 id="history">History</h3>
   <ol class="history">
-  {% for h in history %}<li><b>{{ {"approve": "Approved", "reject": "Rejected", "escalate": "Passed on"}[h.decision] }}{% if h.amount and h.amount != invoice.total %} for {{ h.amount|cash(invoice.currency) }}{% endif %}</b> by {{ h.decided_by }}{% if h.note %}: {{ h.note }}{% endif %} <small>{{ h.at }} UTC</small></li>{% endfor %}
+  {% for h in history %}<li><b>{{ {"approve": "Approved", "reject": "Rejected", "escalate": "First approval" if h.basis else "Passed on"}[h.decision] }}{% if h.amount and h.amount != invoice.total %} for {{ h.amount|cash(invoice.currency) }}{% endif %}</b> by {{ h.decided_by }}{% if h.note %}: {{ h.note }}{% endif %} <small>{{ h.at }} UTC</small></li>{% endfor %}
   </ol>
   {% endif %}
 </aside>

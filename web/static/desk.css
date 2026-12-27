@@ -21,6 +21,8 @@ a { color: inherit; text-underline-offset: 3px; }
 .top, main { width: min(1120px, 100% - 40px); margin-inline: auto; }
 .top { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 20px 0; }
 .top nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 20px; }
+.link { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.link:hover { background: none; }
 .name { font-size: 18px; font-weight: 600; text-decoration: none; }
 main { padding-bottom: 96px; }
 
@@ -151,6 +153,8 @@ th:first-child { width: 36%; }
 table + button + .fields { margin-top: 24px; }
 .file { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-bottom: 20px; }
 .wide { grid-column: 1 / -1; }
+.sign { max-width: 420px; }
+.sign label { margin-bottom: 16px; }
 .send { display: grid; grid-template-columns: 280px auto 1fr; gap: 16px; align-items: end; }
 main > .error { margin-bottom: 20px; font-size: 18px; }
 

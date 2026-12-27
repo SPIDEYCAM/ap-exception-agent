@@ -7,6 +7,10 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY,  -- the first person adds the others
+    name TEXT NOT NULL, name_key TEXT NOT NULL UNIQUE,  -- tidy(name)
+    password TEXT NOT NULL);  -- salt and scrypt hash, see people.py
 CREATE TABLE IF NOT EXISTS vendors (
     id INTEGER PRIMARY KEY, name TEXT NOT NULL, bank_account TEXT);
 CREATE TABLE IF NOT EXISTS purchase_orders (
@@ -47,7 +51,8 @@ CREATE TABLE IF NOT EXISTS decisions (
     decided_by TEXT NOT NULL,
     at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     note TEXT,
-    amount TEXT);  -- what an approval agreed to pay
+    amount TEXT,  -- what an approval agreed to pay
+    basis TEXT);  -- only on a first of two approvals, saved as 'escalate': what it was based on
 CREATE TABLE IF NOT EXISTS agent_steps (
     invoice_id INTEGER NOT NULL REFERENCES invoices,
     run_id TEXT NOT NULL, step INTEGER NOT NULL,
@@ -122,9 +127,10 @@ def connect(path):
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA)
-    if "amount" not in {row["name"] for row in conn.execute("PRAGMA table_info(decisions)")}:
+    have = {row["name"] for row in conn.execute("PRAGMA table_info(decisions)")}
+    for column in {"amount", "basis"} - have:  # databases from before them
         try:
-            conn.execute("ALTER TABLE decisions ADD COLUMN amount TEXT")  # databases from before it
+            conn.execute(f"ALTER TABLE decisions ADD COLUMN {column} TEXT")
         except sqlite3.OperationalError as error:
             if "duplicate column" not in str(error):  # another connection got there first
                 raise
