@@ -76,11 +76,13 @@ def twin(conn, invoice_id, result):
     """
     fired = {f.rule for f in result.findings}
     twins = [f.actual for f in result.findings if f.rule == "P3"]
+    invoice = conn.execute("SELECT po_key, po_number FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
+    order = find_order(conn, invoice["po_number"])
     on_order = conn.execute("""
-        SELECT i.id, EXISTS (SELECT 1 FROM decisions d WHERE d.invoice_id = i.id
-                             AND d.decision = 'reject') AS rejected
-        FROM invoices i WHERE i.id <> ?
-        AND i.po_key = (SELECT po_key FROM invoices WHERE id = ?)""", (invoice_id, invoice_id)).fetchall()
+        SELECT i.id, coalesce(d.decision = 'reject', 0) AS rejected FROM invoices i
+        LEFT JOIN decisions d ON d.invoice_id = i.id AND d.decision <> 'escalate'
+        WHERE i.id <> ? AND (i.po_key = ? OR d.order_number = ?) ORDER BY i.id""",
+        (invoice_id, invoice["po_key"], order and order["number"])).fetchall()
     if (result.outcome != "investigate" or len(twins) != 1 or fired & {"P6", "P7", "P8"}
             or [tuple(row) for row in on_order] != [(twins[0], 0)]):
         return None

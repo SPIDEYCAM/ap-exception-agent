@@ -99,7 +99,7 @@ Actions: `approve`, `pay_reduced`, `hold`, `ask_supplier`, `reject_duplicate`, `
 
 - An escalation is not a final decision and may repeat. The first approve or reject is final.
 - P16: the person who uploaded an invoice cannot approve it.
-- P17: a total of $5,000 or more needs a second approver. Both must approve the same amount. The first approval lapses if a record or file changes, or if anyone passes the invoice on after it.
+- P17: a total of $5,000 or more needs a second approver. Both must approve the same amount, and the same real order if the bill had none. The first approval lapses if a record or file changes, or if anyone passes the invoice on after it.
 - P21: when a recommended payment rests on a sentence in a file (E1, E2, E4), it can be approved only after a person has read that file and confirmed what it says. Code can prove who a file came from and which numbers are in it, but not what it means. Approving a reduced recommendation records the reduced amount.
 
 P16, P17 and P21 are enforced in `desk/decide.py`.

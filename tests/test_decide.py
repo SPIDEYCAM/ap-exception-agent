@@ -2,7 +2,7 @@ import sqlite3
 
 import pytest
 
-from desk import advice, db, demo, rules
+from desk import advice, db, demo, evidence, rules
 from desk.decide import decide
 
 
@@ -155,9 +155,39 @@ def test_an_order_is_saved_only_when_it_was_missing_and_confirmed(shop):
     assert [row[0] for row in shop.conn.execute("SELECT order_number FROM decisions ORDER BY id")] == [None, "PO-1"]
 
 
-def test_another_suppliers_settled_bill_still_counts_against_the_order(shop):
+def test_a_settled_bill_leaves_a_rivals_order_alone(shop):
     rival = shop.add("vendors", name="Rival", bank_account="ACC-2")
     shop.order("PO-2", rival)
-    bill = shop.invoice(po_number=None)
-    settle(shop, bill)
-    assert shop.check(shop.invoice(vendor_id=rival, po_number="PO-2")).outcome == "matched"
+    bill = shop.invoice(po_number="PO-2", lines=[("widget", "100", "10.00")])  # names the rival's order by mistake
+    theirs = shop.invoice(vendor_id=rival, po_number="PO-2", lines=[("widget", "100", "10.00")])
+    assert {"P11", "P12"} <= shop.fired(theirs)
+    settle(shop, bill, amount="1000.00")
+    assert shop.check(theirs).outcome == "matched"
+    assert {"P11", "P12"} <= shop.fired(shop.invoice(date="2026-06-01"))  # it counts on PO-1 now
+
+
+@pytest.mark.parametrize("received", ["25", "15"])
+def test_records_do_not_settle_similar_bills_when_a_settled_one_is_on_the_order_too(shop, received):
+    shop.order("PO-3", shop.vendor, received=received)
+    first = shop.invoice(po_number=None, lines=[("widget", "5", "10.00")])
+    settle(shop, first, order="po-3", amount="50.00")
+    assert shop.conn.execute("SELECT order_number FROM decisions").fetchone()[0] == "PO-3"  # as our records spell it
+    shop.invoice(number="B-1", po_number="PO-3")
+    twin = shop.invoice(number="C-1", po_number="PO-3")
+    assert rules.twin(shop.conn, twin, shop.check(twin)) is None
+    facts = evidence.facts(shop.conn, twin)
+    assert "confirmed as order PO-3" in facts and "No other invoices" not in facts
+
+
+def test_both_approvers_of_a_large_bill_confirm_the_same_order(shop):
+    shop.order("PO-3", shop.vendor, qty="1000", received="1000")
+    bill = shop.invoice(po_number=None, lines=[("widget", "600", "10.00")])
+
+    def saved():
+        return [tuple(row) for row in shop.conn.execute("SELECT decision, order_number FROM decisions ORDER BY id")]
+
+    settle(shop, bill, order="PO-1", amount="6000.00")
+    settle(shop, bill, order="PO-3", amount="6000.00", who="cy")
+    assert saved() == [("escalate", "PO-1"), ("escalate", "PO-3")]
+    settle(shop, bill, order="PO-3", amount="6000.00", who="di")
+    assert saved()[-1] == ("approve", "PO-3")

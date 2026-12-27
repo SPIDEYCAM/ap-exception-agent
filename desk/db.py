@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS decisions (
     note TEXT,
     amount TEXT,  -- what an approval agreed to pay
     basis TEXT,  -- only on a first of two approvals, saved as 'escalate': what it was based on
-    order_number TEXT);  -- the real order a person confirmed, when the bill had none or a wrong one
+    order_number TEXT);  -- the real order a person confirmed, as our records spell it, if the bill had none or a wrong one
 CREATE TABLE IF NOT EXISTS agent_steps (
     invoice_id INTEGER NOT NULL REFERENCES invoices,
     run_id TEXT NOT NULL, step INTEGER NOT NULL,

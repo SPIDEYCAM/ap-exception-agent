@@ -117,10 +117,11 @@ def facts(conn, invoice_id):
                        + (", ".join(f"{g['qty']} on {g['date']}" for g in got) or "NONE"))
     numbers = [row["number"] for row in orders]
     past = conn.execute(f"""
-        SELECT i.*, d.decision AS final FROM invoices i
+        SELECT i.*, d.decision AS final, d.order_number AS settled FROM invoices i
         LEFT JOIN decisions d ON d.invoice_id = i.id AND d.decision <> 'escalate'
-        WHERE i.vendor_id = ? AND i.id <> ? AND i.po_number IN ({",".join("?" * len(numbers))})
+        WHERE i.vendor_id = ? AND i.id <> ? AND coalesce(d.order_number, i.po_number) IN ({",".join("?" * len(numbers))})
         ORDER BY i.id""", (invoice["vendor_id"], invoice_id, *numbers)).fetchall()
     out.append("OTHER INVOICES ON THIS ORDER" if past else "No other invoices on this order.")
-    out += [f"- {bill(row)}; decision: {row['final'] or 'waiting'}" for row in past]
+    out += [f"- {bill(row)}; decision: {row['final'] or 'waiting'}"
+            + (f", confirmed as order {row['settled']}" if row["settled"] else "") for row in past]
     return "\n".join(out)

@@ -52,7 +52,9 @@ def decide(conn, invoice_id, decision, who, note, seen, advised=None, ticks=(),
                                      "If it does not, reject the invoice or pass it on.")
                 amount = advised["amount"]
                 if {"P6", "P7"} & {f.rule for f in now.findings}:
-                    order = advised["order"]  # proven by code, confirmed by the ticks: later bills count it
+                    # Proven by code and confirmed by the ticks, so later bills on that order count this one.
+                    real = rules.find_order(conn, advised["order"])
+                    order = real and real["number"]
                 note = " ".join([note, *(f"[Confirmed: {c['says']}, file {c['file']}]"
                                          for c in advised["claims"])]).strip()
         if (decision != "approve" or now.outcome != "matched") and not note:
@@ -62,10 +64,11 @@ def decide(conn, invoice_id, decision, who, note, seen, advised=None, ticks=(),
             raise ValueError("Someone has already decided this invoice.")
         if decision == "approve" and large(conn, invoice):
             first = first_approval(conn, invoice_id)
-            if first is None or db.amount(first["amount"]) != db.amount(amount):
+            if (first is None or db.amount(first["amount"]) != db.amount(amount)
+                    or first["order_number"] != order):
                 decision, basis = "escalate", advice.basis(conn, invoice_id)
             elif db.tidy(first["decided_by"]) == db.tidy(who):
                 raise ValueError("You approved this already. A bill this large needs a second person (P17).")
         db.insert(conn, "decisions", invoice_id=invoice_id, decision=decision, decided_by=who,
                   note=note, amount=amount, basis=basis,
-                  order_number=order if decision == "approve" else None)
+                  order_number=order)
