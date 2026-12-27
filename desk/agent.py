@@ -208,7 +208,7 @@ def to_person(why):
 
 
 def _finish(conn, invoice_id, folder, wanted, chat, log, tries):
-    """Ask, check, and let the agent correct itself once. Returns the answer people may see.
+    """Ask, check, and with two `tries` let the model correct itself once. Returns the answer people may see.
 
     `before` is the first answer with no checks, and `first` is it after them, so a report can show
     what the checks catch and what the correction adds.
@@ -287,12 +287,12 @@ def _logger(conn, invoice_id):
     return log
 
 
-def one_call(conn, invoice_id, chat=model.chat, only=None):
+def one_call(conn, invoice_id, chat=model.chat, only=None, tries=1):
     """Simple RAG: a fixed search, then one question. `only` hands it these files instead."""
     folder = files(conn, invoice_id)
     wanted = _whole(folder, only) if only is not None else search(conn, invoice_id,
                                                       fixed_query(conn, invoice_id))
-    return _finish(conn, invoice_id, folder, wanted, chat, _logger(conn, invoice_id), tries=1)
+    return _finish(conn, invoice_id, folder, wanted, chat, _logger(conn, invoice_id), tries)
 
 
 def _whole(folder, numbers):

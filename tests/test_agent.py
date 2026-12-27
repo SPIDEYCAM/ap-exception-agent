@@ -630,3 +630,14 @@ def test_a_strange_long_file_is_read_quickly(body):
     start = time.perf_counter()
     guard.own_words({"channel": "supplier_email", "body": body})
     assert time.perf_counter() - start < 2
+
+
+def test_simple_rag_can_correct_one_refused_answer_when_scored(opened):
+    conn, invoice_id, keys = opened("004")
+    made_up = reply("approve", [(keys["d6"], "this sentence is in no file at all")])
+    model = Fake(made_up, right_answer("004", keys))
+    given = run.ARMS["one_call_fix"](conn, invoice_id, chat=model)
+    assert "refused by code" in model.asked[1][1]["content"] and not model.says
+    assert given["first"]["action"] == "escalate" and "refused by code" not in model.asked[0][1]["content"]
+    once = Fake(made_up)
+    assert agent.one_call(conn, invoice_id, once)["refused"] and len(once.asked) == 1

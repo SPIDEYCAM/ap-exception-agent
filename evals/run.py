@@ -1,7 +1,7 @@
 """Scores one way of answering on every case: `uv run python -m evals.run --arm code`.
 
-Arms: code, one_call (simple RAG), given (one call handed only the files the label cites), agent,
-or all of them.
+Arms: code, one_call (simple RAG), one_call_fix (the same, but it may correct one refused answer),
+given (one call handed only the files the label cites), agent, or all of them.
 All but `code` need Ollama, or `--provider groq` with your own key, which it asks for and never saves.
 Each run is saved in data/runs/.
 
@@ -55,7 +55,8 @@ def code_only(conn, invoice_id):
     return {"action": action, "amount": amount, "missing": ask, "reason": "", "quotes": []}
 
 
-ARMS = {"code": code_only, "one_call": agent.one_call, "given": agent.one_call,
+ARMS = {"code": code_only, "one_call": agent.one_call,
+        "one_call_fix": partial(agent.one_call, tries=2), "given": agent.one_call,
         "agent": agent.investigate}
 RUNS = Path("data/runs")
 
