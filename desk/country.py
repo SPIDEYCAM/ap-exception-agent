@@ -75,6 +75,17 @@ COUNTRIES = {c.code: c for c in (
 )}
 
 
+# What only a bill from there has. Rs also fits Pakistan and others, but those have no books here.
+MARKS = {"IN": r"₹|\b(?:GSTIN|CGST|SGST|IGST|INR)\b|\bRs\.? ?\d", "NZ": r"NZ ?\$|\bNZD\b"}
+
+
+def belongs(text, place):
+    """The other country whose books this bill is for, or None. A bill with our own currency on it is ours."""
+    if any(kind in ("sure", "own") for kind, _, _ in money.read(text, place)):
+        return None
+    return next((COUNTRIES[code] for code, marks in MARKS.items() if code != place.code and re.search(marks, text)), None)
+
+
 def of(conn):
     """The country of these books. Books from before there was a choice are American."""
     row = conn.execute("SELECT value FROM settings WHERE key = 'country'").fetchone()

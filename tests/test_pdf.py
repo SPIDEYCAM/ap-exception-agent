@@ -3,6 +3,7 @@
 import base64
 import json
 import re
+import threading
 import zlib
 
 import pytest
@@ -384,3 +385,38 @@ def test_bank_details_on_a_typed_invoice_are_checked(visit):  # noqa: F811
     form = OWN | {"number": "B-4", "order": "PO-4", "bank": "ACC-6", "bank_on_file": "ACC-6"}
     status, _, page = visit("/check", form)  # typing it in must not be a way around the check
     assert status == 400 and "on file" in page
+
+
+def test_a_second_click_waits_for_the_first_answer(visit, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(site.model, "ready", lambda: True)
+    monkeypatch.setattr(site.model, "chat", says())
+    site.READING.acquire()
+    threading.Timer(0.3, site.READING.release).start()  # the first click is still being read
+    status, _, page = visit("/check", blank(read="yes", pdf_text="\n".join(LINES)))
+    assert status == 200 and "Filled in by AI" in page and not site.READING.locked()
+
+
+@pytest.mark.parametrize(("text", "books", "bill"), [
+    ("Total ₹5,250.00", "US", "IN"), ("Total Rs. 5,250.00", "NZ", "IN"),
+    ("GSTIN: 27ABCDE1234F1Z5\nCGST 125.00\nTotal 5,250.00", "US", "IN"),
+    ("Total NZ$115.00", "US", "NZ"), ("Total NZD 115.00", "IN", "NZ"),
+    ("Total $115.00", "US", None), ("GSTIN: 27ABCDE1234F1Z5\nTotal USD 115.00", "US", None),
+    ("Total ₹5,250.00", "IN", None), ("Total NZ$115.00", "NZ", None), ("GST 15.00\nTotal $115.00", "US", None)])
+def test_a_bill_for_another_countrys_books_is_noticed(text, books, bill):
+    found = country.belongs(text, country.COUNTRIES[books])
+    assert (found and found.code) == bill
+
+
+def test_an_indian_bill_in_american_books_says_where_to_change_the_country(visit, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(site.model, "chat", lambda *a, **k: pytest.fail("asked for nothing"))
+    status, _, page = visit("/check", blank(read="yes", pdf_text="Total ₹5,250.00", number="kept"))
+    assert status == 400 and 'value="kept"' in page
+    assert "This looks like a bill from India, in rupees. Your books are set to United States, in dollars" in page
+    assert '<a href="/people#country">Change the country</a>' in page
+
+
+def test_every_page_shows_the_country_and_scripts_are_never_stale(visit):  # noqa: F811
+    for path in ("/", "/check", "/help", "/model"):
+        assert '<a href="/people#country">United States $</a>' in visit(path)[2]
+    assert 'id="country"' in visit("/people")[2]
+    assert visit("/static/none.js")[1][b"cache-control"] == b"no-cache"  # a real file never ends in this test

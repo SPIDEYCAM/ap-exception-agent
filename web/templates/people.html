@@ -16,13 +16,13 @@
   </fieldset>
 </form>
 <form method="post" class="own sign">
-  <fieldset><legend>Country</legend>
+  <fieldset id="country"><legend>Country</legend>
     <label>Country <select name="country">{% for c in COUNTRIES.values() %}<option value="{{ c.code }}"{% if place.code == c.code %} selected{% endif %}>{{ c.name }}, {{ c.sign }} {{ c.currency }}</option>{% endfor %}</select></label>
     <button>Use this country</button>
     <p class="small">For everyone. Each country has its own invoices, so nothing is converted or lost. Switch back to see the others again.</p>
   </fieldset>
 </form>
-{% else %}<p>Country: {{ place.name }}. {{ names[0] }} can change it.</p>
+{% else %}<p id="country">Country: {{ place.name }}. {{ names[0] }} can change it.</p>
 {% endif %}
 <form method="post" class="own sign">
   <fieldset><legend>Change your password</legend>

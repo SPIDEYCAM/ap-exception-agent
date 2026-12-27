@@ -5,9 +5,9 @@
 {% block main %}
 <section class="hero">
   <h1>Add an invoice.</h1>
-  <p>Copy it in, with what you ordered and what arrived. Amounts are in {{ place.unit }} ({{ place.sign }}). It is saved only on this computer. Have many? <a href="/import">Import a CSV file</a>.</p>
+  <p>Copy it in, with what you ordered and what arrived. These books are for {{ place.name }}, so amounts are in {{ place.unit }} ({{ place.sign }}). It is saved only on this computer. Have many? <a href="/import">Import a CSV file</a>.</p>
 </section>
-{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}{% if other %} <a href="/people#country">Change the country</a>, then add the bill again.{% endif %}</p>{% endif %}
 <form method="post" action="/check" class="own">
   <input type="hidden" name="books" value="{{ typed.books if typed else place.code }}">
   <button hidden tabindex="-1"></button>{# Enter saves. Without this it would ask the AI. #}

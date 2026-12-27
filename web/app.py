@@ -172,6 +172,9 @@ def here():
         return country.of(conn)
 
 
+templates.env.globals["here"] = here  # the menu shows it
+
+
 def open_database():
     """The books of the country in use, with examples in them the first time."""
     place = here()
@@ -376,10 +379,10 @@ ASKING = {}  # invoice being asked about -> whose turn it is
 CROWDED = "Too many people are asking at once. Try again in a minute."
 
 
-def at_gate(mine, work):
-    """Do the work if a model is free, else raise Unavailable."""
+def at_gate(mine, work, wait=0):
+    """Do the work if a model is free within `wait` seconds, else raise Unavailable."""
     gate = CALLS if mine else READING
-    if not gate.acquire(blocking=False):
+    if not gate.acquire(timeout=wait):
         raise model.Unavailable(CROWDED if mine else "The AI is reading another invoice. "
                                 "Try again in a minute.")
     try:
@@ -549,9 +552,9 @@ def save_own(conn, form, who):
     return invoice_id
 
 
-def own_page(request, place, typed=None, error=None, doubts=()):
+def own_page(request, place, typed=None, error=None, doubts=(), other=None):
     return templates.TemplateResponse(request, "own.html", {
-        "typed": typed, "place": place, "error": error, "online": online(request),
+        "typed": typed, "place": place, "error": error, "online": online(request), "other": other,
         "doubts": doubts or (typed.getlist("doubt")[:50] if typed else ())},
         status_code=400 if error else 200)
 
@@ -583,11 +586,14 @@ def fill_own(request, form):
             raise ValueError("The AI model changed since you opened this. Look at which one is used, then try again.")
         if not found:
             raise ValueError("Choose a PDF, or paste the text of the invoice first.")
+        if other := country.belongs(found, place):
+            return own_page(request, place, form, f"This looks like a bill from {other.name}, in {other.unit}. Your books "
+                            f"are set to {place.name}, in {place.unit}, so its amounts cannot be read here.", other=other)
         if model.size(found + pdf.ASK) > (model.CONTEXT - model.HOSTED_REPLY) * model.CHARS:
             raise ValueError("This invoice is too long to read at once, so type it in.")
         if not mine and not model.ready():
             raise ValueError("Filling in needs Ollama running on this computer. You can also type it in.")
-        values, lines, doubts = at_gate(mine, partial(pdf.fields, found, chat, place))
+        values, lines, doubts = at_gate(mine, partial(pdf.fields, found, chat, place), 0 if mine else 60)  # a second click waits for the first
     except model.Unavailable as problem:
         return own_page(request, place, form, str(problem))
     except (OSError, LookupError, TypeError, AttributeError, json.JSONDecodeError):
@@ -821,6 +827,8 @@ class Guard:
         async def with_headers(message):
             if message["type"] == "http.response.start":
                 message["headers"] = [*message["headers"], *HEADERS]
+                if scope["path"].startswith("/static/"):  # else a browser may keep an old script for days
+                    message["headers"].append((b"cache-control", b"no-cache"))
             await send(message)
 
         if scope["method"] == "POST":
