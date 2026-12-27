@@ -166,7 +166,7 @@ def patient(chat, *args, **kwargs):
             return chat(*args, **kwargs)
         except model.BadAnswer as problem:
             raise ValueError(str(problem)) from None
-        except model.Unavailable as problem:
+        except model.Later as problem:
             if attempt == 3:
                 raise
             print(f"{problem} Waiting a minute.", flush=True)

@@ -339,3 +339,22 @@ def test_odd_token_counts_do_not_lose_a_good_answer(provider, usage):
     provider.reply = provider.says({"ok": True}) | {"usage": usage}
     said = model.hosted("groq", KEY, [{"role": "user", "content": "x"}], agent.ANSWER)
     assert said == {"content": '{"ok": true}', "usage": {}}
+
+
+@pytest.mark.parametrize(("status", "outcome"), [
+    (400, "wrong"), (413, "wrong"), (401, "stops"), (402, "stops"), (404, "stops"),
+    (429, "waits"), (503, "waits")])
+def test_scoring_only_waits_when_waiting_can_help(provider, tmp_path, monkeypatch, status, outcome):
+    waits = []
+    monkeypatch.setattr(run, "RUNS", tmp_path)
+    monkeypatch.setattr(run.time, "sleep", waits.append)
+    monkeypatch.setattr(run.model, "try_key", lambda *a: None)
+    provider.status = status
+    if outcome == "wrong":
+        run.main_arm("one_call", ["009"], "groq", KEY)
+        saved = json.loads((tmp_path / "one_call-groq.jsonl").read_text(encoding="utf-8"))
+        assert saved["answer"]["reason"].startswith("Stopped:")
+    else:
+        with pytest.raises(model.Unavailable):
+            run.main_arm("one_call", ["009"], "groq", KEY)
+    assert len(waits) == (3 if outcome == "waits" else 0) and len(provider.seen) == len(waits) + 1

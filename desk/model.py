@@ -47,7 +47,11 @@ class Unavailable(Exception):
 
 
 class BadAnswer(Unavailable):
-    """It answered, but with nothing we can use. Asking again is a second chance, not a wait."""
+    """This question failed, so when scoring it counts as wrong and is not asked again."""
+
+
+class Later(Unavailable):
+    """The provider is busy or out of reach, so the same question may work in a minute."""
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -132,7 +136,7 @@ def hosted(provider, key, messages, schema):
     if not re.fullmatch(r"[!-~]{16,300}", key):  # a stray line break would end up in an error
         raise Unavailable("That does not look like an API key.")
     if sum(size(m["content"]) for m in messages) > (CONTEXT - REPLY) * CHARS:
-        raise Unavailable("This invoice is too long to send.")
+        raise BadAnswer("This invoice is too long to send.")
     body = {"model": known["model"], "messages": messages, "reasoning_effort": "low",
             "max_completion_tokens": HOSTED_REPLY, "response_format": {
                 "type": "json_schema", "json_schema": {
@@ -153,7 +157,10 @@ def hosted(provider, key, messages, schema):
                      if type(usage.get(k)) is int}
     except urllib.error.HTTPError as error:
         error.close()
-        raise Unavailable({
+        # 400 can also mean the model broke the answer format. Keys are tried before any scoring.
+        kind = (BadAnswer if error.code in (400, 413) else
+                Later if error.code == 429 or error.code >= 500 else Unavailable)
+        raise kind({
             400: f"{name} refused the request. The key may be wrong, or this app may need an update.",
             401: f"{name} refused the key.", 403: f"{name} refused the key.",
             404: f"{name} no longer offers {known['model']}. This app needs an update.",
@@ -162,7 +169,7 @@ def hosted(provider, key, messages, schema):
             429: f"You have reached the limit of your {name} plan. Wait a little, then ask again.",
         }.get(error.code, f"{name} answered with error {error.code}. Try again later.")) from None
     except (OSError, http.client.HTTPException):
-        raise Unavailable(f"Could not reach {name}. Try again later.") from None
+        raise Later(f"Could not reach {name}. Try again later.") from None
     except (ValueError, LookupError, TypeError, AttributeError, RecursionError):
         raise BadAnswer(f"{name} sent an answer we could not read.") from None
     if ending == "length":
