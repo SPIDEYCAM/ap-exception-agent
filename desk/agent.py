@@ -16,6 +16,7 @@ from desk.evidence import facts, files, fixed_query, passages, search
 
 STEPS, SECONDS = 10, 120
 CHARS = model.CHARS
+LISTED = 40  # files named in the prompt, so a long list cannot crowd out the files themselves
 CHANNELS = {"contract": "SIGNED CONTRACT", "internal_email": "OUR OWN STAFF",
             "warehouse_note": "OUR WAREHOUSE", "supplier_email": "THE SUPPLIER"}
 
@@ -88,11 +89,15 @@ Call one tool at a time. When done, call finish with the numbers of the useful f
 
 
 def _listing(folder):
-    return "FILES\n" + "\n".join(f"{n}. {row['date']} from {CHANNELS[row['channel']]}: "
-                                 f"{row['subject']}" for n, row in folder.items())
+    older = len(folder) - LISTED
+    return ("FILES\n" + (f"({older} older files are not listed)\n" if older > 0 else "")
+            + "\n".join(f"{n}. {row['date']} from {CHANNELS[row['channel']]}: {row['subject']}"
+                        for n, row in list(folder.items())[-LISTED:]))
 
 
 def _show(row, text):
+    # A file must not be able to start another one, such as a "signed contract" of its own.
+    text = re.sub(r"(?mi)^(\s*)-{2,}(?=\s*file\b)", r"\1", text)
     return (f"--- file {row['id']}, {row['date']}, from {CHANNELS[row['channel']]}, "
             f"subject: {row['subject']}\n{text}\n")
 
@@ -103,7 +108,7 @@ def _fill(folder, wanted, room):
     for piece in wanted:
         row = folder[piece.document]
         have = chosen.setdefault(piece.document, set())
-        cost = len(piece.text) + (0 if have else len(_show(row, "")))
+        cost = model.size(piece.text) + (0 if have else model.size(_show(row, "")))
         if piece in have or used + cost > room:
             if not have:
                 del chosen[piece.document]
@@ -113,17 +118,20 @@ def _fill(folder, wanted, room):
     return {n: sorted(chosen[n], key=lambda p: p.start) for n in folder if n in chosen}
 
 
-def _decide(conn, invoice_id, folder, wanted, chat, note=""):
+def _decide(conn, invoice_id, folder, wanted, chat, log, note=""):
     """The final question. Returns the raw reply and {document id: the text it was shown}."""
     start = [POLICY, facts(conn, invoice_id), _listing(folder)]
-    room = (model.CONTEXT - model.REPLY - 100) * CHARS - sum(map(len, [*start, FINAL, note]))
+    room = (model.CONTEXT - model.REPLY - 100) * CHARS - sum(map(model.size, [*start, FINAL, note]))
     # A gap between passages is marked, so a quote cannot run across it.
     shown = {n: "\n[...]\n".join(p.text for p in pieces)
              for n, pieces in _fill(folder, wanted, room).items()}
     text = "\n".join(_show(folder[n], body) for n, body in shown.items()) or "No files."
+    log("sent", {"files": list(shown)})  # before asking, so it is known even if no answer comes
     reply = chat([{"role": "system", "content": POLICY},
                   {"role": "user", "content": "\n\n".join([*start[1:], text, FINAL + note])}],
                  schema=ANSWER)
+    if reply.get("usage"):
+        log("tokens", reply["usage"])
     raw = json.loads(reply["content"], parse_float=str, parse_constant=str)  # money is never a float
     return raw, shown
 
@@ -198,7 +206,7 @@ def _finish(conn, invoice_id, folder, wanted, chat, log, tries):
     """
     note, before, first = "", None, None
     for attempt in range(tries):
-        raw, shown = _decide(conn, invoice_id, folder, wanted, chat, note)
+        raw, shown = _decide(conn, invoice_id, folder, wanted, chat, log, note)
         log("answer", raw)
         before = before or _unchecked(conn, invoice_id, raw)
         try:
@@ -221,7 +229,7 @@ def _finish(conn, invoice_id, folder, wanted, chat, log, tries):
         log("refused", wrong)
         note = ("\n\nYour last answer was refused by code: " + "; ".join(wrong)
                 + ". Correct it. If the files do not prove it, choose the waiting action instead.")
-    return final | {"before": before, "first": first}
+    return final | {"before": before, "first": first, "read": list(shown)}
 
 
 def _is_shown(quote, shown, folder):

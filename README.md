@@ -24,7 +24,7 @@ Open http://localhost:8600. The example invoices are invented. Anything you add 
 
 The investigator also needs [Ollama](https://ollama.com) with `qwen3.5:4b-q4_K_M` (3.3 GB). Everything else works without it.
 
-Instead of Ollama you can use your own API key for Groq, Google Gemini or OpenAI, on the "AI model" page. The invoice and text from that supplier's files then go to that provider, and you pay them. The key is kept in memory only, never saved, and forgotten when the program stops. The scores below are for the local model only. No provider has been scored, or tried with a real key yet.
+Instead of Ollama you can use your own API key for Groq, Google Gemini or OpenAI, on the "AI model" page. The invoice and text from that supplier's files then go to that provider, and you pay them. The key is kept in memory only, never saved, and forgotten when the program stops. A bigger model does not weaken the checks: code still works out amounts and checks quotes, and a person still decides. The scores below are for the local model only. No provider has been scored, or tried with a real key yet.
 
 An older, simpler screen still runs with `uv run streamlit run app.py`.
 

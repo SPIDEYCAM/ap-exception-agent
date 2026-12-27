@@ -50,7 +50,8 @@ Each task has a proof: a command and what it must show. The criteria for "finish
 - The key stays in that browser session's memory. It is never saved, logged, shown in an error or put in a web address. A "forget key" button clears it.
 - Show estimated tokens before a run, cap each run, and say that the user pays their provider.
 - Warn that invoice text goes to that provider. Local mode sends nothing out.
-- Built: Groq, Google Gemini and OpenAI. All three refuse a fake key as expected. Still to do: one run with a real key.
+- Built: Groq, Google Gemini and OpenAI, one fixed model each. All three refuse a fake key as expected. Still to do: one run with a real key.
+- Before offering bigger models to choose from: score each provider on the 20 cases with `uv run python -m evals.run --arm one_call --provider groq`. All models get the same 7,500 tokens of input for now.
 - Proof: a test searches the database, logs and errors for a fake key and finds nothing (`uv run pytest -q tests/test_keys.py`).
 
 ## Step 5. Finish the app (Phase 5)
@@ -70,6 +71,7 @@ Each task has a proof: a command and what it must show. The criteria for "finish
 ## Step 7. Go public (Phase 6)
 - Free hosting that needs no payment card. Streamlit Community Cloud only runs Streamlit, so choose a host for the website and check its terms at this step. Invented data only, a separate temporary database per visitor, and uploads off.
 - Visitors without a key can replay recorded runs, including failures. Local Qwen is not available online.
+- Sign-in or a separate database per visitor, HTTPS with a `Secure` cookie, one server process (keys and limits live in its memory), and a limit on questions per visitor.
 - A privacy note, limits on use, and a check that no SAP rows or keys are in the repo or its history.
 - Run the 40 held-back cases once, and publish the score whatever it is.
 - README with results, a diagram, screenshots and a 3-minute video.

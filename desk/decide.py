@@ -7,7 +7,8 @@ from desk import advice, db, rules
 SECOND_APPROVER = Decimal(5000)  # P17
 
 
-def decide(conn, invoice_id, decision, who, note, seen, advised=None, ticks=()):
+def decide(conn, invoice_id, decision, who, note, seen, advised=None, ticks=(),
+           still=None):
     """Save approve, reject or escalate, or raise ValueError saying why not.
 
     `seen` is the rules.Result the person was looking at. The invoice is checked again first, so
@@ -15,6 +16,8 @@ def decide(conn, invoice_id, decision, who, note, seen, advised=None, ticks=()):
 
     `advised` is the recommendation they were looking at (advice.latest). Approving one that says
     to pay follows it: for its amount, and only once every sentence it rests on is in `ticks`.
+
+    `still` is called once nothing else can write, and says whether the whole page is unchanged.
     """
     who, note = who.strip(), note.strip()
     if not who:
@@ -23,7 +26,8 @@ def decide(conn, invoice_id, decision, who, note, seen, advised=None, ticks=()):
         conn.execute("BEGIN IMMEDIATE")
         invoice = conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
         now, amount = rules.check(conn, invoice_id), None
-        if now != seen or advice.latest(conn, invoice_id) != advised:
+        if (now != seen or advice.latest(conn, invoice_id) != advised
+                or still is not None and not still()):
             raise ValueError("Something changed since you opened this. Look again, then decide.")
         if decision == "approve":
             if db.tidy(who) == db.tidy(invoice["uploaded_by"]):

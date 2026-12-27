@@ -3,6 +3,7 @@
 import hashlib
 import re
 import secrets
+import sqlite3
 import threading
 import time
 from datetime import date
@@ -85,8 +86,8 @@ def own_key(request):
     No timer runs, so an old key stays in memory, unusable, until the next call.
     """
     now = time.monotonic()
-    for token in [t for t, (_, _, used) in KEYS.items() if now - used > IDLE]:
-        del KEYS[token]
+    for token in [t for t, (_, _, used) in list(KEYS.items()) if now - used > IDLE]:
+        KEYS.pop(token, None)
     found = KEYS.get(request.cookies.get(COOKIE))
     if found is None:
         return None
@@ -108,12 +109,14 @@ templates.env.globals |= {"CHANNELS": CHANNELS}
 def open_database():
     DATABASE.parent.mkdir(exist_ok=True)
     conn = db.connect(DATABASE)
-    with conn:
-        conn.execute("BEGIN IMMEDIATE")
-        if not conn.execute("SELECT 1 FROM invoices").fetchone():
-            for case in cases.all_cases():
-                cases.load(conn, case)  # the label is never loaded, so it cannot be shown
-            demo.fill(conn)
+    empty = "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM invoices)"
+    if conn.execute(empty).fetchone():  # so that reading a page never waits for someone's save
+        with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            if conn.execute(empty).fetchone():
+                for case in cases.all_cases():
+                    cases.load(conn, case)  # the label is never loaded, so it cannot be shown
+                demo.fill(conn)
     return conn
 
 
@@ -148,6 +151,7 @@ def advice_view(advised, invoice, documents):
     return {"headline": headline(advised, invoice), "reason": advised["reason"], "proofs": proofs,
             "failed": advised["refused"], "claims": len(claims),
             "by_records": advised["by_records"], "by": advised.get("by"),
+            "read": len(advised.get("read") or ()), "stopped": advised["stopped"],
             "pays": advised["amount"]}
 
 
@@ -248,7 +252,8 @@ def load_case(conn, invoice_id):
 
 
 async def case(request):
-    return show_case(request, await request.form() if request.method == "POST" else None)
+    form = await request.form() if request.method == "POST" else None
+    return await run_in_threadpool(show_case, request, form)
 
 
 def show_case(request, form=None, error=None):
@@ -257,8 +262,6 @@ def show_case(request, form=None, error=None):
     try:
         page = load_case(conn, invoice_id)
         if form is not None:
-            # shortcut: safe because nothing here awaits, so one server process cannot change the
-            # page between this check and decide(). Move it into decide() before running several.
             try:
                 if form.get("decision") not in ("approve", "reject", "escalate"):
                     raise ValueError("Choose approve, reject or pass on.")
@@ -267,7 +270,8 @@ def show_case(request, form=None, error=None):
                         "Something changed since you opened this. Look again, then decide.")
                 decide(conn, invoice_id, form["decision"], form.get("who", ""),
                        form.get("note", ""), page["result"], page["advised"],
-                       form.getlist("confirmed"))
+                       form.getlist("confirmed"),
+                       lambda: load_case(conn, invoice_id)["seen"] == form["seen"])
                 return RedirectResponse(f"/invoice/{invoice_id}#history", 303)
             except ValueError as problem:
                 error = str(problem)
@@ -280,7 +284,36 @@ def show_case(request, form=None, error=None):
         conn.close()
 
 
-READING = threading.Lock()  # one question at a time: there is one graphics card
+READING = threading.Lock()  # one local question at a time: there is one graphics card
+CALLS = threading.BoundedSemaphore(8)  # calls to providers, so slow ones cannot use every thread
+ASKING = set()  # invoices being asked about with someone's own key
+CROWDED = "Too many people are asking at once. Try again in a minute."
+
+
+def ask_provider(invoice_id, mine):
+    """`investigate` with a person's own key: many at once, but one question for each invoice."""
+    if not CALLS.acquire(blocking=False):
+        return CROWDED
+    try:
+        if invoice_id in ASKING:
+            return "Someone is already asking about this invoice. Open it again in a minute."
+        ASKING.add(invoice_id)
+        try:
+            return investigate(invoice_id, mine)
+        finally:
+            ASKING.discard(invoice_id)
+    finally:
+        CALLS.release()
+
+
+def ask_local(invoice_id):
+    """`investigate` with the model on this computer."""
+    if not READING.acquire(blocking=False):
+        return "The investigator is reading another invoice. Try again in a minute."
+    try:
+        return investigate(invoice_id)
+    finally:
+        READING.release()
 
 
 def investigate(invoice_id, mine=None):
@@ -288,31 +321,30 @@ def investigate(invoice_id, mine=None):
 
     `mine` is (provider, key) to ask that provider instead of the model on this computer.
     """
-    if not READING.acquire(blocking=False):
-        return "The investigator is reading another invoice. Try again in a minute."
+    conn = open_database()
     try:
-        conn = open_database()
+        conn.execute("PRAGMA busy_timeout = 30000")  # an answer may be paid for, so wait to save it
+        row = conn.execute(INVOICES + " WHERE i.id = ?", (invoice_id,)).fetchone()
+        if row is None:
+            raise HTTPException(404)
+        if row["final"] or rules.check(conn, invoice_id).outcome != "investigate":
+            return None
+        given = advice.latest(conn, invoice_id)
+        if given and not given["stopped"]:  # an old tab: the answer is already on the page
+            return None
+        if not mine and not model.ready():
+            return ("The investigator needs Ollama running on this computer. Start Ollama, "
+                    "then ask again.")
+        arm = partial(agent.one_call, chat=partial(model.hosted, *mine)) if mine else agent.one_call
         try:
-            row = conn.execute(INVOICES + " WHERE i.id = ?", (invoice_id,)).fetchone()
-            if row is None:
-                raise HTTPException(404)
-            if row["final"] or rules.check(conn, invoice_id).outcome != "investigate":
-                return None
-            if not mine and not model.ready():
-                return ("The investigator needs Ollama running on this computer. Start Ollama, "
-                        "then ask again.")
-            arm = partial(agent.one_call, chat=partial(model.hosted, *mine)) if mine else agent.one_call
-            try:
-                answer = agent.recommend(conn, invoice_id, arm)
-            except model.Unavailable as problem:
-                return str(problem)
-            with conn:
-                advice.save(conn, invoice_id, answer,
-                            model.PROVIDERS[mine[0]]["name"] if mine else None)
-        finally:
-            conn.close()
+            answer = agent.recommend(conn, invoice_id, arm)
+        except model.Unavailable as problem:
+            return str(problem)
+        used = model.PROVIDERS[mine[0]] if mine else {"name": None, "model": model.MODEL}
+        with conn:
+            advice.save(conn, invoice_id, answer, used["name"], used["model"])
     finally:
-        READING.release()
+        conn.close()
 
 
 async def ask(request):
@@ -320,11 +352,22 @@ async def ask(request):
     if (await request.form()).get("to", "") != (mine[0] if mine else ""):
         # The page said where the files would go, so they may not go anywhere else.
         error = "The AI model changed since you opened this. Look at which one is used, then ask again."
+    elif mine:
+        error = await run_in_threadpool(ask_provider, request.path_params["invoice_id"], mine)
     else:
-        error = await run_in_threadpool(investigate, request.path_params["invoice_id"], mine)
+        error = await run_in_threadpool(ask_local, request.path_params["invoice_id"])
     if error:
-        return show_case(request, error=error)
+        return await run_in_threadpool(show_case, request, error=error)
     return RedirectResponse(f"/invoice/{request.path_params['invoice_id']}#advice", 303)
+
+
+def try_key(provider, key):
+    if not CALLS.acquire(blocking=False):
+        raise model.Unavailable(CROWDED)
+    try:
+        model.try_key(provider, key, agent.ANSWER)
+    finally:
+        CALLS.release()
 
 
 async def choose_model(request):
@@ -342,7 +385,7 @@ async def choose_model(request):
     try:
         if provider not in model.PROVIDERS:
             raise model.Unavailable("Choose a provider from the list.")
-        await run_in_threadpool(model.try_key, provider, key)
+        await run_in_threadpool(try_key, provider, key)
     except model.Unavailable as problem:
         return templates.TemplateResponse(request, "model.html", {
             "online": online(request), "providers": model.PROVIDERS, "chosen": provider,
@@ -431,7 +474,10 @@ def save_own(conn, form):
 async def own(request):
     if request.method == "GET":
         return templates.TemplateResponse(request, "own.html", {"typed": None})
-    form = await request.form()
+    return await run_in_threadpool(add_own, request, await request.form())
+
+
+def add_own(request, form):
     conn = open_database()
     try:
         with conn:
@@ -447,6 +493,12 @@ async def own(request):
 
 def missing(request, _):
     return templates.TemplateResponse(request, "missing.html", status_code=404)
+
+
+def busy(request, error):
+    if "locked" not in str(error):
+        raise error
+    return PlainTextResponse("The database is busy. Nothing was saved. Go back and try again.", 503)
 
 
 POLICY = (b"default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; "
@@ -499,4 +551,4 @@ app = Starlette(
     # Local only for now: a page elsewhere cannot reach it under another name.
     middleware=[Middleware(Guard),
                 Middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])],
-    exception_handlers={404: missing})
+    exception_handlers={404: missing, sqlite3.OperationalError: busy})

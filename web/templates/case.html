@@ -69,7 +69,7 @@
   <details class="checks"><summary>What went wrong</summary><p>{{ advice.reason }}</p></details>
   {% else %}
   <p class="why">{{ advice.reason }}</p>
-  {% if not advice.by_records %}<p class="small">Written by {% if advice.by %}an AI model at {{ advice.by }}{% else %}a small AI model on this computer{% endif %}. The amount is worked out by code. The reasoning is not checked.</p>{% endif %}
+  {% if not advice.by_records %}<p class="small">Written by {% if advice.by %}an AI model at {{ advice.by }}{% else %}a small AI model on this computer{% endif %}. The amount is worked out by code. The reasoning is not checked, and may repeat what a supplier wrote.{% if advice.read %} It was given text from {{ advice.read }} of the {{ documents|length }} files.{% endif %}</p>{% endif %}
   {% endif %}
   {% for proof in advice.proofs %}
   {% if proof.tick %}
@@ -113,9 +113,9 @@
   {% else %}
   <h2>Your decision</h2>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-  {% if result.outcome == "investigate" and not advice %}
+  {% if result.outcome == "investigate" and (not advice or advice.stopped) %}
   <form method="post" action="/invoice/{{ invoice.id }}/ask" class="ask">
-    <button class="quiet" data-busy="Reading the files…">Ask the investigator first</button>
+    <button class="quiet" data-busy="Reading the files…">Ask the investigator {{ "again" if advice else "first" }}</button>
     {% if online %}
     <input type="hidden" name="to" value="{{ online.id }}">
     <p class="small"><strong>This sends the invoice, its order and text from this supplier’s files to {{ online.name }}.</strong>

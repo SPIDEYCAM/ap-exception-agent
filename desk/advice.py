@@ -21,12 +21,13 @@ def _facts(conn, invoice_id):
     return hashlib.sha256(repr(shown).encode()).hexdigest()
 
 
-def save(conn, invoice_id, answer, by=None):
+def save(conn, invoice_id, answer, by=None, model=None):
     """Keep what a person may see. `by` names an outside provider. The caller commits."""
     kept = {key: answer[key] for key in (
         "action", "amount", "missing", "reason", "order", "quotes", "claims")}
     kept |= {"facts": _facts(conn, invoice_id), "refused": answer.get("refused", False),
-             "by_records": answer.get("by_records", False), "by": by}
+             "by_records": answer.get("by_records", False), "by": by,
+             "model": model, "read": answer.get("read")}
     number = conn.execute("SELECT count(*) FROM agent_steps WHERE invoice_id = ? AND run_id = ?",
                           (invoice_id, RUN)).fetchone()[0]
     db.insert(conn, "agent_steps", invoice_id=invoice_id, run_id=RUN, step=number,
@@ -37,6 +38,7 @@ def latest(conn, invoice_id):
     """The newest recommendation, or None if there is none or the records or files changed since.
 
     `ticks` names each claim, so a tick made for one recommendation cannot count for another.
+    `stopped` means the model never finished, so it is worth asking again.
     """
     row = conn.execute("SELECT step, content FROM agent_steps WHERE invoice_id = ? AND run_id = ? "
                        "ORDER BY step DESC LIMIT 1", (invoice_id, RUN)).fetchone()
@@ -47,4 +49,5 @@ def latest(conn, invoice_id):
         return None
     amount = found["amount"]
     return found | {"amount": None if amount is None else Decimal(amount),
+                    "stopped": found["refused"] and found["reason"].startswith("Stopped:"),
                     "ticks": [f"{row['step']}:{n}" for n in range(len(found["claims"]))]}

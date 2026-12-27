@@ -185,7 +185,7 @@ def test_the_agent_reads_files_then_answers(opened):
     given = agent.investigate(conn, invoice_id, fake)
     assert (given["action"], str(given["amount"])) == ("approve", "398.30")
     kinds = [r["kind"] for r in conn.execute("SELECT kind FROM agent_steps ORDER BY step")]
-    assert kinds == ["tool", "tool", "tool", "answer"]
+    assert kinds == ["tool", "tool", "tool", "sent", "answer"]
 
 
 def test_the_agent_may_correct_itself_once(opened):

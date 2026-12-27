@@ -6,6 +6,7 @@
 import http.client
 import json
 import re
+import time
 import urllib.error
 import urllib.request
 
@@ -15,6 +16,7 @@ REPLY = 700
 URL = "http://127.0.0.1:11434/api/"
 
 HOSTED_REPLY = 2000  # room for the reasoning these models do before they answer
+SECONDS = 90  # for a whole hosted answer, however slowly it arrives
 CHARS = 2.8  # characters per token. The densest case file measured 3.02
 # The only addresses a key can go to. Links, models and prices (US dollars per million tokens in
 # and out) were checked on 2026-12-27. Gemini's price is the one from 1 January 2027.
@@ -81,6 +83,25 @@ def chat(messages, tools=None, schema=None, timeout=60):
     return reply["message"]
 
 
+def size(text):
+    """Its length in plain characters, for the token estimate.
+
+    A token is at least one byte, so other alphabets are counted by the byte: never too low.
+    """
+    plain = sum(c.isascii() for c in text)
+    return plain + (len(text.encode()) - plain) * CHARS
+
+
+def _read(response):
+    """The whole body. The timeout covers one read only, so a trickle needs its own limit."""
+    end, parts = time.monotonic() + SECONDS, []
+    while part := response.read1(65536):
+        parts.append(part)
+        if time.monotonic() > end or sum(map(len, parts)) > 1_000_000:
+            raise TimeoutError
+    return b"".join(parts)
+
+
 def _strict(schema):
     """The schema as strict mode wants it. `maxItems` goes, as not every provider lists it."""
     if isinstance(schema, list):
@@ -92,15 +113,12 @@ def _strict(schema):
 
 
 def hosted(provider, key, messages, schema):
-    """One JSON reply from a listed provider, in the same form as `chat`."""
+    """One JSON reply from a listed provider, in the same form as `chat`, with its token counts."""
     known = PROVIDERS[provider]
     name = known["name"]
     if not re.fullmatch(r"[!-~]{16,300}", key):  # a stray line break would end up in an error
         raise Unavailable("That does not look like an API key.")
-    text = "".join(m["content"] for m in messages)
-    plain = sum(c.isascii() for c in text)
-    # A token is at least one byte, so other alphabets are counted by the byte: never too low.
-    if plain / CHARS + len(text.encode()) - plain > CONTEXT - REPLY:
+    if sum(size(m["content"]) for m in messages) > (CONTEXT - REPLY) * CHARS:
         raise Unavailable("This invoice is too long to send.")
     body = {"model": known["model"], "messages": messages, "reasoning_effort": "low",
             "max_completion_tokens": HOSTED_REPLY, "response_format": {
@@ -113,13 +131,15 @@ def hosted(provider, key, messages, schema):
     # `from None` and fixed sentences: a provider's own error can repeat the key.
     try:
         with OPENER.open(request, timeout=60) as response:
-            choice = json.loads(response.read(1_000_000))["choices"][0]
+            reply = json.loads(_read(response))
+            choice = reply["choices"][0]
             content, ending = choice["message"]["content"], choice.get("finish_reason")
     except urllib.error.HTTPError as error:
         error.close()
         raise Unavailable({
-            400: f"{name} refused the request. The key may be wrong.",
+            400: f"{name} refused the request. The key may be wrong, or this app may need an update.",
             401: f"{name} refused the key.", 403: f"{name} refused the key.",
+            404: f"{name} no longer offers {known['model']}. This app needs an update.",
             402: f"{name} says the account has no credit.",
             413: f"This invoice is over the size limit of your {name} plan.",
             429: f"You have reached the limit of your {name} plan. Wait a little, then ask again.",
@@ -132,10 +152,11 @@ def hosted(provider, key, messages, schema):
         raise Unavailable(f"The answer from {name} was cut off. Ask again.")
     if not isinstance(content, str) or not content:
         raise Unavailable(f"{name} gave no answer.")
-    return {"content": content}
+    usage = reply.get("usage")
+    return {"content": content, "usage": {k: v for k, v in usage.items() if type(v) is int}
+            if isinstance(usage, dict) else None}
 
 
-def try_key(provider, key):
-    """Raises Unavailable unless the key works for the kind of question we ask."""
-    hosted(provider, key, [{"role": "user", "content": "Reply with ok set to true."}],
-           {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]})
+def try_key(provider, key, schema):
+    """Raises Unavailable unless the key works for an answer of the shape we need."""
+    hosted(provider, key, [{"role": "user", "content": "This is a test. Fill in short values."}], schema)

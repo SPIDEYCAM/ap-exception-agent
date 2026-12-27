@@ -2,7 +2,8 @@
 
 Arms: code, one_call (simple RAG), given (one call handed only the files the label cites), agent,
 or all of them.
-All but `code` need Ollama. Each run is saved in data/runs/.
+All but `code` need Ollama, or `--provider groq` with your own key, which it asks for and never saves.
+Each run is saved in data/runs/.
 
 An arm takes (conn, invoice id) and returns an answer:
 action, amount (Decimal, needed to pay), missing (None or who to ask), reason (text),
@@ -10,10 +11,12 @@ quotes ([(document id, text)]). It gets only the database. The label stays here.
 """
 
 import argparse
+import getpass
 import json
 import time
 from collections import Counter
 from decimal import Decimal
+from functools import partial
 from pathlib import Path
 
 from desk import agent, db, model, rules
@@ -143,31 +146,50 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--arm", choices=[*ARMS, "all"], required=True)
     parser.add_argument("--cases", nargs="*", help="only these ids")
+    parser.add_argument("--provider", choices=model.PROVIDERS, help="use your own key, not Ollama")
     options = parser.parse_args()
+    if options.provider and options.arm not in ("one_call", "given"):
+        parser.error("--provider works with one_call and given: only the local model can use tools")
+    key = getpass.getpass("API key: ").strip() if options.provider else None
     for name in ARMS if options.arm == "all" else [options.arm]:
         print(f"== {name}", flush=True)
-        main_arm(name, options.cases)
+        main_arm(name, options.cases, options.provider, key)
 
 
-def main_arm(name, only_cases):
-    if name != "code":  # fail now if Ollama is off, rather than score every case as a crash
+def patient(chat, *args, **kwargs):
+    """Free plans have a limit each minute, so wait and try again before giving up."""
+    for _ in range(3):
+        try:
+            return chat(*args, **kwargs)
+        except model.Unavailable as problem:
+            print(f"{problem} Waiting a minute.", flush=True)
+            time.sleep(65)
+    return chat(*args, **kwargs)
+
+
+def main_arm(name, only_cases, provider=None, key=None):
+    chat, used = model.chat, None if name == "code" else model.MODEL
+    if provider:
+        model.try_key(provider, key, agent.ANSWER)  # a wrong key should fail now
+        chat, used = partial(patient, model.hosted, provider, key), model.PROVIDERS[provider]["model"]
+    elif name != "code":  # fail now if Ollama is off, rather than score every case as a crash
         model.post("generate", {"model": model.MODEL, "options": {"num_ctx": model.CONTEXT}}, 900)
     chosen = [c for c in cases.all_cases() if not only_cases or c["id"] in only_cases]
     RUNS.mkdir(parents=True, exist_ok=True)
     rows = []
-    with (RUNS / f"{name}.jsonl").open("w", encoding="utf-8") as saved:
+    with (RUNS / f"{name}{f'-{provider}' if provider else ''}.jsonl").open("w", encoding="utf-8") as saved:
         for case in chosen:
             start, steps = time.perf_counter(), []
 
             def arm(conn, invoice_id, case=case, steps=steps):
                 if name == "code":
                     return code_only(conn, invoice_id)
-                use = ARMS[name]
+                use = partial(ARMS[name], chat=chat)
                 if name == "given":
                     ids = [row[0] for row in conn.execute("SELECT id FROM documents ORDER BY id")]
                     keys = [d["key"] for d in case["documents"]]
                     only = [ids[keys.index(e["doc"])] for e in case["label"]["evidence"]]
-                    use = lambda c, i: agent.one_call(c, i, only=only)
+                    use = lambda c, i: agent.one_call(c, i, chat, only)
                 answer = agent.recommend(conn, invoice_id, use)
                 steps += [(r["kind"], json.loads(r["content"])) for r in conn.execute(
                     "SELECT kind, content FROM agent_steps ORDER BY step")]
@@ -175,7 +197,7 @@ def main_arm(name, only_cases):
 
             rows += run(arm, [case])
             seconds = round(time.perf_counter() - start, 1)
-            saved.write(json.dumps({"id": case["id"], "seconds": seconds, "steps": steps,
+            saved.write(json.dumps({"id": case["id"], "model": used, "seconds": seconds, "steps": steps,
                                     "answer": rows[-1][1], "scores": rows[-1][2]},
                                    default=str) + "\n")
             saved.flush()
