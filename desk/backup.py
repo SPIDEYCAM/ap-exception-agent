@@ -5,6 +5,7 @@ uv run python -m desk.backup --restore FILE       puts that copy back, and backs
 """
 
 import argparse
+import shutil
 import sqlite3
 from contextlib import closing
 from datetime import datetime
@@ -14,10 +15,10 @@ LIVE, FOLDER = Path("data/web.db"), Path("data/backups")
 
 
 def _open(path):
-    """An existing, undamaged database of ours, read-only."""
+    """An existing, undamaged database of ours. Opening it to write lets SQLite undo a killed write."""
     if not Path(path).is_file():
         raise ValueError(f"No database at {path}")
-    conn = sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True)
+    conn = sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=rw", uri=True)
     try:
         sound = conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master")}
@@ -40,10 +41,28 @@ def save(live=LIVE, folder=FOLDER):
     return path
 
 
+def _set_aside(live, folder):
+    """Move a damaged database away unread, so nothing is lost and a new one can take its place."""
+    folder.mkdir(parents=True, exist_ok=True)
+    aside = folder / f"damaged-{datetime.now():%Y%m%d-%H%M%S-%f}.db"
+    try:
+        for end in ("-journal", ""):  # a left-over journal would be applied to the restored data
+            if Path(f"{live}{end}").exists():
+                shutil.move(f"{live}{end}", f"{aside}{end}")
+    except PermissionError:
+        raise ValueError("The website is using the database. Stop it, then try again.") from None
+    return aside
+
+
 def restore(path, live=LIVE, folder=FOLDER):
     """Returns the path of a copy of what was replaced, or None if there was nothing."""
     with closing(_open(path)) as source:
-        before = save(live, folder) if live.exists() else None
+        before = None
+        if live.exists():
+            try:
+                before = save(live, folder)
+            except (ValueError, sqlite3.DatabaseError):
+                before = _set_aside(live, folder)
         with closing(sqlite3.connect(live)) as target:
             source.backup(target)  # one transaction, so a kill leaves the old or the new data
     return before

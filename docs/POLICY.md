@@ -85,7 +85,8 @@ P16, P17 and P21 are enforced in `desk/decide.py`.
 ## Known gaps
 
 - Stricter than E1 and E4 on purpose: text that code recognises as pasted into an email never counts as proof (unusual markers can slip through, so the reader sees the whole file), and an agreed price above the billed one goes to a person instead of being approved, because code only accepts the exact number.
-- The first account sets the first password of everyone it adds, so P16 and P17 rely on its honesty until each person changes theirs.
+- The first account can add people and sign in as them, so P16 and P17 rely on the honesty of whoever holds it. Give it to someone who does not approve invoices.
+- Duplicate checks look at one supplier at a time. An import asks before it adds a supplier we do not know, but a person can say yes to another spelling, and typing in an invoice does not ask.
 - Orders and deliveries can be imported by anyone signed in, and nothing records who did.
 - After a credit for a billing mistake, a correct new bill can trip P11, because returned goods and billing mistakes look the same to the code. The agent or a person clears it.
 - Tax is checked by arithmetic and the P18 limit, not against the real rate.

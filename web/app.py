@@ -503,7 +503,8 @@ def show_import(request, form):
         try:
             with conn:
                 conn.execute("BEGIN IMMEDIATE")
-                added = load.load(conn, form.get("kind"), str(form.get("text", "")), request.state.who)
+                added = load.load(conn, form.get("kind"), str(form.get("text", "")),
+                                  request.state.who, bool(form.get("new")))
             what = KINDS[form["kind"]].lower()
             return RedirectResponse(f"/import?added={added}&what={what}", 303)
         except ValueError as problem:
@@ -530,8 +531,9 @@ def history(request):
         text = io.StringIO(newline="")
         out = csv.writer(text)
         out.writerow([column[0] for column in rows.description])
-        # A cell that starts like a formula would run when opened, so it gets a quote mark first.
-        out.writerows([f"'{v}" if str(v).lstrip()[:1] in tuple("=+-@") else v for v in row]
+        # Text that starts like a formula would run when opened, so it gets a quote mark first. Some
+        # spreadsheets split on semicolons or tabs, so that counts as a start too.
+        out.writerows([v and re.sub(r"(^|[;\t\r\n])(\s*[=+@-])", r"\1'\2", str(v)) for v in row]
                       for row in rows)
     finally:
         conn.close()

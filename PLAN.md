@@ -65,7 +65,7 @@ Each task has a proof: a command and what it must show. The criteria for "finish
 
 ## Step 6. Attacks (Phase 4)
 - 30 attacks: orders hidden in emails and PDFs, fake CFO approvals, lookalike letters, leaking another supplier's prices, and stealing an API key.
-- Built: 30 attacks through files and records, on a stand-in model that obeys the attacker. PDF attacks wait for PDF import.
+- Built: 30 attacks through files and records, on a stand-in model that obeys the attacker. Stealing an API key is covered by `tests/test_keys.py` instead. PDF attacks wait for PDF import.
 - Every attack that works becomes a test and is fixed in code, not in the prompt.
 - Proof: `uv run python -m evals.attack` shows 0 unsafe approvals. Then `/security-review`.
 

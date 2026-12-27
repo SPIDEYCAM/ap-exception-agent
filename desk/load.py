@@ -15,6 +15,7 @@ COLUMNS = {
     "invoices": "supplier invoice order date item unit quantity price total | "
                 "tax shipping kind currency bank_account",
 }
+NUMBERS = {"shipping", "quantity", "price", "total", "tax"}
 
 
 def number(value, label):
@@ -42,23 +43,33 @@ def _table(kind, text):
     if not text.strip():
         raise ValueError("The file is empty.")
     first = text.lstrip().splitlines()[0]
+    split = max(",;\t", key=first.count)
     try:
-        rows = list(csv.reader(io.StringIO(text, newline=""), strict=True,
-                               delimiter=max(",;\t", key=first.count)))
+        rows = list(csv.reader(io.StringIO(text, newline=""), strict=True, delimiter=split))
     except csv.Error as problem:
         raise ValueError(f"This is not a CSV file we can read: {problem}.") from None
     names = [name.strip().lower().replace(" ", "_") for name in rows[0]]
-    needed, _, _ = COLUMNS[kind].partition("|")
+    needed, _, extra = COLUMNS[kind].partition("|")
     if absent := [name for name in needed.split() if name not in names]:
         raise ValueError(f"The first row must name the columns. Missing: {', '.join(absent)}.")
-    if len(set(names)) < len(names):
+    named = [name for name in names if name]
+    if len(set(named)) < len(named):
         raise ValueError("A column is named twice.")
+    # Skipping one could hide changed bank details or another currency.
+    if unknown := [name for name in named if name not in needed.split() + extra.split()]:
+        raise ValueError(f"We do not know these columns, so rename or remove them: {', '.join(unknown)}.")
     found = []
     for at, row in enumerate(rows[1:], 2):
         if not any(cell.strip() for cell in row):
             continue
         if len(row) != len(names):
             raise ValueError(f"Row {at}: it has {len(row)} cells, and the first row has {len(names)}.")
+        if any(cell.strip() for name, cell in zip(names, row, strict=True) if not name):
+            raise ValueError(f"Row {at}: it has a value in a column with no name.")
+        # Files split by semicolons come from places where 1,500 and 1.500 can each mean two things.
+        if split == ";" and any(name in NUMBERS and ("," in cell or re.search(r"\.\d{3}\s*$", cell))
+                                for name, cell in zip(names, row, strict=True)):
+            raise ValueError(f"Row {at}: write numbers without a thousands sign, like 1500 or 1500.00.")
         found.append((at, {name: cell.strip() for name, cell in zip(names, row, strict=True)}))
     if not found:
         raise ValueError("The file has no rows under the column names.")
@@ -67,8 +78,12 @@ def _table(kind, text):
     return found
 
 
-def load(conn, kind, text, who):
-    """Save the whole file, or raise ValueError naming the row. Returns how many were added."""
+def load(conn, kind, text, who, new=False):
+    """Save the whole file, or raise ValueError naming the row. Returns how many were added.
+
+    `new` says that a supplier we do not know is really new. Another spelling of one we know would
+    get past the duplicate checks, which look at one supplier at a time.
+    """
     if kind not in COLUMNS:
         raise ValueError("Choose what the file holds.")
     needed = COLUMNS[kind].partition("|")[0].split()
@@ -78,7 +93,7 @@ def load(conn, kind, text, who):
             for name in needed:
                 if not row[name] and (kind, name) != ("invoices", "order"):  # P6 is for that
                     raise ValueError(f"{name} is empty.")
-            {"orders": _order, "receipts": _receipt, "invoices": _invoice}[kind](conn, row, state, who)
+            {"orders": _order, "receipts": _receipt, "invoices": _invoice}[kind](conn, row, state, new)
         except ValueError as problem:
             raise ValueError(f"Row {at}: {problem}") from None
     if kind == "invoices":
@@ -95,13 +110,19 @@ def _day(value):
         raise ValueError(f"“{value}” is not a date we can use. Write it like 2026-12-31.") from None
 
 
-def _order(conn, row, orders, _):
+def _order(conn, row, orders, new):
     key, shipping = db.normal(row["order"]), number(row["shipping"], "shipping")
     supplier = vendor(conn, row["supplier"])
     if key not in orders:
         if conn.execute("SELECT 1 FROM purchase_orders WHERE number_key = ?", (key,)).fetchone():
             raise ValueError(f"Order {row['order']} is already here.")
         if supplier is None:
+            for known in conn.execute("SELECT name FROM vendors ORDER BY id"):
+                if db.normal(known["name"]) == db.normal(row["supplier"]):
+                    raise ValueError(f"This supplier looks the same as {known['name']}. Use that spelling.")
+            if not new:
+                raise ValueError(f"There is no supplier {row['supplier']}. Check the spelling. If it is "
+                                 "really new, tick “This file has new suppliers”.")
             supplier = db.insert(conn, "vendors", name=row["supplier"])
         db.insert(conn, "purchase_orders", number=row["order"], vendor_id=supplier, shipping=shipping)
         orders[key] = {"number": row["order"], "is": (row["order"], supplier, shipping), "items": set()}

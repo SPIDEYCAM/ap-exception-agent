@@ -28,7 +28,7 @@ def conn():
 
 def bring(conn, **over):
     texts = {"orders": ORDERS, "receipts": RECEIPTS, "invoices": INVOICES} | over
-    return [load.load(conn, kind, texts[kind], "ann") for kind in ("orders", "receipts", "invoices")]
+    return [load.load(conn, kind, texts[kind], "ann", new=True) for kind in ("orders", "receipts", "invoices")]
 
 
 def test_three_files_become_checked_invoices(conn):
@@ -60,13 +60,13 @@ def test_a_wrong_file_says_which_row_and_saves_nothing(conn, kind, old, new, say
     text = {"orders": ORDERS, "receipts": RECEIPTS, "invoices": INVOICES}[kind]
     assert text.count(old) == 1 or kind == "receipts" or old.startswith('"') or old == "10,4.00"
     for before in ("orders", "receipts", "invoices")[:("orders", "receipts", "invoices").index(kind)]:
-        load.load(conn, before, {"orders": ORDERS, "receipts": RECEIPTS}[before], "ann")
+        load.load(conn, before, {"orders": ORDERS, "receipts": RECEIPTS}[before], "ann", new=True)
     conn.commit()
     tables = ("vendors", "purchase_orders", "po_lines", "receipts", "invoices", "invoice_lines")
     counts = lambda: [conn.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in tables]
     was = counts()
     with pytest.raises(ValueError, match=says):
-        load.load(conn, kind, text.replace(old, new, 1), "ann")
+        load.load(conn, kind, text.replace(old, new, 1), "ann", new=True)
     conn.rollback()
     assert counts() == was
 
@@ -78,12 +78,12 @@ def test_a_wrong_file_says_which_row_and_saves_nothing(conn, kind, old, new, say
     (ORDERS.splitlines()[0] + "\n" + "x,y,1,z,each,1,1\n" * (load.ROWS + 1), "rows")])
 def test_an_odd_file_is_refused(conn, text, says):
     with pytest.raises(ValueError, match=says):
-        load.load(conn, "orders", text, "ann")
+        load.load(conn, "orders", text, "ann", new=True)
 
 
 def test_what_excel_writes_is_read(conn):
     semicolons = "\ufeff" + ORDERS.replace('"Holder, brass"', "Holder brass").replace('"1,200.00"', "1200").replace(",", ";")
-    assert load.load(conn, "orders", semicolons.replace("\n", "\r\n") + ";;;;;;\r\n", "ann") == 1
+    assert load.load(conn, "orders", semicolons.replace("\n", "\r\n") + ";;;;;;\r\n", "ann", new=True) == 1
     assert load.load(conn, "orders", ORDERS.replace("PO-7", "PO-8").replace("supplier", " Supplier ", 1), "ann") == 1
 
 
@@ -117,7 +117,7 @@ def test_bank_details_in_a_file_never_become_the_ones_on_file(conn):
 def test_the_page_imports_and_keeps_what_was_pasted_on_a_mistake(visit):  # noqa: F811
     visit("/")
     for kind, text in (("orders", ORDERS), ("receipts", RECEIPTS), ("invoices", INVOICES)):
-        status, _, _ = visit("/import", {"kind": kind, "text": text, "who": "ann"})
+        status, _, _ = visit("/import", {"kind": kind, "text": text, "who": "ann", "new": "yes"})
         assert status == 303
     assert waiting("TW-1")
     conn = db.connect(site.DATABASE)
@@ -125,3 +125,36 @@ def test_the_page_imports_and_keeps_what_was_pasted_on_a_mistake(visit):  # noqa
     status, _, page = visit("/import", {"kind": "orders", "text": "<b>bad"})
     assert status == 400 and "&lt;b&gt;bad" in page
     assert visit("/import", {"kind": "vendors", "text": ORDERS})[0] == 400
+
+
+@pytest.mark.parametrize("name", ["bank", "iban", "bank-account", "ccy", "type"])
+def test_an_unknown_column_is_refused_by_name(conn, name):
+    bring(conn)
+    with pytest.raises(ValueError, match=f"know.*{name}"):
+        load.load(conn, "invoices", INVOICES.replace("bank_account", name).replace("TW-", "X-"), "ann")
+
+
+def test_a_column_without_a_name_must_be_empty(conn):
+    wide = "\n".join(line + "," for line in ORDERS.splitlines())
+    with pytest.raises(ValueError, match="no name"):
+        load.load(conn, "orders", wide + "x", "ann", new=True)
+    conn.rollback()
+    assert load.load(conn, "orders", wide, "ann", new=True) == 1
+
+
+def test_a_new_supplier_must_be_meant(conn):
+    with pytest.raises(ValueError, match="Row 2.*Tallow & Wick.*tick"):
+        load.load(conn, "orders", ORDERS, "ann")
+    bring(conn)
+    for name in ("Tallow & Wick Ltd", "Tallow-Wick"):
+        with pytest.raises(ValueError, match="supplier"):
+            load.load(conn, "orders", ORDERS.replace("PO-7", "PO-8").replace("Tallow & Wick", name), "ann")
+    with pytest.raises(ValueError, match="same as Tallow & Wick"):  # only signs differ, so never new
+        load.load(conn, "orders", ORDERS.replace("PO-7", "PO-8").replace("& Wick", "Wick"), "ann", new=True)
+
+
+@pytest.mark.parametrize("amount", ["1,500", "1.500"])
+def test_an_unclear_number_in_a_semicolon_file_is_refused(conn, amount):
+    bring(conn)
+    with pytest.raises(ValueError, match="Row 2.*thousand"):
+        load.load(conn, "receipts", f"order;item;quantity;date\nPO-7;Candle;{amount};2026-11-25\n", "ann")

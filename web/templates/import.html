@@ -21,6 +21,7 @@
     <p id="pick" hidden><label>Choose a CSV file <input type="file" accept=".csv,text/csv"></label></p>
     <label>Or paste it here <textarea name="text" rows="10" required maxlength="900000" spellcheck="false">{{ typed.text if typed }}</textarea></label>
   </fieldset>
+  <label class="tick"><input type="checkbox" name="new" value="yes"{% if typed and typed.new %} checked{% endif %}> <span>This file has new suppliers. I checked that none of them is one we know under another spelling.</span></label>
   <div class="send">
     <button>Import</button>
     <p class="small">Dates look like 2026-12-31 and numbers like 1,234.50. You add these as {{ request.state.who }}, so someone else must approve them.</p>

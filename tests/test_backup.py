@@ -2,6 +2,7 @@
 
 import csv
 import io
+import re
 import sqlite3
 import subprocess
 import sys
@@ -92,3 +93,42 @@ def test_history_export_is_complete_and_safe_in_a_spreadsheet(visit):  # noqa: F
     row = list(csv.DictReader(io.StringIO(text.removeprefix("\ufeff"))))[-1]
     assert (row["invoice"], row["decision"], row["decided_by"]) == ("LS-0562", "reject", "bo")
     assert row["note"].startswith("'=")
+
+
+@pytest.mark.parametrize("damage", [b"", b"garbage" * 999])
+def test_a_damaged_live_database_is_set_aside_and_replaced(tmp_path, damage):
+    live, folder = tmp_path / "web.db", tmp_path / "backups"
+    conn = db.connect(live)
+    db.insert(conn, "vendors", name="Acme")
+    conn.commit()
+    conn.close()
+    saved = backup.save(live, folder)
+    live.write_bytes(damage)
+    Path(f"{live}-journal").write_bytes(b"left over")
+    aside = backup.restore(saved, live, folder)
+    assert aside.read_bytes() == damage and not Path(f"{live}-journal").exists()
+    assert db.connect(live).execute("SELECT name FROM vendors").fetchone()[0] == "Acme"
+
+
+def test_a_backup_works_right_after_a_kill_in_the_middle_of_a_write(tmp_path):
+    live = tmp_path / "web.db"
+    subprocess.run([sys.executable, "-c", """
+import os, sys
+from desk import db
+conn = db.connect(sys.argv[1])
+db.insert(conn, "vendors", name="Acme"); conn.commit()
+conn.execute("PRAGMA cache_size = 1")
+for n in range(3000): db.insert(conn, "vendors", name="half " + "x" * 200)
+os._exit(9)""", str(live)], cwd=Path(__file__).parent.parent, timeout=60, check=False)
+    assert Path(f"{live}-journal").exists()
+    copy = db.connect(backup.save(live, tmp_path / "backups"))
+    assert [r["name"] for r in copy.execute("SELECT name FROM vendors")] == ["Acme"]
+
+
+@pytest.mark.parametrize("note", ["x;=1+1", "x\t@SUM(1)", "x\n +1", " -1"])
+def test_no_part_of_an_exported_note_can_start_a_formula(visit, note):  # noqa: F811
+    visit("/")
+    bill = waiting("LS-0562")
+    visit(f"/invoice/{bill}", {"decision": "reject", "note": "a " + note, "seen": look(visit, bill)})
+    text = visit("/history.csv")[2]
+    assert not re.search(r"[;\t\n]\s*[=+@-]", text)
