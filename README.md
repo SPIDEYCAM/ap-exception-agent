@@ -65,6 +65,15 @@ The same 20 cases with the money in New Zealand dollars and in rupees, simple RA
 
 The weak spot is a missing or wrong order number: 2 of 4 right, and the other 2 went to a person.
 
+Filling in the form from 48 invented bills per country, local Qwen plus the code that checks it (`uv run python -m evals.bills`). The bills are printed as text, so this skips the PDF step. They have the price before the quantity, long names and 10% discounts among them:
+
+| Bills | Wrong | Left empty for a person |
+|---|---|---|
+| Indian | 0 fields | items on 10 bills, 8 of them discounted |
+| New Zealand style | items on 5 bills: 4 names cut short, 1 with 2 of 8 lines missed | items on 2 bills, shipping on 2 |
+
+Supplier, invoice number, order, date, bank account, tax and total were never wrong. The Indian bills come from [Divya52/indian-gst-invoices](https://huggingface.co/datasets/Divya52/indian-gst-invoices) (CC BY 4.0).
+
 What this does and does not show:
 
 - **The agent is not clearly better.** One case is within the noise between two runs, and it takes more than twice as long. The website uses simple RAG. The final comparison is on 60 cases.

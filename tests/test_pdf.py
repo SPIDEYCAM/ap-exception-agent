@@ -224,7 +224,7 @@ def test_two_taxes_on_a_discounted_bill_are_added_when_the_amount_before_tax_is_
                                           ("All prices include tax", True), ("Exclusive of GST", False),
                                           ("Prices do not include GST", False), ("not including GST", False),
                                           ("inclusive of all taxes", True), ("GST is included", True),
-                                          ("GST-inclusive", True), ("incl. 15% GST", True), ("GST is not included", False), ("Total GST", False)])
+                                          ("GST-inclusive", True), ("Total inc GST", True), ("Total GST Inc.", True), ("Cash, no refunds. Including GST", True), ("incl. 15% GST", True), ("GST is not included", False), ("Total GST", False)])
 def test_a_bill_whose_prices_include_tax_is_pointed_out(words, there):
     doubts = pdf.fields("\n".join([*LINES, words]), says(), country.COUNTRIES["NZ"])[2]
     assert any("tax is included" in d for d in doubts) is there

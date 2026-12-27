@@ -227,9 +227,9 @@ def _row(row, found, place):
     return many, each, f"the AI read {said[0]} at {said[1]}, but its row says {many} at {each}"
 
 
-INCLUDED = re.compile(r"\b(?:incl(?:usive|udes?|uding|\.)?\s{1,3}(?:of\s{1,3})?(?:all\s{1,3})?(?:\d\d?\s?%\s{1,3})?(?:GST|VAT|tax(?:es)?)"
-                      r"|(?:GST|VAT|tax(?:es)?)[\s-]{1,3}(?:(?:is|are)\s{1,3})?incl)", re.IGNORECASE)
-NOT = re.compile(r"\b(?:not|never|without|excl\w*|don.t|doesn.t|isn.t|aren.t|no)\W{1,3}(?:\w{1,10}\W{1,3})?\Z", re.IGNORECASE)
+INCLUDED = re.compile(r"\b(?:inc(?:l|lusive|ludes?|luding)?\.?\s{1,3}(?:of\s{1,3})?(?:all\s{1,3})?(?:\d\d?\s?%\s{1,3})?(?:GST|VAT|tax(?:es)?)"
+                      r"|(?:GST|VAT|tax(?:es)?)[\s-]{1,3}(?:(?:is|are)\s{1,3})?inc(?:l|\b))", re.IGNORECASE)
+NOT = re.compile(r"\b(?:not|never|without|excl\w*|don.t|doesn.t|isn.t|aren.t)[ \t]{1,3}(?:\w{1,10}[ \t]{1,3})?\Z", re.IGNORECASE)
 
 
 TAXES = re.compile(r"\b(?:[CSI]?GST|UTGST|VAT|tax)\b", re.IGNORECASE)
