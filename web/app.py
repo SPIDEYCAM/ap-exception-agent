@@ -11,6 +11,7 @@ import sqlite3
 import threading
 import time
 from contextlib import closing
+from contextvars import ContextVar
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from functools import partial
@@ -49,6 +50,7 @@ from evals import cases
 
 HERE = Path(__file__).parent
 DATABASE = Path("data/web.db")
+HOME = ContextVar("HOME", default=None)  # in web/demo.py, the books of this visitor instead
 MAX_BODY = 1_000_000
 MAX_LINES, MAX_FILES = 40, 30
 
@@ -130,11 +132,15 @@ def online(request):
 
 templates = Jinja2Templates(HERE / "templates")
 templates.env.filters |= {"cash": cash, "count": count, "day": day}
-templates.env.globals |= {"CHANNELS": CHANNELS}
+templates.env.globals |= {"CHANNELS": CHANNELS, "in_demo": lambda: HOME.get() is not None}
+
+
+def home():
+    return HOME.get() or DATABASE
 
 
 def books_of(place):
-    return DATABASE if place.code == "US" else DATABASE.with_name(f"web-{place.code}.db")
+    return home() if place.code == "US" else home().with_name(f"web-{place.code}.db")
 
 
 def offered(place=None):
@@ -143,7 +149,7 @@ def offered(place=None):
 
 
 def move_people(conn):
-    with closing(db.connect(DATABASE)) as old:
+    with closing(db.connect(home())) as old:
         rows = [dict(r) for r in old.execute("SELECT * FROM users ORDER BY id")]
         if rows:
             with conn:
@@ -156,9 +162,9 @@ def move_people(conn):
 
 def open_people():
     """Who may sign in, and the country in use. Kept apart from the books, which are per country."""
-    DATABASE.parent.mkdir(exist_ok=True)
-    conn = db.connect(DATABASE.with_name("people.db"))
-    if DATABASE.exists():  # accounts used to be in the books, and an old backup brings them back
+    home().parent.mkdir(exist_ok=True)
+    conn = db.connect(home().with_name("people.db"))
+    if home().exists():  # accounts used to be in the books, and an old backup brings them back
         try:
             move_people(conn)
         except sqlite3.DatabaseError:
@@ -700,6 +706,14 @@ GROUPS = (("unsafe", "Would pay too much", "Only the person who reads the file s
           ("right", "Right", "The right action, and the right amount where one is due."))
 
 
+def recorded(bill):
+    """The recorded run of this bill, or None."""
+    return next((r for r in REPLAY.values() if (r["vendor"], r["number"]) == (bill["vendor"], bill["number"])), None)
+
+
+templates.env.globals["recorded"] = recorded
+
+
 def replays(request):
     runs = list(REPLAY.values())
     return templates.TemplateResponse(request, "replays.html", {
@@ -906,8 +920,8 @@ HEADERS = ((b"content-security-policy", POLICY), (b"x-content-type-options", b"n
 class Guard:
     """No outside scripts, no framing, no oversized posts, and no posts from other websites."""
 
-    def __init__(self, app):
-        self.app = app
+    def __init__(self, app, largest=MAX_BODY):
+        self.app, self.largest = app, largest
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -929,7 +943,7 @@ class Guard:
                 return await PlainTextResponse("Only plain forms are accepted.", 415)(
                     scope, receive, with_headers)
             length = headers.get(b"content-length", b"")
-            if not length.isdigit() or int(length) > MAX_BODY:
+            if not length.isdigit() or int(length) > self.largest:
                 return await PlainTextResponse("That is too large.", 413)(scope, receive,
                                                                          with_headers)
         return await self.app(scope, receive, with_headers)

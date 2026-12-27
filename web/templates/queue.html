@@ -11,7 +11,7 @@
     <h1>{{ stopped }} {{ "bill" if stopped == 1 else "bills" }} we shouldn’t pay yet.</h1>
     <p>Each one disagrees with what was ordered or what arrived. Open it, read the files, and decide. The examples are invented.</p>
   </div>
-  <p class="actions"><a class="go" href="/check">Add an invoice</a> <a href="/import">Import from a file</a></p>
+  {% if not in_demo() %}<p class="actions"><a class="go" href="/check">Add an invoice</a> <a href="/import">Import from a file</a></p>{% endif %}
 </section>
 {% if example %}
 <details class="start"{% if not mine %} open{% endif %}>

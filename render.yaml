@@ -1,0 +1,16 @@
+# The public demo, web/demo.py, on Render's free plan. No secrets and no disk: everything is invented and temporary.
+services:
+  - type: web
+    name: counterfoil
+    runtime: python
+    plan: free
+    branch: main
+    autoDeployTrigger: checksPass
+    buildCommand: uv sync --locked --no-dev
+    startCommand: uv run --no-sync uvicorn web.demo:app --host 0.0.0.0 --port $PORT --no-access-log
+    healthCheckPath: /help
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.2
+      - key: UV_VERSION
+        value: 0.9.13

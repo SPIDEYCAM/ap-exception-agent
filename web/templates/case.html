@@ -15,7 +15,7 @@
 <section class="hero band">
   <p><a href="/">All bills</a></p>
   {% if not invoice.final %}
-  <ol class="steps"><li><b>See what is wrong.</b> It is in the white box.</li><li><b>Find out why.</b> <a href="#files">Read the files</a>{% if result.outcome == "investigate" %}, or <a href="#decide">let the AI read them</a> for you{% endif %}.</li><li><b>Decide.</b> <a href="#decide">Approve, reject or pass it on</a>. Nothing is paid.</li></ol>
+  <ol class="steps"><li><b>See what is wrong.</b> It is in the white box.</li><li><b>Find out why.</b> <a href="#files">Read the files</a>{% if result.outcome == "investigate" and (not in_demo() or recorded(invoice)) %}, or <a href="#decide">let the AI read them</a> for you{% endif %}.</li><li><b>Decide.</b> <a href="#decide">Approve, reject or pass it on</a>. Nothing is paid.</li></ol>
   {% endif %}
 </section>
 <section class="sheet">
@@ -57,7 +57,7 @@
   {% for c in fixed %}
   <p class="extra"><strong>{{ "Order " ~ c.order_number ~ " corrected" if c.order_number else "Bank account added" }} by {{ c.corrected_by }}</strong> on {{ c.at }} UTC: {{ c.reason }}{% if c.order_number %}{% for name, now in c.now.items() if now != c.was[name] %}. {{ name }}: {{ _said(c.was.get(name)) }} became {{ _said(now) }}{% endfor %}{% endif %}.{% if not invoice.final %} They can no longer approve bills from this supplier.{% endif %}</p>
   {% endfor %}
-  {% if not invoice.final %}
+  {% if not invoice.final and not in_demo() %}
   <details class="checks" id="correct"{% if fixing %} open{% endif %}>
     <summary>Correct our records</summary>
     {% if fixing %}<p class="error" role="alert">{{ error }}</p>{% endif %}
@@ -115,14 +115,14 @@
 <div>
 {% if advice %}
 <section class="advice" id="advice" aria-labelledby="advised">
-  <p class="from">{{ "Our records suggest" if advice.by_records else "The AI suggests" }}</p>
+  <p class="from">{{ "Our records suggest" if advice.by_records else "The AI suggests" }}{% if in_demo() and not advice.by_records %} (recorded earlier){% endif %}</p>
   <h2 id="advised">{{ advice.headline }}</h2>
   {% if advice.failed %}
   <p>It has no advice that passed our checks, so read the files yourself.</p>
   <details class="checks"><summary>What went wrong</summary><p>{{ advice.reason }}</p></details>
   {% else %}
   <p class="why">{{ advice.reason }}</p>
-  {% if not advice.by_records %}<p class="small">Written by {% if advice.by %}an AI model at {{ advice.by }}{% else %}a small AI model on this computer{% endif %}. The amount is worked out by code. The reasoning is not checked, and may repeat what a supplier wrote.{% if advice.read %} It was given text from {{ advice.read }} of the {{ documents|length }} files.{% endif %}</p>{% endif %}
+  {% if not advice.by_records %}<p class="small">Written by {% if advice.by %}an AI model at {{ advice.by }}{% else %}a small AI model{% if not in_demo() %} on this computer{% endif %}{% endif %}. The amount is worked out by code. The reasoning is not checked, and may repeat what a supplier wrote.{% if advice.read %} It was given text from {{ advice.read }} of the {{ documents|length }} files.{% endif %}</p>{% endif %}
   {% endif %}
   {% for proof in advice.proofs %}
   {% if proof.tick %}
@@ -166,11 +166,13 @@
   {% else %}
   <h2>Your decision</h2>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-  {% if result.outcome == "investigate" and (not advice or advice.stopped) %}
+  {% if result.outcome == "investigate" and (not advice or advice.stopped) and (not in_demo() or recorded(invoice)) %}
   <form method="post" action="/invoice/{{ invoice.id }}/ask" class="ask">
     <input type="hidden" name="books" value="{{ place.code }}">
     <button class="quiet" data-busy="Reading the files…">Ask the AI {{ "again" if advice else "first" }}</button>
-    {% if online %}
+    {% if in_demo() %}
+    <p class="small">No AI runs here. You see the answer a small model gave to this bill when we recorded it, right or wrong.</p>
+    {% elif online %}
     <input type="hidden" name="to" value="{{ online.id }}">
     <p class="small"><strong>This sends the invoice, its order, deliveries and other bills on it, and text from this supplier’s files to {{ online.name }}.</strong>
     At most about {{ "{:,}".format(limits[0]) }} tokens out and {{ "{:,}".format(limits[1]) }} back{% if online.free %}, free within the free plan’s limits, or{% else %},{% endif %}

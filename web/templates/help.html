@@ -6,7 +6,7 @@
 <p>You order 10 boxes. 8 arrive. The supplier bills 10. Someone has to notice, find out why, and decide what to pay. This tool notices, helps you find out why, and leaves the decision to you.</p>
 <h2>What you do</h2>
 <ol class="steps"><li><b>Open a bill</b> from the <a href="/">list</a>.</li><li><b>Ask the AI.</b> An AI reads that supplier’s emails and contracts and shows you the sentences that matter.</li><li><b>Approve or reject.</b> Your name and reason are saved for good. No money moves.</li></ol>
-<p>The bills already here are invented, so try anything. To use your own, <a href="/check">add one invoice</a>, also from a PDF, or <a href="/import">import a file</a>.</p>
+<p>The bills already here are invented, so try anything. {% if in_demo() %}To use your own bills, run it on your own computer: <a href="https://github.com/SPIDEYCAM/ap-exception-agent">the code and the steps</a> are free.{% else %}To use your own, <a href="/check">add one invoice</a>, also from a PDF, or <a href="/import">import a file</a>.{% endif %}</p>
 <h2>Words we use</h2>
 <ul>
 <li><b>Order:</b> what you asked for, and at what price.</li>
@@ -20,6 +20,15 @@
 <li>{{ place.tax }} above {{ (place.tax_cap * 100)|round|int }}% of the bill is flagged as a likely mistake. We do not check that the rate is right for the goods.</li>
 <li>A bill of {{ place.second|cash(place.currency) }} or more needs two people.</li>
 </ul>
+{% if in_demo() %}
+<h2>Privacy in this demo</h2>
+<ul>
+<li>There is no account. One cookie tells your copy of the bills from everyone else’s. It is not used for anything else.</li>
+<li>What you decide and write is kept in your own temporary copy. It is deleted after two unused hours, when the site restarts, or sooner if very many people visit. Nobody else can open it here, but do not enter real names, bills or bank details.</li>
+<li>We use no analytics and no ads. Render, the company that hosts this site, handles each request, so it sees your IP address.</li>
+<li>No AI runs here, so nothing you write is sent to one. “Ask the AI” shows an answer recorded earlier.</li>
+</ul>
+{% else %}
 <h2>Signing in</h2>
 <p>The account exists only on this computer, with no email behind it. It is there so that each decision has a name, and nobody can approve their own invoice. The first person here adds the others under <a href="/people">their name</a>. After two unused hours, or when the program restarts, you sign in again. A forgotten password cannot be reset yet.</p>
 <h2>Where your data is</h2>
@@ -30,5 +39,6 @@
 <li><b>What leaves this computer:</b> nothing, with the AI on this computer. If you add your own API key, each question sends to the company you chose: that bill, its order and deliveries, the other bills on that order and what was decided, and text from that supplier’s files. If the order is not known, it sends all your orders with that supplier. Bank details are never sent, unless a file mentions them. If you fill in the form from a PDF, all the text of that invoice is sent too, with any bank details on it.</li>
 </ul>
 <p>The files are not encrypted, so anyone who can use this computer could open them. To save a copy, run <code>uv run python -m desk.backup</code>.</p>
+{% endif %}
 </div>
 {% endblock %}

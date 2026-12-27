@@ -52,6 +52,10 @@ Instead of Ollama you can use your own API key for Groq, Google Gemini or OpenAI
 
 `uv run python -m desk.backup` saves a copy of your data in `data/backups/`, and `--restore FILE` puts one back.
 
+### The demo
+
+`uv run uvicorn web.demo:app --port 8601` runs a version that is safe to show to strangers. Each visitor gets a temporary copy of the invented bills, deleted after two unused hours. Adding bills, reading PDFs, accounts and keys are not in it, and “Ask the AI” shows a recorded answer. `render.yaml` sets it up on a free host.
+
 ## Tests
 
 ```text

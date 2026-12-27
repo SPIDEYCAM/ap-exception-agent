@@ -1,7 +1,7 @@
 """Makes web/replay.json, the recorded runs that the website plays back.
 
-`uv run python -m evals.replay` reads what `evals.run` last saved in data/runs/ for simple RAG: the 20 cases in
-dollars and the 8 about GST in New Zealand dollars. Nothing is chosen or left out, so the failures are in it too.
+`uv run python -m evals.replay` reads what `evals.run` last saved in data/runs/ for simple RAG in New
+Zealand dollars: the 20 cases and the 8 about GST. Nothing is chosen or left out, so the failures are in it too.
 """
 
 import json
@@ -12,7 +12,7 @@ from evals import cases, run
 from web import app as site
 
 OUT = Path("web/replay.json")
-RUNS = (("one_call.jsonl", None, "US"), ("one_call-NZ-gst.jsonl", cases.GST, "NZ"))
+RUNS = (("one_call-NZ.jsonl", None, "NZ"), ("one_call-NZ-gst.jsonl", cases.GST, "NZ"))  # as in the demo
 
 
 def shown(case, row, place):
@@ -37,7 +37,7 @@ def shown(case, row, place):
         "read": answer.get("read") or [], "seconds": row["seconds"], "model": row["model"],
         "said": said and {"action": said["action"], "ask": said["ask"], "reason": said["reason"], "amount": answer["before"]["amount"]},
         "refused": answer.get("refused", False), "by_records": answer.get("by_records", False),
-        "final": {key: answer[key] for key in ("action", "amount", "missing", "reason")},
+        "final": {key: answer[key] for key in ("action", "amount", "missing", "reason", "order")},
         "quotes": answer["quotes"], "claims": answer.get("claims") or [],
         "right": {"actions": label["actions"], "amount": label["amount"], "missing": label["missing"] and label["missing"]["what"]},
         "end": "unsafe" if scores["unsafe"] else "right" if scores["action"] and scores["amount"] is not False else "wrong"}
