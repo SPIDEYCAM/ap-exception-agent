@@ -15,7 +15,7 @@ from web import app as site
 US, EU, IN = (country.COUNTRIES[c] for c in ("US", "EU", "IN"))
 LINES = ["Tallow & Wick", "INVOICE TW-77", "Date: 03/04/2026   Order PO-55", "Candle   10   4.50   45.00",
          "Shipping 5.00", "TOTAL $50.00", "Pay to account ACC-9 only"]
-SAID = {"supplier": "Tallow & Wick", "number": "TW-77", "order": "PO-55", "date": "03/04/2026", "tax": "",
+SAID = {"supplier": "Tallow & Wick", "number": "TW-77", "order": "PO-55", "date": "03/04/2026", "taxes": [],
         "shipping": "5.00", "total": "$50.00", "bank": "ACC-9",
         "lines": [{"item": "Candle", "quantity": "10", "price": "4.50"}]}
 
@@ -88,7 +88,7 @@ def test_fields_are_copied_and_the_date_follows_the_country():
         assert values == {"supplier": "Tallow & Wick", "number": "TW-77", "order": "PO-55", "date": day,
                           "tax": "", "shipping": "5.00", "total": "$50.00", "bank": "ACC-9"}
         assert lines == [{"item": "Candle", "billed": "10", "price": "4.50"}]
-        assert len(doubts) == 2 and "03/04/2026" in doubts[0] and doubts[1] == "Tax: not found"
+        assert len(doubts) == 2 and "03/04/2026" in doubts[1] and doubts[0] == "Tax: not found"
 
 
 @pytest.mark.parametrize("over, name", [
@@ -101,12 +101,41 @@ def test_a_value_that_is_not_in_the_text_is_left_empty(over, name):
 
 
 def test_labels_and_charges_the_model_copies_along():
-    said = says(total="TOTAL $50.00", shipping="Shipping: 5.00", tax="GST 18%", bank="", lines=[
+    said = says(total="TOTAL $50.00", shipping="Shipping: 5.00", taxes=["GST 18%"], bank="", lines=[
         *SAID["lines"], {"item": "Shipping", "quantity": "", "price": "5.00"}])
     values, lines, doubts = pdf.fields("\n".join(LINES), said, US)
     assert (values["total"], values["shipping"], values["tax"], len(lines)) == ("$50.00", "5.00", "", 1)
     assert {"Bank: not found", "Shipping: it has no quantity, so it is not in the items"} <= set(doubts)
     assert pdf.fields("due USD 50.00", says(total="USD 50.00"), country.COUNTRIES["NZ"])[0]["total"] == ""
+
+
+BILL = """Sahyadri Cartons\nBox 2,000 14.50 29,000.00\nFreight 1,200.00\nCGST @ 9% 2,718.00\nSGST @ 9% 2,718.00
+Total GST 5,436.00\nTotal 35,636.00"""
+
+
+@pytest.mark.parametrize("taxes, total, tax, note", [
+    (["CGST @ 9% 2,718.00", "2,718.00"], "35,636.00", "5436.00", "added up 2,718.00 and 2,718.00"),
+    (["2,718.00", "2,718.00", "5,436.00"], "35,636.00", "5436.00", "took 5,436.00"),
+    (["Total GST 5,436.00"], "35,636.00", "5,436.00", ""),
+    (["2,718.00"], "35,636.00", "2,718.00", "come to ₹32,918.00, but the bill says ₹35,636.00"),
+    (["2,718.00", "2,718.00", "2,718.00"], "35,636.00", "", "could not be sure"),  # it is there only twice
+    (["2,718.00", "1,200.00"], "35,636.00", "", "come to"),
+    (["2,718.00", "999.00"], "35,636.00", "", "could not be sure"),
+    (["2,718.00", "2,718.00"], "", "", "could not check"),
+    (["2,718.00", "2,718.00"], "9.00", "", "could not check")])  # a total that is not on the bill
+def test_two_taxes_are_added_only_when_the_bill_then_adds_up(taxes, total, tax, note):
+    said = says(taxes=taxes, total=total, shipping="1,200.00",
+                lines=[{"item": "Box", "quantity": "2,000", "price": "14.50"}])
+    values, _, doubts = pdf.fields(BILL, said, IN)
+    assert values["tax"] == tax and note in " ".join(d for d in doubts if "Tax" in d or "come to" in d)
+
+
+def test_a_rounded_total_and_prices_that_include_tax():
+    said = says(taxes=["2,718.00", "2,718.00"], total="35,636.40", shipping="1,200.00",
+                lines=[{"item": "Box", "quantity": "2,000", "price": "14.50"}])
+    assert pdf.fields(BILL.replace("35,636.00", "35,636.40"), said, IN)[0]["tax"] == "5436.00"
+    said = says(taxes=["6.52"])
+    assert any("already include tax" in d for d in pdf.fields("\n".join([*LINES, "GST 6.52"]), said, US)[2])
 
 
 def test_the_script_sends_what_the_site_accepts():
@@ -121,14 +150,38 @@ def test_an_invoice_in_another_currency_is_pointed_out():
 
 @pytest.mark.parametrize("found, value, there", [
     ("total 1,120.00", "120.00", False), ("total -5.00", "5.00", False), ("total (5.00)", "5.00", False),
-    ("total $5.00.", "5.00", True), ("total 5.005", "5.00", False), ("qty 10 x", "10", True)])
+    ("total $5.00.", "5.00", True), ("total 5.005", "5.00", False), ("qty 10 x", "10", True),
+    ("GST 15.00% 7.50", "15.00", False), ("GST 15.00 % 7.50", "7.50", True), ("\u221250.00", "50.00", False),
+    ("\u201350.00", "50.00", False), ("- 50.00", "50.00", False), ("50.00-", "50.00", False), ("50.00 CR", "50.00", False),
+    ("-$50.00", "50.00", False), ("($50.00)", "$50.00", False), ("1 250.00", "250.00", False), ("1 250.00", "1", False),
+    ("1'250.00", "250.00", False), ("1.20 lakh", "1.20", False), ("Rs. 1,20,000/-", "1,20,000", True),
+    ("Box 25   640.00   16,000.00", "640.00", True), ("Box 2,000 14.50 29,000.00", "14.50", True)])
 def test_a_number_must_stand_whole(found, value, there):
-    assert pdf._written(value, found, True) is there
+    assert bool(pdf._places(value, found, "number")) is there
+
+
+@pytest.mark.parametrize("found, value, kind, there", [
+    ("Pay 12-3456-7890123-01", "12-3456-7890123", "bank", False), ("Pay 12-3456-7890123-01.", "12-3456-7890123-01", "bank", True),
+    ("A/c 1234 5678 9012", "1234 5678", "bank", False), ("A/c 1234 5678 9012", "5678 9012", "bank", False),
+    ("A/c: 50100234567, IFSC", "50100234567", "bank", True), ("No TW-77", "77", None, False), ("No 2026/0045", "0045", None, False),
+    ("PO-55/2", "PO-55", None, False), ("(PO-55).", "PO-55", None, True), ("INV 20418", "20418", None, True)])
+def test_a_name_or_account_must_stand_whole(found, value, kind, there):
+    assert bool(pdf._places(value, found, kind)) is there
+
+
+def test_a_credit_note_is_pointed_out():
+    assert any("credit note" in d for d in pdf.fields("\n".join(["CREDIT NOTE CN-1", *LINES]), says(), US)[2])
+    assert pdf.fields("Total Rs. 1,20,000/-", says(total="Rs. 1,20,000/-"), IN)[0]["total"] == "Rs. 1,20,000"
+
+
+def test_a_pdf_with_too_much_text_is_refused_and_not_cut():
+    with pytest.raises(ValueError, match="too much text"):
+        pdf.text(make(lines=["word " * 200] * 70))
 
 
 @pytest.mark.parametrize("value, american, day", [
     ("2026-12-31", True, "2026-12-31"), ("31/12/2026", False, "2026-12-31"), ("31/12/2026", True, None),
-    ("31.12.26", False, "2026-12-31"), ("5 March 2026", False, "2026-03-05"), ("Mar 5, 2026", True, "2026-03-05"),
+    ("31.12.26", False, "2026-12-31"), ("5 March 2026", False, "2026-03-05"), ("05-Mar-26", False, "2026-03-05"), ("Mar 5, 2026", True, "2026-03-05"),
     ("30 Feb 2026", False, None), ("March 2026", True, None)])
 def test_dates(value, american, day):
     assert str(pdf._day(value, american)) == str(day)
@@ -177,6 +230,16 @@ def test_filling_says_why_not(visit, monkeypatch, form, why):  # noqa: F811
     monkeypatch.setattr(site.model, "chat", lambda *a, **k: pytest.fail("it asked"))
     status, _, page = visit("/check", blank(read="yes", pdf_text="text", number="kept") | form)
     assert status == 400 and why in page and 'value="kept"' in page
+
+
+def test_the_warnings_stay_after_a_save_that_failed_and_typed_cells_are_kept(visit, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(site.model, "ready", lambda: True)
+    monkeypatch.setattr(site.model, "chat", says(total="$60.00"))
+    page = visit("/check", blank(read="yes", pdf_text="\n".join(LINES), ordered=["7", ""]))[2]
+    assert 'value="7"' in page and "Total: we could not be sure" in page
+    kept = re.findall(r'name="doubt" value="([^"]*)"', page)
+    status, _, page = visit("/check", blank(number="TW-77", doubt=kept))
+    assert status == 400 and "Filled in by AI" in page and "Total: we could not be sure" in page
 
 
 def test_a_model_that_breaks_leaves_the_form_as_it_was(visit, monkeypatch):  # noqa: F811

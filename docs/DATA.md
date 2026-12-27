@@ -10,6 +10,9 @@ Raw downloads go in `data/raw/`, which git ignores. Checked on 2026-12-27.
 | [Austin purchase orders](https://data.austintexas.gov/d/3ebq-e9iz) | Real items, quantities, units, prices | None stated on the page | Hold until the terms are found |
 | [Company Documents on Kaggle](https://www.kaggle.com/datasets/ayoubcherguelaine/company-documents-dataset) | 2,677 PDFs made from the Northwind sample | Apache 2.0 | Maybe in Phase 4, for PDF reading |
 | [Purchase Orders and Supplier Performance on Kaggle](https://www.kaggle.com/datasets/thuandao/purchase-orders-and-supplier-performance-dataset) | One spreadsheet of orders, with no invoices or receipts listed | Apache 2.0 | Skip |
+| [Indian GST invoices on Hugging Face](https://huggingface.co/datasets/Divya52/indian-gst-invoices) | 2,000 invented Indian tax invoices with the right answers. Only the answers (3.9 MB), not the pictures. Put `synthetic/metadata.jsonl` at `data/raw/gst/synthetic.jsonl` | CC BY 4.0, by Divya52. Version fece40b | **In use** by `evals.bills`, downloaded 2026-12-27 |
+| [MIDD, 630 scanned invoices](https://doi.org/10.5281/zenodo.5113009) | Real suppliers of a building firm in Pune | CC BY 4.0 | **Not used**: real companies, and nothing says their details were removed |
+| [Inland Revenue, taxable supply information](https://www.ird.govt.nz/gst/taxable-supply-information-for-gst/how-taxable-supply-information-for-gst-works) and [Indian invoice rules](https://cbic-gst.gov.in/gst-invoice-rules.html) | What a bill must show in New Zealand and India. Read, not copied | Official pages | Used to write invented bills |
 
 SAP demo data has a realistic structure, but it is not a real company's records. Say "SAP demo data", never "real data".
 None of these include the emails and contracts the agent has to search. We write those ourselves.

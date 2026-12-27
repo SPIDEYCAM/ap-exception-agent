@@ -18,7 +18,7 @@
       <input type="hidden" name="to" value="{{ online.id if online }}">
       <button class="quiet" name="read" value="yes" formnovalidate>Fill in the form from this text</button>
       <p class="small">{% if online %}<strong>This sends the text to {{ online.name }}</strong>, and you pay them.{% else %}The AI on this computer copies it, and nothing is sent out.{% endif %} The PDF is not kept. Skip this if you would rather type.</p>
-      {% if doubts %}<p><strong>Filled in by AI. Compare every field with the text above before you save.</strong></p><ul class="doubts">{% for d in doubts %}<li>{{ d }}.</li>{% endfor %}</ul>{% endif %}
+      {% if doubts %}<p><strong>Filled in by AI. Compare every field with the PDF before you save, the bank account above all.</strong></p><ul class="doubts">{% for d in doubts %}<li>{{ d }}.<input type="hidden" name="doubt" value="{{ d }}"></li>{% endfor %}</ul>{% endif %}
     </div>
   </fieldset>
   <fieldset><legend>The invoice</legend>

@@ -27,7 +27,7 @@
 <li><b>Invoices, files and decisions:</b> in the folder <code>data</code> of this program, on the computer that runs it. One file for each country. We keep no copy anywhere else.</li>
 <li><b>Passwords:</b> in <code>data/people.db</code>, stored as a one-way code that cannot be turned back into the password. Backups hold these codes too.</li>
 <li><b>API keys:</b> in memory only. They are never saved.</li>
-<li><b>What leaves this computer:</b> nothing, with the AI on this computer. If you add your own API key, each question sends to the company you chose: that bill, its order and deliveries, the other bills on that order and what was decided, and text from that supplier’s files. If the order is not known, it sends all your orders with that supplier. Bank details are never sent, unless a file mentions them.</li>
+<li><b>What leaves this computer:</b> nothing, with the AI on this computer. If you add your own API key, each question sends to the company you chose: that bill, its order and deliveries, the other bills on that order and what was decided, and text from that supplier’s files. If the order is not known, it sends all your orders with that supplier. Bank details are never sent, unless a file mentions them. If you fill in the form from a PDF, all the text of that invoice is sent too, with any bank details on it.</li>
 </ul>
 <p>The files are not encrypted, so anyone who can use this computer could open them. To save a copy, run <code>uv run python -m desk.backup</code>.</p>
 </div>

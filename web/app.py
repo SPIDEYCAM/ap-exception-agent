@@ -551,7 +551,8 @@ def save_own(conn, form, who):
 
 def own_page(request, place, typed=None, error=None, doubts=()):
     return templates.TemplateResponse(request, "own.html", {
-        "typed": typed, "place": place, "error": error, "doubts": doubts, "online": online(request)},
+        "typed": typed, "place": place, "error": error, "online": online(request),
+        "doubts": doubts or (typed.getlist("doubt")[:50] if typed else ())},
         status_code=400 if error else 200)
 
 
@@ -594,10 +595,10 @@ def fill_own(request, form):
     except ValueError as problem:
         return own_page(request, place, form, str(problem))
     # What the person typed stays. What we ordered and what arrived is never taken from a supplier.
-    filled = [(name, value) for name, value in form.multi_items() if name not in values]
+    filled = [(name, value) for name, value in form.multi_items() if name not in values and name != "doubt"]
     filled += [(name, form.get(name) or value) for name, value in values.items()]
-    if not any(form.getlist("item")):
-        ours = ("item", "ordered", "order_price", "arrived", "billed", "price")
+    ours = ("item", "ordered", "order_price", "arrived", "billed", "price")
+    if not any(any(form.getlist(name)) for name in ours):
         filled = [(name, value) for name, value in filled if name not in ours]
         filled += [(name, line.get(name, "")) for line in lines for name in ours]
     return own_page(request, place, FormData(filled), doubts=doubts or ["Nothing unclear"])

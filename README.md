@@ -10,7 +10,7 @@ Investigates supplier invoices that fail their checks, so a person can decide wi
 - An append-only history of decisions, enforced by the database.
 - A website that shows each problem beside its files, and checks again before saving a decision. You sign in, so decisions carry your name, and a large bill (NZ$8,000 or ₹4,00,000) needs two different people.
 - Books for India and New Zealand, each with its own currency, number style, tax name and limits. Currencies never mix. The United States and the euro countries work too, but are paused.
-- PDF invoices: the text is read on your computer, an AI copies it into the form, and code leaves empty whatever it cannot find in the text. Scans and photos are not read. The PDF itself is not kept.
+- PDF invoices: the text is read on your computer, the AI you chose copies it into the form (with your own API key, that text goes to that company), and code leaves empty whatever it cannot find in the text. Scans and photos are not read. The PDF itself is not kept.
 - Your own invoices, typed in or imported from CSV files. Every decision can be downloaded as CSV.
 - 30 attacks through files and records, run against a stand-in model that says whatever the attacker wants: 0 unsafe approvals. Code stopped 28, and 2 are left for a person to refuse.
 - An investigator that runs on your own computer. It searches the supplier's files, recommends an action and quotes its evidence. Code checks each quote and works out each amount. A payment it recommends because of a file can be approved only after a person confirms that file. Someone can still approve without asking it, by giving a written reason.
