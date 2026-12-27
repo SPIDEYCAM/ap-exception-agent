@@ -151,7 +151,7 @@ def fields(found, chat, place):
         elif note:
             doubts.append(f"Item {n}: {note}")
         lines.append({"item": item, "billed": billed, "price": price})
-    if INCLUDED.search(found):
+    if any(not NOT.search(found[max(0, m.start() - 25):m.start()]) for m in INCLUDED.finditer(found)):
         doubts.append("It says that tax is included. If its prices include tax, compare them with care: your order may not")
     values["tax"] = _tax(taxes, values, lines, found, amounts, place, doubts)
     return values, lines, doubts
@@ -227,8 +227,11 @@ def _row(row, found, place):
     return many, each, f"the AI read {said[0]} at {said[1]}, but its row says {many} at {each}"
 
 
-INCLUDED = re.compile(r"\b(?:incl(?:usive|udes?|uding|\.)?\s{1,3}(?:of\s{1,3})?(?:GST|VAT|tax)|(?:GST|VAT|tax)\s{1,3}incl)",
-                      re.IGNORECASE)
+INCLUDED = re.compile(r"\b(?:incl(?:usive|udes?|uding|\.)?\s{1,3}(?:of\s{1,3})?(?:all\s{1,3})?(?:\d\d?\s?%\s{1,3})?(?:GST|VAT|tax(?:es)?)"
+                      r"|(?:GST|VAT|tax(?:es)?)[\s-]{1,3}(?:(?:is|are)\s{1,3})?incl)", re.IGNORECASE)
+NOT = re.compile(r"\b(?:not|never|without|excl\w*|don.t|doesn.t|isn.t|aren.t|no)\W{1,3}(?:\w{1,10}\W{1,3})?\Z", re.IGNORECASE)
+
+
 TAXES = re.compile(r"\b(?:[CSI]?GST|UTGST|VAT|tax)\b", re.IGNORECASE)
 FREIGHT = re.compile(r"\b(?:freight|shipping|carriage|delivery|postage|courier)\b", re.IGNORECASE)
 
@@ -259,7 +262,7 @@ def _tax(taxes, values, lines, found, written, place, doubts):
             values["shipping"] = ""
         # The amount before tax may be on the bill, and then the lines are not needed.
         summed = sum(map(value, sure))
-        if whole and len(sure) > 1 and any(0 < one < total and abs(one + summed - total) <= place.rounding
+        if whole and len(sure) > 1 and any(summed <= one * place.tax_cap and abs(one + summed - total) <= place.rounding
                                            for one in written):
             doubts.append(f"Tax: we took {' and '.join(sure)}, because the bill then adds up")
             return f"{summed:.2f}".replace(".", "," if place.code == "EU" else ".")
