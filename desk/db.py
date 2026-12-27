@@ -137,8 +137,8 @@ def connect(path):
     return conn
 
 
-def insert(conn, table, **values):
-    """Validate and insert one row, returning its rowid. The caller commits."""
+def checked(**values):
+    """The values as they are stored, or ValueError."""
     for key, value in values.items():
         if not key.isidentifier():
             raise ValueError(f"bad column name: {key!r}")
@@ -155,6 +155,12 @@ def insert(conn, table, **values):
             raise ValueError(f"bad discount days: {value!r}")
     if values.get("discount_percent") and amount(values["discount_percent"]) > 100:
         raise ValueError("discount over 100 percent")
+    return values
+
+
+def insert(conn, table, **values):
+    """Validate and insert one row, returning its rowid. The caller commits."""
+    values = checked(**values)
     for key, source in KEYS.get(table, {}).items():
         values[key] = normal(values.get(source))
     marks = ", ".join("?" * len(values))

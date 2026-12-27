@@ -1,0 +1,59 @@
+"""Back up or restore the website's database, also while the site is running.
+
+uv run python -m desk.backup                      saves a copy in data/backups/
+uv run python -m desk.backup --restore FILE       puts that copy back, and backs up what it replaces
+"""
+
+import argparse
+import sqlite3
+from contextlib import closing
+from datetime import datetime
+from pathlib import Path
+
+LIVE, FOLDER = Path("data/web.db"), Path("data/backups")
+
+
+def _open(path):
+    """An existing, undamaged database of ours, read-only."""
+    if not Path(path).is_file():
+        raise ValueError(f"No database at {path}")
+    conn = sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True)
+    try:
+        sound = conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+        tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master")}
+    except sqlite3.DatabaseError:
+        sound, tables = False, set()
+    if not sound or not {"invoices", "decisions", "agent_steps"} <= tables:
+        conn.close()
+        raise ValueError(f"{path} is damaged, or is not a database of this program")
+    return conn
+
+
+def save(live=LIVE, folder=FOLDER):
+    """Returns the path of the new copy."""
+    with closing(_open(live)) as source:
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / f"web-{datetime.now():%Y%m%d-%H%M%S-%f}.db"
+        with closing(sqlite3.connect(path)) as copy:
+            source.backup(copy)
+    _open(path).close()
+    return path
+
+
+def restore(path, live=LIVE, folder=FOLDER):
+    """Returns the path of a copy of what was replaced, or None if there was nothing."""
+    with closing(_open(path)) as source:
+        before = save(live, folder) if live.exists() else None
+        with closing(sqlite3.connect(live)) as target:
+            source.backup(target)  # one transaction, so a kill leaves the old or the new data
+    return before
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--restore", type=Path, metavar="FILE")
+    chosen = parser.parse_args().restore
+    try:
+        print(f"Restored. What it replaced is in {restore(chosen)}" if chosen else f"Saved {save()}")
+    except ValueError as problem:
+        raise SystemExit(str(problem)) from None

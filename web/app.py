@@ -1,6 +1,8 @@
 """The website. Run with: uv run uvicorn web.app:app --port 8600"""
 
+import csv
 import hashlib
+import io
 import re
 import secrets
 import sqlite3
@@ -19,12 +21,12 @@ from starlette.exceptions import HTTPException
 from starlette.middleware import Middleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.requests import HTTPConnection
-from starlette.responses import PlainTextResponse, RedirectResponse
+from starlette.responses import PlainTextResponse, RedirectResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 from starlette.templating import Jinja2Templates
 
-from desk import advice, agent, db, demo, guard, model, people, rules
+from desk import advice, agent, db, demo, guard, load, model, people, rules
 from desk.decide import SECOND_APPROVER, decide, first_approval
 from evals import cases
 
@@ -413,18 +415,6 @@ def save_own(conn, form, who):
             raise ValueError(f"Fill in {label}.")
         return value
 
-    def number(value, label):
-        # Only plain digits, or commas grouping thousands: guessing at 4,50 could make it 450.
-        value = value.strip()
-        if not value:
-            raise ValueError(f"Fill in {label}. Use 0 if there is none.")
-        try:
-            if not re.fullmatch(r"\$?((\d+|[1-9]\d{0,2}(,\d{3})+)(\.\d+)?|\.\d+)", value, re.ASCII):
-                raise ValueError
-            return db.amount(value.removeprefix("$").replace(",", ""))
-        except ValueError:
-            raise ValueError(f"{label}: “{value}” is not a number we can use. Write it like 1,234.50.") from None
-
     supplier, order = need("supplier", "the supplier"), need("order", "the order number")
     lines = [[str(v).strip() for v in row] for row in zip(*(form.getlist(name) for name in (
         "item", "ordered", "order_price", "arrived", "billed", "price")), strict=True)]
@@ -440,21 +430,19 @@ def save_own(conn, form, who):
     if conn.execute("SELECT 1 FROM purchase_orders WHERE number_key = ?",
                     (db.normal(order),)).fetchone():
         raise ValueError(f"Order {order} is already here. Use another order number.")
-    known = [row["id"] for row in conn.execute("SELECT id, name FROM vendors")
-             if db.tidy(row["name"]) == db.tidy(supplier)]
-    vendor = known[0] if known else db.insert(conn, "vendors", name=supplier)
+    vendor = load.vendor(conn, supplier) or db.insert(conn, "vendors", name=supplier)
     day = need("date", "the invoice date")
     db.insert(conn, "purchase_orders", number=order, vendor_id=vendor,
-              shipping=number(form.get("order_shipping") or "0", "Shipping agreed"))
+              shipping=load.number(form.get("order_shipping") or "0", "Shipping agreed"))
     rows, subtotal = [], Decimal(0)
     for item, ordered, order_price, arrived, billed, price in lines:
         db.insert(conn, "po_lines", po_number=order, item=item, unit="each",
-                  qty=number(ordered, f"{item}, ordered"),
-                  unit_price=number(order_price, f"{item}, order price"))
-        if number(arrived, f"{item}, arrived"):
+                  qty=load.number(ordered, f"{item}, ordered"),
+                  unit_price=load.number(order_price, f"{item}, order price"))
+        if load.number(arrived, f"{item}, arrived"):
             db.insert(conn, "receipts", po_number=order, item=item,
-                      qty=number(arrived, item), date=day)
-        qty, each = number(billed, f"{item}, billed"), number(price, f"{item}, billed price")
+                      qty=load.number(arrived, item), date=day)
+        qty, each = load.number(billed, f"{item}, billed"), load.number(price, f"{item}, billed price")
         amount = (qty * each).quantize(Decimal("0.01"), ROUND_HALF_UP)
         subtotal += amount
         rows.append({"item": item, "unit": "each", "qty": qty, "unit_price": each,
@@ -462,9 +450,9 @@ def save_own(conn, form, who):
     invoice_id = db.insert(
         conn, "invoices", vendor_id=vendor, number=need("number", "the invoice number"),
         po_number=order, kind="invoice", currency="USD", date=day, subtotal=subtotal,
-        tax=number(form.get("tax") or "0", "Tax"),
-        shipping=number(form.get("shipping") or "0", "Shipping billed"),
-        total=number(need("total", "the total on the invoice"), "Total"),
+        tax=load.number(form.get("tax") or "0", "Tax"),
+        shipping=load.number(form.get("shipping") or "0", "Shipping billed"),
+        total=load.number(need("total", "the total on the invoice"), "Total"),
         uploaded_by=who)
     for row in rows:
         db.insert(conn, "invoice_lines", invoice_id=invoice_id, **row)
@@ -496,6 +484,59 @@ def add_own(request, form):
     finally:
         conn.close()
     return RedirectResponse(f"/invoice/{invoice_id}", 303)
+
+
+KINDS = {"orders": "Orders", "receipts": "Deliveries", "invoices": "Invoices"}
+WHATS = {label.lower() for label in KINDS.values()}
+
+
+async def bring_in(request):
+    form = await request.form() if request.method == "POST" else None
+    return await run_in_threadpool(show_import, request, form)
+
+
+def show_import(request, form):
+    """Take a whole CSV file, or say which row is wrong and save nothing."""
+    error = None
+    if form is not None:
+        conn = open_database()
+        try:
+            with conn:
+                conn.execute("BEGIN IMMEDIATE")
+                added = load.load(conn, form.get("kind"), str(form.get("text", "")), request.state.who)
+            what = KINDS[form["kind"]].lower()
+            return RedirectResponse(f"/import?added={added}&what={what}", 303)
+        except ValueError as problem:
+            error = str(problem)
+        finally:
+            conn.close()
+    count, what = request.query_params.get("added", ""), request.query_params.get("what")
+    return templates.TemplateResponse(request, "import.html", {
+        "KINDS": KINDS, "COLUMNS": load.COLUMNS, "typed": form, "error": error,
+        "added": f"{count} {what}" if re.fullmatch(r"[0-9]{1,5}", count) and what in WHATS else None},
+        status_code=400 if error else 200)
+
+
+def history(request):
+    """Every decision as a file for a spreadsheet."""
+    conn = open_database()
+    try:
+        rows = conn.execute("""
+            SELECT d.at AS at_utc, v.name AS supplier, i.number AS invoice, i.total, i.currency,
+                CASE WHEN d.basis IS NULL THEN d.decision ELSE 'first approval' END AS decision,
+                d.amount, d.decided_by, d.note
+            FROM decisions d JOIN invoices i ON i.id = d.invoice_id JOIN vendors v ON v.id = i.vendor_id
+            ORDER BY d.id""")
+        text = io.StringIO(newline="")
+        out = csv.writer(text)
+        out.writerow([column[0] for column in rows.description])
+        # A cell that starts like a formula would run when opened, so it gets a quote mark first.
+        out.writerows([f"'{v}" if str(v).lstrip()[:1] in tuple("=+-@") else v for v in row]
+                      for row in rows)
+    finally:
+        conn.close()
+    return Response("\ufeff" + text.getvalue(), media_type="text/csv", headers={
+        "content-disposition": 'attachment; filename="history.csv"', "cache-control": "no-store"})
 
 
 def let_in(name, request):
@@ -675,6 +716,8 @@ app = Starlette(
             Route("/invoice/{invoice_id:invoice}/ask", ask, methods=["POST"]),
             Route("/sign-in", sign_in, methods=["GET", "POST"]),
             Route("/sign-out", sign_out, methods=["POST"]),
+            Route("/import", bring_in, methods=["GET", "POST"]),
+            Route("/history.csv", history),
             Route("/people", team, methods=["GET", "POST"]),
             Route("/model", choose_model, methods=["GET", "POST"]),
             Route("/check", own, methods=["GET", "POST"]),

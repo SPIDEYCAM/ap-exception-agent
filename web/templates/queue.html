@@ -28,6 +28,7 @@
   </ul>
 </section>
 {% endfor %}
+{% if decided or groups %}<p class="small"><a href="/history.csv">Download every decision (CSV)</a></p>{% endif %}
 {% if decided %}
 <details class="group past">
   <summary>Already decided <span class="n">{{ decided|length }}</span></summary>
