@@ -556,10 +556,13 @@ def save_own(conn, form, who):
         raise ValueError(f"At most {MAX_LINES} lines and {MAX_FILES} files.")
     if len({db.tidy(row[0]) for row in lines}) < len(lines):
         raise ValueError("Each item can be on one line only.")
-    if conn.execute("SELECT 1 FROM purchase_orders WHERE number_key = ?",
-                    (db.normal(order),)).fetchone():
-        raise ValueError(f"Order {order} is already here. Use another order number.")
     vendor, on_file = load.vendor(conn, supplier), str(form.get("bank_on_file", "")).strip()
+    number, total = need("number", "the invoice number"), load.number(need("total", "the total on the invoice"), "Total", place)
+    for old in conn.execute("SELECT id, number, total FROM invoices WHERE vendor_id = ? AND kind = 'invoice'", (vendor,)):
+        if db.tidy(old["number"]) == db.tidy(number) and db.amount(old["total"]) == total:  # as in P2
+            again = ValueError(f"This bill is already here: {number} from {supplier}, with the same total. Nothing was added.")
+            again.invoice = old["id"]
+            raise again
     if vendor is None:
         vendor = db.insert(conn, "vendors", name=supplier, bank_account=on_file or None)
     elif on_file and on_file != conn.execute("SELECT bank_account FROM vendors WHERE id = ?",
@@ -569,7 +572,15 @@ def save_own(conn, form, who):
     agreed = str(form.get("order_shipping", "")).strip()
     # Blank means that we do not know, so it is never saved as 0. Without the order there is no order to save.
     ours = [value for row in lines for value in row[1:3]]
-    if ordered_here := any(ours):
+    if rules.find_order(conn, order):  # the bill is checked against the order we have
+        if agreed or any(ours) or any(row[3] for row in lines):
+            raise ValueError(f"We already have order {order}. Keep that number, and leave ordered, order price, arrived and "
+                             "shipping agreed blank: the bill is checked against that order. If the order is wrong, "
+                             "correct it on the bill's page afterwards.")
+        ordered_here = False
+    elif near := conn.execute("SELECT number FROM purchase_orders WHERE number_key = ?", (db.normal(order),)).fetchone():
+        raise ValueError(f"We have an order {near[0]}. If the bill means that one, type it the same way.")
+    elif ordered_here := any(ours):
         if not all(ours):
             raise ValueError("Fill in ordered and order price for every item, with 0 if you did not order it. "
                              "If you do not have the order, leave them all blank.")
@@ -596,12 +607,11 @@ def save_own(conn, form, who):
                      "amount": amount})
     tax, shipping = (load.number(form.get(name) or "0", label, place) for name, label in (
         ("tax", "Tax"), ("shipping", "Shipping billed")))
-    total = load.number(need("total", "the total on the invoice"), "Total", place)
     if not (form.get("tax") and form.get("shipping")) and abs(subtotal + tax + shipping - total) > place.rounding:
         raise ValueError(f"The lines do not add up to the total, and {place.tax} or shipping billed is blank. "
                          "Fill in both, with 0 if the bill has none.")
     invoice_id = db.insert(
-        conn, "invoices", vendor_id=vendor, number=need("number", "the invoice number"),
+        conn, "invoices", vendor_id=vendor, number=number,
         po_number=order, kind="invoice", currency=place.currency, date=day, subtotal=subtotal,
         tax=tax, shipping=shipping, total=total,
         uploaded_by=who,
@@ -618,9 +628,9 @@ def save_own(conn, form, who):
     return invoice_id
 
 
-def own_page(request, place, typed=None, error=None, doubts=(), other=None):
+def own_page(request, place, typed=None, error=None, doubts=(), other=None, again=None):
     return templates.TemplateResponse(request, "own.html", {
-        "typed": typed, "place": place, "error": error, "online": online(request), "other": other,
+        "typed": typed, "place": place, "error": error, "online": online(request), "other": other, "again": again,
         "doubts": doubts or (typed.getlist("doubt")[:50] if typed else ())},
         status_code=400 if error else 200)
 
@@ -685,7 +695,7 @@ def add_own(request, form):
             conn.execute("BEGIN IMMEDIATE")
             invoice_id = save_own(conn, form, request.state.who)
     except ValueError as problem:
-        return own_page(request, country.of(conn), form, str(problem))
+        return own_page(request, country.of(conn), form, str(problem), again=getattr(problem, "invoice", None))
     finally:
         conn.close()
     return RedirectResponse(f"/invoice/{invoice_id}", 303)

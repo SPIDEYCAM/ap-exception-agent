@@ -7,7 +7,7 @@
   <h1>Add an invoice.</h1>
   <p>Copy it in, with what you ordered and what arrived. These books are for {{ place.name }}, so amounts are in {{ place.unit }} ({{ place.sign }}). It is saved only on this computer. Have many? <a href="/import">Import a CSV file</a>.</p>
 </section>
-{% if error %}<p class="error" role="alert">{{ error }}{% if other %} <a href="/people#country">Change the country</a>, then add the bill again.{% endif %}</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}{% if other %} <a href="/people#country">Change the country</a>, then add the bill again.{% endif %}{% if again %} <a href="/invoice/{{ again }}">Open it</a>{% endif %}</p>{% endif %}
 <form method="post" action="/check" class="own">
   <input type="hidden" name="books" value="{{ typed.books if typed else place.code }}">
   <button hidden tabindex="-1"></button>{# Enter saves. Without this it would ask the AI. #}
@@ -33,7 +33,7 @@
     <p class="small">If the two bank accounts differ, or you do not know theirs, a person must check. Take the one you know from your own records, never from this invoice.</p>
   </fieldset>
   <fieldset><legend>Items</legend>
-    <p class="small"><strong>From your own records, not from this bill:</strong> ordered, order price, arrived, and shipping agreed. <strong>If you do not know, leave them blank.</strong> Type 0 only if it really was none.</p>
+    <p class="small"><strong>From your own records, not from this bill:</strong> ordered, order price, arrived, and shipping agreed. <strong>If you do not know, leave them blank.</strong> Type 0 only if it really was none. If we already have this order, leave them blank too.</p>
     <table>
       <thead><tr><th>Item</th><th>Ordered</th><th>Order price</th><th>Arrived</th><th>Billed</th><th>Billed price</th></tr></thead>
       <tbody id="lines">

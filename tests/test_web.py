@@ -149,8 +149,8 @@ def test_own_invoice_is_checked_and_its_text_stays_text(visit):
 
 
 @pytest.mark.parametrize("change, message", [
-    ({"supplier": " "}, "supplier"), ({"order": "PO-7810"}, "already here"),
-    ({"order": "po 7810"}, "already here"), ({"billed": ["ten", ""]}, "ten"),
+    ({"supplier": " "}, "supplier"), ({"order": "PO-7810"}, "already have order"),
+    ({"order": "po 7810"}, "We have an order PO-7810"), ({"billed": ["ten", ""]}, "ten"),
     ({"billed": ["-1", ""]}, "-1"), ({"item": ["", ""]}, "item name"),
     ({"billed": ["", ""]}, "billed"), ({"price": ["", ""]}, "billed price"),
     ({"arrived": ["x", ""]}, "arrived"), ({"price": ["4,50", ""]}, "4,50"),
@@ -167,6 +167,34 @@ def test_a_bad_invoice_saves_nothing_and_keeps_what_was_typed(visit, change, mes
     assert not conn.execute("SELECT 1 FROM invoices WHERE number = 'TW-1'").fetchone()
     assert not conn.execute("SELECT 1 FROM vendors WHERE name LIKE 'Tallow%'").fetchone()
     conn.close()
+
+
+NOT_OURS = {"ordered": ["", ""], "order_price": ["", ""], "arrived": ["", ""], "order_shipping": ""}
+
+
+def test_a_second_bill_on_a_known_order_is_checked_against_it(visit):
+    right = {"arrived": ["10", ""], "price": ["4.00", ""], "total": "45.00"}
+    visit("/check", OWN | right | {"billed": ["4", ""], "shipping": "0", "tax": "0", "total": "16.00"})
+    more = OWN | NOT_OURS | {"number": "TW-2", "price": ["4.00", ""], "shipping": "0", "tax": "0"}
+    status, headers, _ = visit("/check", more | {"billed": ["6", ""], "total": "24.00"})
+    assert status == 303
+    text = visit(headers[b"location"].decode())[2]
+    assert "We have no order" not in text and "bills for more than" not in text and "Ordered" in text
+    status, headers, _ = visit("/check", more | {"number": "TW-3", "billed": ["11", ""], "total": "44.00"})
+    assert "It bills for more than" in visit(headers[b"location"].decode())[2]
+    for typed in ({"ordered": ["10", ""]}, {"arrived": ["2", ""]}, {"order_shipping": "5"}):
+        status, _, text = visit("/check", more | typed | {"number": "TW-4", "billed": ["1", ""], "total": "4.00"})
+        assert status == 400 and "leave ordered" in text and "Use another order number" not in text
+
+
+def test_the_same_bill_again_links_to_the_first(visit):
+    first = visit("/check", OWN)[1][b"location"].decode()
+    for again in (OWN, OWN | NOT_OURS, OWN | NOT_OURS | {"number": "tw-1 ", "order": "PO-2"}):
+        status, _, text = visit("/check", again)
+        assert status == 400 and "already here" in text and f'href="{first}"' in text
+    # Another total under the same number is not the same bill, so it is saved and flagged.
+    status, headers, _ = visit("/check", OWN | NOT_OURS | {"price": ["5.00", ""], "total": "55.00"})
+    assert status == 303 and headers[b"location"].decode() != first
 
 
 def test_rows_of_uneven_length_are_refused(visit):
