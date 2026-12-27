@@ -132,9 +132,14 @@ def fields(found, chat, place):
     taxes = [keep(tax, "Tax", "money") for tax in said["taxes"][:6] if not re.search(r"^\W*$|%\W*$", tax)] or [keep("", "Tax")]
     values = {name: taxes[0] if name == "tax" else keep(said[name], name.capitalize(), {
         "date": "date", "shipping": "money", "total": "money", "bank": "bank"}.get(name)) for name in FIELDS}
-    rows = [row for row in said["lines"][:40] if row["quantity"].strip()]
+    printed, rows = found.splitlines(), []
     for row in said["lines"][:40]:
-        if row not in rows and row["item"].strip():
+        name = " ".join(row["item"].split())
+        if FREIGHT.fullmatch(name) and not any(_rows_of(name, printed, place)):
+            said["shipping"] = said["shipping"].strip() or row["price"]  # freight is not one of the goods
+        elif row["quantity"].strip():
+            rows.append(row | {"item": _full(name, found)})
+        elif row["item"].strip():
             doubts.append(f"{row['item'][:80]}: it has no quantity, so it is not in the items")
     lines, amounts = [], {value for _, value in _numbers(found, place)}
     for n, row in enumerate(rows, 1):
@@ -162,19 +167,27 @@ def _cents(value):
     return value.quantize(Decimal("0.01"), ROUND_HALF_UP)
 
 
-QUANTITY, PRICE = (re.compile(rf"\b(?:{words})\b", re.IGNORECASE) for words in ("qty|quantity", "rate|price|cost"))
+QUANTITY, PRICE = (re.compile(rf"\b(?:{words})\b", re.IGNORECASE) for words in ("qty|quantity|nos", "rate|price|cost"))
 
 
 def _rows_of(item, lines, place):
-    """The numbers behind each place where the item stands by itself, or on the next two lines if it wraps."""
+    """(line number, numbers) where the item stands by itself, or on the next two lines if it wraps."""
     for at, line in enumerate(lines):
         for m in itertools.islice(re.finditer(re.escape(item), line), 20):
             left, right = line[max(0, m.start() - 20):m.start()], line[m.end():m.end() + 300]
             if re.search(r"(?:\A|\d[.)]?|\s\s|[|])\s*\Z", left) and re.match(r"\s*\Z|\s\s|\s*[|]|\s+\S*\d", right):
                 for part in (right, *lines[at + 1:at + 3]):
                     if len(numbers := _numbers(part[:300], place)[:12]) > 1:
-                        yield numbers
+                        yield at, numbers
                         break
+
+
+def _full(name, found):
+    """The name to the end of its column, if the model left off the last words, such as 90m."""
+    if not name or re.search(re.escape(name) + r"(?:\s\s|\s*\Z|\s\d[\d.,]*(?!\w))", found):
+        return name  # it also stands by itself
+    m = re.search(re.escape(name) + r"((?: \S+){1,6})(?=\s\s|\Z)", found)
+    return name + m[1] if m and all(re.search(r"[A-Za-z]", word) for word in m[1].split()) else name
 
 
 def _row(row, found, amounts, place):
@@ -191,9 +204,10 @@ def _row(row, found, amounts, place):
     if not rows:  # nothing to compare with, and 1 x any amount would always fit
         fits = q != 1 and _cents(q * p) and _cents(q * p) in amounts and all(_places(o, found, "number") for o in said)
         return (*said, "") if fits else ("", "", "")
-    order = next((QUANTITY.search(line).start() < PRICE.search(line).start() for line in lines
-                  if QUANTITY.search(line) and PRICE.search(line)), None)
-    pairs = {(one, two, total[1]) for numbers in rows for one, two, total in combinations(numbers, 3)
+    # The nearest headings above the item. A line with numbers is a row, not headings.
+    order = next((QUANTITY.search(line).start() < PRICE.search(line).start() for line in reversed(lines[:rows[0][0]])
+                  if QUANTITY.search(line) and PRICE.search(line) and not _numbers(line[:300], place)), None)
+    pairs = {(one, two, total[1]) for _, numbers in rows for one, two, total in combinations(numbers, 3)
              if one[1] and two[1] and _cents(one[1] * two[1]) == total[1]}
     if order is None:  # no headings: the order of the model, if the row has that pair
         return (*said, "") if any({one[1], two[1]} == {q, p} for one, two, _ in pairs) else ("", "", "")
@@ -234,6 +248,9 @@ def _tax(taxes, values, lines, found, written, place, doubts):
     whole = len(sure) == len(taxes) and all(_places(tax, found, "money") >= sure.count(tax) for tax in sure)
     alone = sure[0] if whole and len(sure) == 1 else ""
     if not total or not lines or not all(line["billed"] and line["price"] for line in lines):
+        if values["shipping"] and any(FREIGHT.search(line["item"]) for line in lines):
+            doubts.append(f"Shipping: {values['shipping']} may be one of the items, so it is empty")
+            values["shipping"] = ""
         if len(sure) > 1:
             doubts.append("Tax: there are several amounts and we could not check their sum, so it is empty")
         return alone
@@ -252,7 +269,10 @@ def _tax(taxes, values, lines, found, written, place, doubts):
                 doubts.append(f"Tax: we took {' and '.join(part) or 'none'}, because the bill then adds up")
                 return f"{sum(map(value, part)):.2f}".replace(".", "," if place.code == "EU" else ".") if part else ""
     made = goods + value(shipping) + sum(map(value, sure))
-    if abs(goods + value(shipping) - total) <= place.rounding and made in written:
+    extra = {made - total + sum(map(value, part)) - sum(map(value, sure)) for some in (sure, named)
+             for size in range(1, len(some) + 1) for part in combinations(some, size)}
+    if abs(goods + value(shipping) - total) <= place.rounding and any(
+            abs(total + tax - one) <= place.rounding for tax in extra if tax > place.rounding for one in written):
         doubts.append(f"Total: {values['total']} looks like the amount before tax, so it is empty")
         values["total"] = ""
     elif abs(goods + value(shipping) - total) <= place.rounding:
@@ -268,7 +288,7 @@ GAP = r"[^\S\n]"  # a space of any kind, but not a new line
 JOIN = rf"(?:{GAP}|[-/.\u2010-\u2015\u2212]){{0,20}}"
 MINUS = r"[-\u2010-\u2015\u2212]"
 CUT = {None: (r"\w[-/.\u2013]?\Z", r"[-/.\u2013]?\w"),
-       "bank": (rf"\w[-/.\u2013]?\Z|\d{JOIN}\n?{JOIN}\Z", rf"[-/.\u2013]?\w|{JOIN}\n?{JOIN}\d"),
+       "bank": (rf"\w[-/.\u2013]?\Z|[A-Z]{{2}}\d\d{GAP}?[A-Z]{{4}}{GAP}?\Z|\d{JOIN}\n?{JOIN}\Z", rf"[-/.\u2013]?\w|{JOIN}\n?{JOIN}\d"),
        "date": (r"\w[-/.]?\Z", r"[-/.]?\w"),
        "number": (rf"(?:[\w.,]|(?:\(|{MINUS}){GAP}{{0,6}}|\d['\u2019])(?:(?:[$\u20ac\u20b9]|Rs\.?){GAP}?)?\Z",
                   (rf"\w|[.,'\u2019]\d|{GAP}?(?:%|{MINUS})|{GAP}{{0,3}}(?:[cd]r|lakhs?|lacs?|crores?|thousand|million)\b"

@@ -105,7 +105,7 @@ def test_labels_and_charges_the_model_copies_along():
         *SAID["lines"], {"item": "Shipping", "quantity": "", "price": "5.00"}])
     values, lines, doubts = pdf.fields("\n".join(LINES), said, US)
     assert (values["total"], values["shipping"], values["tax"], len(lines)) == ("$50.00", "5.00", "", 1)
-    assert {"Bank: not found", "Shipping: it has no quantity, so it is not in the items"} <= set(doubts)
+    assert "Bank: not found" in doubts
     assert pdf.fields("due USD 50.00", says(total="USD 50.00"), country.COUNTRIES["NZ"])[0]["total"] == ""
 
 
@@ -167,6 +167,8 @@ def test_a_line_counts_only_when_it_multiplies_out(item, quantity, price, billed
     ("Item  Rate  Qty  Amount\nCandle   4.50   10   45.00", ("10", "4.50"), ("10", "4.50")),
     ("Item  Rate  Qty  Amount\nCandle   4.50   10   45.00", ("4.50", "10"), ("10", "4.50")),  # the model swapped them
     ("Item  Qty  Rate  Amount\nCandle   10   4.50   45.00", ("4.50", "10"), ("10", "4.50")),
+    ("The price holds for any quantity.\nItem  Qty  Unit Price\nCandle   10   4.50   45.00", ("10", "4.50"), ("10", "4.50")),
+    ("Goods  Nos  Rate  Amount\nCandle   10   4.50   45.00", ("4.50", "10"), ("10", "4.50")),
     ("Candle   4.50   10   45.00", ("10", "4.50"), ("10", "4.50")),  # no headings: only what the model said
     ("Candle   4.50   10   45.00", ("10", "45.00"), ("", "")),
     ("Item  Qty  Price  Amount\nCandle 10 x 20   200   4.50   810.00", ("200", "4.50"), ("", "")),  # a pack size
@@ -178,6 +180,28 @@ def test_code_never_changes_a_line_without_saying_so(text, said, want):
     _, (got,), doubts = pdf.fields(text, says(lines=[line]), US)
     assert (got["billed"], got["price"]) == want
     assert any(d.startswith("Item 1") for d in doubts) is (said != want)
+
+
+@pytest.mark.parametrize("taxes", [["90.00", "90.00"], []])
+def test_the_amount_before_tax_is_not_a_total_rounded_to_rupees(taxes):
+    text = "Item  Qty  Price  Amount\nCandle  1  1,000.05  1,000.05\nCGST 90.00\nSGST 90.00\nGrand Total 1,180.00"
+    line = {"item": "Candle", "quantity": "1", "price": "1,000.05"}
+    values, _, doubts = pdf.fields(text, says(taxes=taxes, shipping="", total="1,000.05", lines=[line]), IN)
+    assert values["total"] == "" and not any("include tax" in d for d in doubts)
+
+
+def test_freight_among_the_items_is_shipping_and_a_name_is_read_to_its_end():
+    text = "Item  Qty  Price  Amount\nCopper Wire 1.5 sq mm 90m   2   10.00   20.00\nFreight   35.00\nTotal   55.00"
+    lines = [{"item": "Copper Wire 1.5 sq mm", "quantity": "2", "price": "10.00"},
+             {"item": "Freight", "quantity": "1", "price": "35.00"}]
+    values, got, _ = pdf.fields(text, says(shipping="", total="55.00", lines=lines), US)
+    assert [one["item"] for one in got] == ["Copper Wire 1.5 sq mm 90m"] and values["shipping"] == "35.00"
+
+
+def test_freight_that_may_be_an_item_is_not_shipping_when_the_lines_are_unclear():
+    line = {"item": "Freight (GTA)", "quantity": "9", "price": "9.00"}
+    values, _, doubts = pdf.fields(ROWS, says(lines=[line], shipping="300.00", taxes=[]), IN)
+    assert values["shipping"] == "" and any("may be one of the items" in d for d in doubts)
 
 
 def test_a_total_that_includes_gst_has_no_tax_to_copy():
@@ -232,6 +256,7 @@ def test_a_number_must_stand_whole(found, value, there):
     ("12-3456-7890123   01", "12-3456-7890123", "bank", False), ("12-3456-7890123\u00a001", "12-3456-7890123", "bank", False),
     ("12-3456-7890123\u201101", "12-3456-7890123", "bank", False), ("1234 5678\n9012", "1234 5678", "bank", False),
     ("1234\n5678 9012", "5678 9012", "bank", False), ("A/c 1234 5678\n\n9 May", "1234 5678", "bank", True),
+    ("NL91 ABNA 0417 1643 00", "0417 1643 00", "bank", False), ("Bank HDFC 50100234567", "50100234567", "bank", True),
     ("A/c 1234 5678 9012", "1234 5678", "bank", False), ("A/c 1234 5678 9012", "5678 9012", "bank", False),
     ("A/c: 50100234567, IFSC", "50100234567", "bank", True), ("No TW-77", "77", None, False), ("No 2026/0045", "0045", None, False),
     ("PO-55/2", "PO-55", None, False), ("(PO-55).", "PO-55", None, True), ("INV 20418", "20418", None, True)])

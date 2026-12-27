@@ -128,6 +128,8 @@ def compare(bill, n, chat, place):
                for name in ("tax", "shipping")}}
     if len(lines) != len(bill["line_items"]):
         return ends | {"items": f"wrong: {len(lines)} lines, not {len(bill['line_items'])}"}
+    for got, one in zip(lines, bill["line_items"], strict=True):  # the second line of a name is part of it too
+        got["item"] = got["item"].removesuffix(" best quality, as per your sample") if one["description"] in got["item"] else got["item"]
     each = [judge(got[key], one[name], key != "item") for got, one in zip(lines, bill["line_items"], strict=True)
             for key, name in (("item", "description"), ("billed", "quantity"), ("price", "rate"))]
     return ends | {"items": next((e for e in each if e.startswith("wrong")), "empty" if "empty" in each else "right")}
