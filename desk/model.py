@@ -97,7 +97,10 @@ def hosted(provider, key, messages, schema):
     name = known["name"]
     if not re.fullmatch(r"[!-~]{16,300}", key):  # a stray line break would end up in an error
         raise Unavailable("That does not look like an API key.")
-    if sum(len(m["content"]) for m in messages) > (CONTEXT - REPLY) * CHARS:
+    text = "".join(m["content"] for m in messages)
+    plain = sum(c.isascii() for c in text)
+    # A token is at least one byte, so other alphabets are counted by the byte: never too low.
+    if plain / CHARS + len(text.encode()) - plain > CONTEXT - REPLY:
         raise Unavailable("This invoice is too long to send.")
     body = {"model": known["model"], "messages": messages, "reasoning_effort": "low",
             "max_completion_tokens": HOSTED_REPLY, "response_format": {
@@ -123,7 +126,7 @@ def hosted(provider, key, messages, schema):
         }.get(error.code, f"{name} answered with error {error.code}. Try again later.")) from None
     except (OSError, http.client.HTTPException):
         raise Unavailable(f"Could not reach {name}. Try again later.") from None
-    except (ValueError, LookupError, TypeError, AttributeError):
+    except (ValueError, LookupError, TypeError, AttributeError, RecursionError):
         raise Unavailable(f"{name} sent an answer we could not read.") from None
     if ending == "length":
         raise Unavailable(f"The answer from {name} was cut off. Ask again.")

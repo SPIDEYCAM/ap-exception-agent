@@ -80,7 +80,10 @@ KEYS = {}  # session cookie -> [provider, key, last used]. In memory only, never
 
 
 def own_key(request):
-    """This browser's (provider, key), or None. Forgets every key left unused for two hours."""
+    """This browser's (provider, key), or None. Drops every key left unused for two hours.
+
+    No timer runs, so an old key stays in memory, unusable, until the next call.
+    """
     now = time.monotonic()
     for token in [t for t, (_, _, used) in KEYS.items() if now - used > IDLE]:
         del KEYS[token]

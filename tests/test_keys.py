@@ -209,3 +209,15 @@ def test_every_case_fits_the_cap(provider, tmp_path):
                                     "order": "", "accepted": []})})[1])
         conn.close()
     assert len(provider.seen) == 20
+
+
+def test_other_alphabets_count_for_more(provider):
+    with pytest.raises(model.Unavailable, match="too long"):  # 9,000 characters, over 7,492 tokens
+        model.hosted("groq", KEY, [{"role": "user", "content": "发" * 9_000}], schema=agent.ANSWER)
+    assert not provider.seen
+
+
+def test_a_deeply_nested_answer_is_refused_safely(provider):
+    provider.reply = b"[" * 200_000
+    with pytest.raises(model.Unavailable, match="could not read"):
+        model.hosted("groq", KEY, [{"role": "user", "content": "x"}], schema=agent.ANSWER)
