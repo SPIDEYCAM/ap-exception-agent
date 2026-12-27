@@ -1,7 +1,21 @@
 # Matching policy
 
 Status: draft, 2026-12-26. The numbers are placeholders until Vedant approves them and interviews confirm them.
-Every rule in code and every case label cites one of these numbers. All money is US dollars.
+Every rule in code and every case label cites one of these numbers. Amounts below are for American books. Other countries use the values in this table, from `desk/country.py`.
+
+## Countries
+
+One set of books is for one country and one currency.
+
+| | United States | Europe (euro) | India | New Zealand |
+|---|---|---|---|---|
+| Currency (P5) | USD | EUR | INR | NZD |
+| Highest tax before a person looks (P18) | 15% | 28% | 41% | 16% |
+| Total that needs a second approver (P17) | $5,000 | €5,000 | ₹4,00,000 | NZ$8,000 |
+| Largest price difference to ignore, also at most 1% (P10) | $10 | €10 | ₹800 | NZ$15 |
+| Rounding allowed on a total (P4) | 0.01 | 0.01 | 0.50 | 0.01 |
+
+The tax limits sit just above each highest rate: 27% in Hungary (europa.eu), 40% in India, 15% in New Zealand (ird.govt.nz), checked 2026-12-27. They catch mistakes. They do not check that a rate is right for the goods. The other values are placeholders until Vedant approves them.
 
 ## Outcomes
 

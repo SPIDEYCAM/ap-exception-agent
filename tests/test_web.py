@@ -83,7 +83,7 @@ OWN = {"supplier": "Tallow & Wick", "number": "TW-1", "date": "2026-12-01", "ord
 def test_every_page_opens_and_no_answer_is_shown(visit):
     status, headers, front = visit("/")
     assert status == 200 and b"default-src 'none'" in headers[b"content-security-policy"]
-    links = re.findall(r'href="/invoice/(\d+)"', front)
+    links = re.findall(r'href="/invoice/(\d+)"', front.partition('class="lead"')[2])
     assert len(links) == len(set(links)) > 26
     pages = [visit(f"/invoice/{i}") for i in links]
     assert {status for status, _, _ in pages} == {200}
@@ -297,9 +297,10 @@ def test_other_currencies_do_not_get_a_dollar_sign(visit):
     conn.execute("UPDATE invoices SET currency = 'EUR' WHERE id = ?", (bill,))
     conn.commit()
     conn.close()
-    assert "EUR 398.30" in visit("/")[2]
+    assert "€398.30" in visit("/")[2] and "CHF 1.00" == site.cash("1", "CHF")
+    assert site.cash("1", "NZD") == "NZ$1.00"
     text = visit(f"/invoice/{bill}")[2]
-    assert "EUR 398.30" in text and "billed at EUR 9.85" in text and "$398.30</dd>" not in text
+    assert "€398.30" in text and "billed at €9.85" in text and "$398.30</dd>" not in text
 
 
 def test_more_than_ordered_is_red_even_when_it_all_arrived(shop):

@@ -2,7 +2,7 @@
 {% block title %}People{% endblock %}
 {% block main %}
 <section class="lead">
-  <h1>People</h1>
+  <h1>People and country</h1>
   <p>{{ names|join(", ") }}</p>
 </section>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
@@ -15,6 +15,14 @@
     <p class="small">You know this password until they change it. Ask them to change it at once.</p>
   </fieldset>
 </form>
+<form method="post" class="own sign">
+  <fieldset><legend>Country</legend>
+    <label>Country <select name="country">{% for c in COUNTRIES.values() %}<option value="{{ c.code }}"{% if place.code == c.code %} selected{% endif %}>{{ c.name }}, {{ c.sign }} {{ c.currency }}</option>{% endfor %}</select></label>
+    <button>Use this country</button>
+    <p class="small">For everyone. Each country has its own invoices, so nothing is converted or lost. Switch back to see the others again.</p>
+  </fieldset>
+</form>
+{% else %}<p>Country: {{ place.name }}. {{ names[0] }} can change it.</p>
 {% endif %}
 <form method="post" class="own sign">
   <fieldset><legend>Change your password</legend>

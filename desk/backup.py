@@ -1,10 +1,11 @@
-"""Back up or restore the website's database, also while the site is running.
+"""Back up or restore the website's databases, also while the site is running.
 
 uv run python -m desk.backup                      saves a copy in data/backups/
 uv run python -m desk.backup --restore FILE       puts that copy back, and backs up what it replaces
 """
 
 import argparse
+import re
 import shutil
 import sqlite3
 from contextlib import closing
@@ -42,7 +43,7 @@ def save(live=LIVE, folder=FOLDER):
     """Returns the path of the new copy."""
     with closing(_open(live)) as source:
         folder.mkdir(parents=True, exist_ok=True)
-        path = folder / f"web-{datetime.now():%Y%m%d-%H%M%S-%f}.db"
+        path = folder / f"{live.stem}-{datetime.now():%Y%m%d-%H%M%S-%f}.db"
         with closing(sqlite3.connect(path)) as copy:
             source.backup(copy)
     _open(path).close()
@@ -83,6 +84,12 @@ if __name__ == "__main__":
     parser.add_argument("--restore", type=Path, metavar="FILE")
     chosen = parser.parse_args().restore
     try:
-        print(f"Restored. What it replaced is in {restore(chosen)}" if chosen else f"Saved {save()}")
+        if chosen:  # web-IN-20261227-101500-000000.db goes back to data/web-IN.db
+            known = re.fullmatch(r"(web(?:-[A-Z]{2})?|people)-\d{8}-\d{6}-\d{6}", chosen.stem)
+            live = LIVE.with_name(f"{known[1]}.db") if known else LIVE
+            print(f"Restored {live}. What it replaced is in {restore(chosen, live)}")
+        else:
+            found = [p for p in (*LIVE.parent.glob("web*.db"), LIVE.with_name("people.db")) if p.exists()]
+            print("Saved " + ", ".join(str(save(p)) for p in found) if found else "Nothing to save yet.")
     except ValueError as problem:
         raise SystemExit(str(problem)) from None

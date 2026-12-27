@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}How it works{% endblock %}
+{% block main %}
+<section class="lead"><h1>How it works</h1></section>
+<div class="help">
+<p>You order 10 boxes. 8 arrive. The supplier bills 10. Someone has to notice, find out why, and decide what to pay. This tool notices, helps you find out why, and leaves the decision to you.</p>
+<h2>What you do</h2>
+<ol class="steps"><li><b>Open a bill</b> from the <a href="/">list</a>.</li><li><b>Ask the investigator.</b> An AI reads that supplier’s emails and contracts and shows you the sentences that matter.</li><li><b>Approve or reject.</b> Your name and reason are saved for good. No money moves.</li></ol>
+<p>The bills already here are invented, so try anything. To use your own, <a href="/check">add one invoice</a> or <a href="/import">import a file</a>.</p>
+<h2>Words we use</h2>
+<ul>
+<li><b>Order:</b> what you asked for, and at what price.</li>
+<li><b>Delivery:</b> what arrived.</li>
+<li><b>Hold:</b> wait, and ask someone first.</li>
+<li><b>Pass to someone else:</b> you are not sure, so it stays open.</li>
+</ul>
+<h2>Your country: {{ place.name }}</h2>
+<ul>
+<li>Amounts are in {{ place.unit }} ({{ place.sign }}). A bill in another currency goes to a person.</li>
+<li>{{ place.tax }} above {{ (place.tax_cap * 100)|round|int }}% of the bill is flagged as a likely mistake. We do not check that the rate is right for the goods.</li>
+<li>A bill of {{ place.second|cash(place.currency) }} or more needs two people.</li>
+</ul>
+<h2>Signing in</h2>
+<p>The account exists only on this computer, with no email behind it. It is there so that each decision has a name, and nobody can approve their own invoice. The first person here adds the others under <a href="/people">their name</a>. After two unused hours, or when the program restarts, you sign in again. A forgotten password cannot be reset yet.</p>
+<h2>Where your data is</h2>
+<ul>
+<li><b>Invoices, files and decisions:</b> in the folder <code>data</code> of this program, on the computer that runs it. One file for each country. We keep no copy anywhere else.</li>
+<li><b>Passwords:</b> in <code>data/people.db</code>, stored as a one-way code that cannot be turned back into the password.</li>
+<li><b>API keys:</b> in memory only. They are never saved.</li>
+<li><b>What leaves this computer:</b> nothing, with the AI on this computer. If you add your own API key, each question sends that bill, its order and that supplier’s files to the company you chose.</li>
+</ul>
+<p>The files are not encrypted, so anyone who can use this computer could open them. To save a copy, run <code>uv run python -m desk.backup</code>.</p>
+</div>
+{% endblock %}

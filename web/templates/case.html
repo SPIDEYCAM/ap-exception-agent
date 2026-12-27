@@ -11,6 +11,9 @@
 </div>
 {% endmacro %}
 {% block main %}
+{% if not invoice.final %}
+<ol class="steps"><li><b>See what is wrong.</b> It is in the white box.</li><li><b>Find out why.</b> <a href="#files">Read the files</a>{% if result.outcome == "investigate" %}, or <a href="#decide">let the AI read them</a> for you{% endif %}.</li><li><b>Decide.</b> <a href="#decide">Approve, reject or pass it on</a>. Nothing is paid.</li></ol>
+{% endif %}
 <section class="sheet">
   <div class="head">
     <div>
@@ -42,11 +45,11 @@
     <p class="price differs"><strong>Billed as {{ line.billed|count }} × {{ line.unit }}</strong>, ordered as {{ line.ordered|count }} × {{ line.order_unit }}. These cannot be compared.</p>
     {% endif %}
     <p class="price{% if line.price_failed %} differs{% endif %}">
-      {% if line.order_price is not none and line.price_differs %}Ordered at {{ line.order_price|cash }}, <strong>billed at {% for p in line.prices %}{{ p|cash(invoice.currency) }}{% if not loop.last %} and {% endif %}{% endfor %}</strong>
+      {% if line.order_price is not none and line.price_differs %}Ordered at {{ line.order_price|cash(place.currency) }}, <strong>billed at {% for p in line.prices %}{{ p|cash(invoice.currency) }}{% if not loop.last %} and {% endif %}{% endfor %}</strong>
       {% else %}{{ line.prices[0]|cash(invoice.currency) }} each{% if line.order_price is not none %}, as ordered{% endif %}{% endif %}</p>
   </div>
   {% endfor %}
-  <p class="extra">Shipping {{ invoice.shipping|cash(invoice.currency) }}{% if order %}, order allows {{ order.shipping|cash }}{% endif %}. Tax {{ invoice.tax|cash(invoice.currency) }}.</p>
+  <p class="extra">Shipping {{ invoice.shipping|cash(invoice.currency) }}{% if order %}, order allows {{ order.shipping|cash(place.currency) }}{% endif %}. {{ place.tax }} {{ invoice.tax|cash(invoice.currency) }}.</p>
   {% if result.findings or result.notes %}
   <details class="checks">
     <summary>Checks behind this</summary>
@@ -120,7 +123,7 @@
     <input type="hidden" name="to" value="{{ online.id }}">
     <p class="small"><strong>This sends the invoice, its order and text from this supplier’s files to {{ online.name }}.</strong>
     At most about {{ "{:,}".format(limits[0]) }} tokens out and {{ "{:,}".format(limits[1]) }} back{% if online.free %}, free within the free plan’s limits, or{% else %},{% endif %}
-    up to ${{ "%.3f"|format(online.cost) }}. You pay {{ online.name }}. <a href="/model">Change</a></p>
+    up to US${{ "%.3f"|format(online.cost) }}. You pay {{ online.name }}. <a href="/model">Change</a></p>
     {% else %}
     <p class="small">It reads the files on this computer and suggests what to do. It can take a minute. <a href="/model">Use another model</a></p>
     {% endif %}
@@ -130,7 +133,7 @@
     <input type="hidden" name="seen" value="{{ seen }}">
     <p class="small">You decide as {{ request.state.who }}.</p>
     {% if first %}<p><strong>First approval by {{ first.decided_by }}{% if first.amount != invoice.total %}, for {{ first.amount|cash(invoice.currency) }}{% endif %}.</strong> A second person must approve the same amount to make it final.</p>
-    {% elif large %}<p class="small">$5,000 or more: your approval counts as the first, and a second person must approve it too.</p>{% endif %}
+    {% elif large %}<p class="small">{{ place.second|cash(place.currency) }} or more: your approval counts as the first, and a second person must approve it too.</p>{% endif %}
     <label>Reason <textarea name="note" rows="3" maxlength="1000">{{ typed.note or "" }}</textarea></label>
     <div class="buttons">
       <button name="decision" value="approve">Approve{% if advice and advice.pays is not none and advice.pays|string != invoice.total %} {{ advice.pays|cash(invoice.currency) }}{% endif %}</button>

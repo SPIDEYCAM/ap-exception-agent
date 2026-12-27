@@ -4,7 +4,7 @@ import re
 import sqlite3
 from dataclasses import dataclass
 
-from desk import rules
+from desk import country, rules
 
 PASSAGE = 900  # characters
 # Words that people use about each kind of problem, for the fixed search.
@@ -80,13 +80,13 @@ def fixed_query(conn, invoice_id):
 def facts(conn, invoice_id):
     """The records as text, worked out by code. Bank details are never included."""
     invoice = conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
-    result = rules.check(conn, invoice_id)
+    result, sign = rules.check(conn, invoice_id), country.of(conn).sign
 
     def bill(row):
-        lines = "; ".join(f"{x['qty']} {x['unit']} of {x['item']} at ${x['unit_price']}"
+        lines = "; ".join(f"{x['qty']} {x['unit']} of {x['item']} at {sign}{x['unit_price']}"
                           for x in rules._lines(conn, row["id"]))
         return (f"{row['number']} dated {row['date']}, order {row['po_number'] or 'NOT GIVEN'}: "
-                f"{lines}; shipping ${row['shipping']}; tax ${row['tax']}; total ${row['total']}")
+                f"{lines}; shipping {sign}{row['shipping']}; tax {sign}{row['tax']}; total {sign}{row['total']}")
 
     out = [f"INVOICE TO DECIDE\n{bill(invoice)}", "PROBLEMS FOUND BY CODE"]
     for f in result.findings:
@@ -95,7 +95,7 @@ def facts(conn, invoice_id):
             text += (f": {f.actual} billed on all invoices together, "
                      f"{f.expected} {'delivered' if f.rule == 'P11' else 'ordered'}")
         elif f.rule == "P13":
-            text += f": ${f.actual} on all invoices together, ${f.expected} agreed"
+            text += f": {sign}{f.actual} on all invoices together, {sign}{f.expected} agreed"
         elif f.expected is not None and f.rule not in ("P1", "P6", "P10"):  # P1 holds bank details
             text += f": expected {f.expected}, found {f.actual}"
         out.append(text)
@@ -107,13 +107,13 @@ def facts(conn, invoice_id):
         orders = conn.execute("SELECT * FROM purchase_orders WHERE vendor_id = ? ORDER BY number",
                               (invoice["vendor_id"],)).fetchall()
     for row in orders:
-        out.append(f"ORDER {row['number']}, shipping agreed ${row['shipping']}")
+        out.append(f"ORDER {row['number']}, shipping agreed {sign}{row['shipping']}")
         for line in conn.execute("SELECT * FROM po_lines WHERE po_number = ? ORDER BY rowid",
                                  (row["number"],)):
             got = conn.execute("SELECT qty, date FROM receipts WHERE po_number = ? AND item = ? "
                                "ORDER BY date, id", (row["number"], line["item"])).fetchall()
             out.append(f"- {line['item']}: ordered {line['qty']} {line['unit']} at "
-                       f"${line['unit_price']}; delivery records: "
+                       f"{sign}{line['unit_price']}; delivery records: "
                        + (", ".join(f"{g['qty']} on {g['date']}" for g in got) or "NONE"))
     numbers = [row["number"] for row in orders]
     past = conn.execute(f"""

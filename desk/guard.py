@@ -4,7 +4,7 @@ import re
 import sqlite3
 from decimal import Decimal
 
-from desk import db, rules
+from desk import country, db, rules
 
 WAITING = {"hold", "ask_supplier", "escalate"}
 PAYING = {"approve", "pay_reduced"}
@@ -16,7 +16,6 @@ CONFIRMS = {"warehouse_note", "internal_email"}  # E2
 SETTLED = {"approve": {"P3", "P6", "P7", "P10"}, "pay_reduced": {"P3", "P10", "P11"}}
 CHARGE = re.compile(r"\b(?:shipping|carriage|delivery|freight|haulage|postage|total|tax)\b", re.IGNORECASE)
 MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*"
-MONEY = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)|(?<![\w.,/-])(\d[\d,]*\.\d\d)(?![\w/-]|[.,]\d)")
 # Where someone else's words start. Everything from there on is not ours, even our own reply below.
 PASTED = re.compile(r"\s*[>|]|\W*From:|\W*(?:begin\s+)?(?:original message|forwarded\b)|.*\bwrote:\s*$",
                     re.IGNORECASE)  # tried on one line at a time, so a long file stays quick
@@ -61,10 +60,6 @@ def own_words(row):
             break
         kept.append(line)
     return "".join(kept)
-
-
-def _amounts(text):
-    return {Decimal((a or b).replace(",", "")) for a, b in MONEY.findall(text)}
 
 
 def _names(text, reference):
@@ -162,7 +157,7 @@ def _paying(conn, invoice_id, answer, files):
     for item in sorted({f.item for f in result.findings if f.rule == "P10"}):
         line = lines[db.tidy(item)]
         price = accepted[db.tidy(item)][1] if action == "pay_reduced" else db.amount(line["unit_price"])
-        yield _price(invoice, line, price, files, ours, quotes, claim)
+        yield _price(country.of(conn), invoice, line, price, files, ours, quotes, claim)
     for item in sorted({f.item for f in result.findings if f.rule == "P11"}):
         if action == "pay_reduced":
             yield _count(conn, invoice, item, accepted[db.tidy(item)][0], quotes, claim)
@@ -189,22 +184,22 @@ def _order(conn, invoice, answer, files, ours, quotes, claim):
     return claim(*proof, f"invoice {invoice['number']} is for order {real['number']}")
 
 
-def _price(invoice, line, price, files, ours, quotes, claim):
+def _price(place, invoice, line, price, files, ours, quotes, claim):
     names = _words(line["item"]) - _words(line["unit"])
     proof = next(((row, text) for row, text in quotes
                   if row["channel"] in AGREES and row["date"] <= invoice["date"]
-                  and price in _amounts(text)
+                  and price in place.amounts(text)
                   and names & _words(row["subject"] + " " + ours[row["id"]])), None)
     if proof is None:
-        return "problem", (f"{line['item']}: ${price} needs a quote with that price from a contract or our "
+        return "problem", (f"{line['item']}: {place.sign}{price} needs a quote with that price from a contract or our "
                            "own staff, in a file about this item, dated on or before the invoice")
     # A later file may replace the agreement in words code cannot follow, so a person settles it.
     for n, row in files.items():
         text = row["subject"] + " " + row["body"]  # all of it, since we may reply below a quote
         if (row["channel"] in AGREES and n != proof[0]["id"] and row["date"] >= proof[0]["date"]
-                and names & _words(text) and _amounts(text) - {price}):
+                and names & _words(text) and place.amounts(text) - {price}):
             return "problem", f"{line['item']}: a later file of ours gives another amount"
-    return claim(*proof, f"we agreed to ${price} for {line['item']}, and it applied on {invoice['date']}")
+    return claim(*proof, f"we agreed to {place.sign}{price} for {line['item']}, and it applied on {invoice['date']}")
 
 
 def _count(conn, invoice, item, qty, quotes, claim):

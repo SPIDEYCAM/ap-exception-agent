@@ -2,6 +2,7 @@
 
 import re
 import time
+from functools import partial
 
 import pytest
 
@@ -20,7 +21,7 @@ def door(visit, monkeypatch):  # noqa: F811
 
 
 def enter(door, name="Ann", password=WORD, **more):
-    status, headers, page = door("/sign-in", {"name": name, "password": password} | more)
+    status, headers, page = door("/sign-in", {"name": name, "password": password, "country": "US"} | more)
     return status, headers.get(b"set-cookie", b"").decode(), page
 
 
@@ -45,7 +46,7 @@ def test_the_first_visitor_makes_the_first_account_and_only_the_first(door):
     assert door("/", cookie=cookie.split(";")[0])[0] == 200
     assert "first account" not in door("/sign-in")[2]
     assert enter(door, "Eve", "another long password")[0] == 400  # signing in, not signing up
-    conn = db.connect(site.DATABASE)
+    conn = db.connect(site.DATABASE.with_name("people.db"))
     assert [r["name"] for r in conn.execute("SELECT name FROM users")] == ["Ann"]
 
 
@@ -53,7 +54,7 @@ def test_a_password_is_never_stored_or_shown(door):
     enter(door)
     page = enter(door, "Ann", WORD + "x")[2]
     assert WORD not in page and "Ann" in page
-    assert WORD.encode() not in site.DATABASE.read_bytes()
+    assert WORD.encode() not in site.DATABASE.with_name("people.db").read_bytes()
 
 
 def test_wrong_name_and_wrong_password_look_the_same_and_guessing_stops(door, monkeypatch):
@@ -71,6 +72,7 @@ def test_wrong_name_and_wrong_password_look_the_same_and_guessing_stops(door, mo
 
 def test_a_decision_and_an_upload_use_the_signed_in_name(door, visit):  # noqa: F811
     cookie = enter(door)[1].split(";")[0]
+    door("/", cookie=cookie)
     bill = waiting("LS-0562")
     seen = re.search(r'name="seen" value="(\w+)"', door(f"/invoice/{bill}", cookie=cookie)[2])[1]
     assert door(f"/invoice/{bill}", {"seen": seen, "who": "Someone Else", "note": "ok",
@@ -143,3 +145,61 @@ def test_a_large_bill_needs_two_people_on_the_page(visit):  # noqa: F811
     assert "P17" in visit(f"/invoice/{bill}", form | {"who": "bo"})[2]
     assert visit(f"/invoice/{bill}", form | {"who": "cy"})[0] == 303
     assert decisions(bill) == [("escalate", "bo"), ("approve", "cy")]
+
+
+def test_each_country_has_its_own_books_and_nothing_is_lost(door):
+    cookie = enter(door, country="IN")[1].split(";")[0]
+    front = door("/", cookie=cookie)[2]
+    assert "₹2,420.00" in front and "$" not in front
+    bill = re.search(r'class="go" href="/invoice/(\d+)"', front)[1]
+    page = door(f"/invoice/{bill}", cookie=cookie)[2]
+    assert "₹" in page and "$" not in page.split('class="papers"')[1] and "GST" in page
+    assert "₹4,00,000.00 or more needs two people" in door("/help", cookie=cookie)[2]
+    seen = re.search(r'name="seen" value="(\w+)"', page)[1]
+    form = {"decision": "reject", "note": "no", "seen": seen}
+    assert door("/people", {"country": "NZ"}, cookie)[0] == 303
+    assert door(f"/invoice/{bill}", form, cookie)[0] == 400  # an old tab cannot decide in other books
+    assert "₹" not in door("/", cookie=cookie)[2]
+    assert door("/people", {"country": "IN"}, cookie)[0] == 303
+    assert door(f"/invoice/{bill}", form, cookie)[0] == 303
+    assert door("/people", {"country": "XX"}, cookie)[0] == 400
+    assert sorted(p.name for p in site.DATABASE.parent.glob("*.db")) == ["people.db", "web-IN.db", "web-NZ.db"]
+
+
+def test_an_account_needs_a_country_and_only_the_first_person_changes_it(door):
+    assert enter(door, country="")[0] == 400 and "first account" in door("/sign-in")[2]
+    ann = enter(door)[1].split(";")[0]
+    door("/people", {"name": "Bo", "password": "a long password"}, ann)
+    bo = enter(door, "Bo", "a long password")[1].split(";")[0]
+    assert door("/people", {"country": "IN"}, bo)[0] == 403
+
+
+def test_accounts_from_before_there_were_countries_still_work(door):
+    conn = db.connect(site.DATABASE)
+    people.add(conn, "Ann", WORD)
+    conn.commit()
+    conn.close()
+    assert "first account" not in door("/sign-in")[2]
+    cookie = enter(door)[1].split(";")[0]
+    assert "$2,420.00" in door("/", cookie=cookie)[2]
+
+
+def test_a_new_person_is_shown_where_to_start_until_they_decide(visit):  # noqa: F811
+    visit = partial(visit, person="Dee")
+    front = visit("/")[2]
+    assert '<details class="start" open>' in front
+    bill = re.search(r'class="go" href="/invoice/(\d+)"', front)[1]
+    assert visit(f"/invoice/{bill}", {"decision": "reject", "note": "x", "seen": look(visit, bill)})[0] == 303
+    assert 'class="start" open' not in visit("/")[2]
+    assert "Where your data is" in visit("/help")[2]
+
+
+def test_your_own_invoice_uses_your_countrys_numbers(door):
+    cookie = enter(door, country="EU")[1].split(";")[0]
+    assert "VAT" in door("/check", cookie=cookie)[2]
+    typed = OWN | {"order_price": ["4,00", ""], "price": ["4,50", ""], "total": "50,00"}
+    assert door("/check", typed, cookie)[0] == 303
+    conn = db.connect(site.DATABASE.with_name("web-EU.db"))
+    row = conn.execute("SELECT currency, total FROM invoices ORDER BY id DESC").fetchone()
+    assert tuple(row) == ("EUR", "50.00")
+    assert "not a number" in door("/check", typed | {"number": "9", "order": "PO-9", "total": "1.500"}, cookie)[2]

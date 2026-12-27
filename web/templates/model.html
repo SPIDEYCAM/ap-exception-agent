@@ -20,7 +20,7 @@
       <input type="radio" name="provider" id="{{ id }}" value="{{ id }}" required{% if chosen == id %} checked{% endif %}>
       <div>
         <label for="{{ id }}"><strong>{{ p.name }}</strong>{% if p.free %}, has a free tier{% else %}, paid only{% endif %}</label>
-        <p class="small">{{ p.model }}, at most about ${{ "%.3f"|format(p.cost) }} a question on a paid plan. {{ p.data }}
+        <p class="small">{{ p.model }}, at most about US${{ "%.3f"|format(p.cost) }} a question on a paid plan. {{ p.data }}
         <a href="{{ p["keys"] }}" target="_blank" rel="noreferrer">Get a key</a></p>
       </div>
     </div>

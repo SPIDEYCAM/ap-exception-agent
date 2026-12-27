@@ -5,7 +5,7 @@ import io
 import re
 from decimal import ROUND_HALF_UP, Decimal
 
-from desk import db, rules
+from desk import country, db, rules
 
 ROWS = 2000
 # Columns each file must have. Those after "|" may be missing or empty.
@@ -18,17 +18,16 @@ COLUMNS = {
 NUMBERS = {"shipping", "quantity", "price", "total", "tax"}
 
 
-def number(value, label):
-    """Plain digits, or commas grouping thousands: guessing at 4,50 could make it 450."""
+def number(value, label, place):
+    """A typed number, written as in that country. Anything unclear is refused, never guessed."""
     value = value.strip()
     if not value:
         raise ValueError(f"Fill in {label}. Use 0 if there is none.")
     try:
-        if not re.fullmatch(r"\$?((\d+|[1-9]\d{0,2}(,\d{3})+)(\.\d+)?|\.\d+)", value, re.ASCII):
-            raise ValueError
-        return db.amount(value.removeprefix("$").replace(",", ""))
+        return db.amount(place.number(value))
     except ValueError:
-        raise ValueError(f"{label}: “{value}” is not a number we can use. Write it like 1,234.50.") from None
+        raise ValueError(f"{label}: “{value}” is not a number we can use. Write it like "
+                         f"{'1234,50 or 1234.50' if place.code == 'EU' else '1,234.50'}.") from None
 
 
 def vendor(conn, name):
@@ -37,7 +36,7 @@ def vendor(conn, name):
                  if db.tidy(row["name"]) == db.tidy(name)), None)
 
 
-def _table(kind, text):
+def _table(kind, text, place):
     """[(row number, {column: value})], without empty rows."""
     text = text.removeprefix("\ufeff")
     if not text.strip():
@@ -67,7 +66,7 @@ def _table(kind, text):
         if any(cell.strip() for name, cell in zip(names, row, strict=True) if not name):
             raise ValueError(f"Row {at}: it has a value in a column with no name.")
         # Files split by semicolons or tabs can come from places where 1,500 and 1.500 can each mean two things.
-        if split != "," and any(name in NUMBERS and ("," in cell or re.search(r"\.\d{3}\s*$", cell))
+        if split != "," and place.code != "EU" and any(name in NUMBERS and ("," in cell or re.search(r"\.\d{3}\s*$", cell))
                                 for name, cell in zip(names, row, strict=True)):
             raise ValueError(f"Row {at}: write numbers without a thousands sign, like 1500 or 1500.00.")
         found.append((at, {name: cell.strip() for name, cell in zip(names, row, strict=True)}))
@@ -87,13 +86,13 @@ def load(conn, kind, text, who, new=False):
     if kind not in COLUMNS:
         raise ValueError("Choose what the file holds.")
     needed = COLUMNS[kind].partition("|")[0].split()
-    state = {}
-    for at, row in _table(kind, text):
+    state, place = {}, country.of(conn)
+    for at, row in _table(kind, text, place):
         try:
             for name in needed:
                 if not row[name] and (kind, name) != ("invoices", "order"):  # P6 is for that
                     raise ValueError(f"{name} is empty.")
-            {"orders": _order, "receipts": _receipt, "invoices": _invoice}[kind](conn, row, state, new)
+            {"orders": _order, "receipts": _receipt, "invoices": _invoice}[kind](conn, row, state, new, place)
         except ValueError as problem:
             raise ValueError(f"Row {at}: {problem}") from None
     if kind == "invoices":
@@ -110,8 +109,8 @@ def _day(value):
         raise ValueError(f"“{value}” is not a date we can use. Write it like 2026-12-31.") from None
 
 
-def _order(conn, row, orders, new):
-    key, shipping = db.normal(row["order"]), number(row["shipping"], "shipping")
+def _order(conn, row, orders, new, place):
+    key, shipping = db.normal(row["order"]), number(row["shipping"], "shipping", place)
     supplier = vendor(conn, row["supplier"])
     if key not in orders:
         if conn.execute("SELECT 1 FROM purchase_orders WHERE number_key = ?", (key,)).fetchone():
@@ -133,17 +132,17 @@ def _order(conn, row, orders, new):
         raise ValueError(f"{row['item']} is on this order twice.")
     order["items"].add(db.tidy(row["item"]))
     db.insert(conn, "po_lines", po_number=order["number"], item=row["item"], unit=row["unit"],
-              qty=number(row["quantity"], "quantity"), unit_price=number(row["price"], "price"))
+              qty=number(row["quantity"], "quantity", place), unit_price=number(row["price"], "price", place))
 
 
-def _receipt(conn, row, seen, _):
+def _receipt(conn, row, seen, _, place):
     order = rules.find_order(conn, row["order"])
     if order is None:
         raise ValueError(f"There is no order {row['order']}. Bring in the orders first.")
     line = rules._find_line(conn, order, row["item"])
     if line is None:
         raise ValueError(f"{row['item']} is not on order {order['number']}.")
-    qty, date = number(row["quantity"], "quantity"), _day(row["date"])
+    qty, date = number(row["quantity"], "quantity", place), _day(row["date"])
     # Counting one delivery twice would let twice as much be paid.
     for same in conn.execute("SELECT qty FROM receipts WHERE po_number = ? AND item = ? AND date = ?",
                              (order["number"], line["item"], date)):
@@ -154,19 +153,19 @@ def _receipt(conn, row, seen, _):
                                 qty=qty, date=date)
 
 
-def _invoice(conn, row, state, _):
+def _invoice(conn, row, state, _, place):
     """Collects lines. Rows next to each other with the same supplier and number are one invoice."""
     supplier = vendor(conn, row["supplier"])
     if supplier is None:  # an invoice must not be able to create the supplier it is from
         raise ValueError(f"There is no supplier {row['supplier']}. Bring in their orders first.")
     head = {"vendor_id": supplier, "number": row["invoice"], "po_number": row["order"] or None,
-            "kind": row.get("kind") or "invoice", "currency": (row.get("currency") or "USD").upper(),
-            "date": _day(row["date"]), "tax": number(row.get("tax") or "0", "tax"),
-            "shipping": number(row.get("shipping") or "0", "shipping"),
-            "total": number(row["total"], "total"), "bank_account": row.get("bank_account") or None}
+            "kind": row.get("kind") or "invoice", "currency": (row.get("currency") or place.currency).upper(),
+            "date": _day(row["date"]), "tax": number(row.get("tax") or "0", "tax", place),
+            "shipping": number(row.get("shipping") or "0", "shipping", place),
+            "total": number(row["total"], "total", place), "bank_account": row.get("bank_account") or None}
     if head["kind"] not in ("invoice", "credit_note"):
         raise ValueError("kind must be invoice or credit_note.")
-    qty, price = number(row["quantity"], "quantity"), number(row["price"], "price")
+    qty, price = number(row["quantity"], "quantity", place), number(row["price"], "price", place)
     line = {"item": row["item"], "unit": row["unit"], "qty": qty, "unit_price": price,
             "amount": (qty * price).quantize(Decimal("0.01"), ROUND_HALF_UP)}
     found = state.setdefault("all", [])

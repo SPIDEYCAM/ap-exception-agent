@@ -31,6 +31,18 @@ h1 { font-size: clamp(34px, 5.4vw, 60px); line-height: 1.02; font-weight: 600; l
 .lead p { max-width: 56ch; margin-top: 16px; font-size: 18px; }
 .lead .key { max-width: none; margin-bottom: 0; font-size: 14px; }
 
+.steps { counter-reset: step; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 32px; margin: 0 0 24px; }
+.steps li { counter-increment: step; padding-top: 8px; border-top: 2px solid var(--ink); font-size: 15px; }
+.steps b { display: block; font: 600 18px var(--form); }
+.steps b::before { content: counter(step) ". "; }
+.start { margin: 24px 0 0; padding: 20px 24px; background: var(--white); }
+.start summary { cursor: pointer; font-size: 20px; font-weight: 600; }
+.start p { max-width: 66ch; margin: 12px 0 20px; }
+.start p:last-child { margin-bottom: 0; }
+.go { display: inline-block; margin-right: 20px; padding: 11px 18px; background: var(--ink); color: var(--white); font: 17px var(--form); text-decoration: none; }
+.go:hover { background: #10153f; }
+.help { max-width: 70ch; } .help h2 { margin-top: 32px; font-size: 24px; } .help p, .help ul { margin-top: 10px; } .help li { margin-top: 8px; }
+
 /* queue */
 .group { display: grid; grid-template-columns: 250px 1fr; gap: 0 32px; padding: 10px 0 26px; border-top: 2px solid var(--ink); }
 .group h2 { padding-top: 8px; }
@@ -160,6 +172,7 @@ table + button + .fields { margin-top: 24px; }
 main > .error { margin-bottom: 20px; font-size: 18px; }
 
 @media (max-width: 860px) {
+  .steps { grid-template-columns: 1fr; }
   .group, .desk, .head { grid-template-columns: 1fr; }
   .group h2 { margin-bottom: 6px; }
   .past ul { margin-left: 0; }

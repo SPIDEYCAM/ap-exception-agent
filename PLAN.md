@@ -59,6 +59,7 @@ Each task has a proof: a command and what it must show. The criteria for "finish
 - Built: a button that asks the investigator, then the recommendation with quotes to confirm. Code-checked facts come first, and AI text is marked unverified. Still to do: show the steps live.
 - Built: import of orders, deliveries and invoices from CSV. Still to do: text PDFs. Show the raw text beside the fields, and send unreadable numbers to a person. Limit file size and type.
 - Built: second approver at $5,000. Still to do: recording the real order when the number was missing or wrong.
+- Built: books for four countries, with one currency each, and a first-steps guide and help page for new people. Still to do: score the model on examples that are not American.
 - Built: sign-in, so nobody can approve under someone else's name.
 - Built: crash recovery, backup and restore, and history export.
 - Proof: `uv run pytest -q`, plus a person using it on 10 cases and trying to trick it.

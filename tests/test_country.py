@@ -1,0 +1,131 @@
+"""The same desk in the US, Europe, India and New Zealand."""
+
+from decimal import Decimal
+
+import pytest
+
+from desk import country, db, demo, evidence, guard, load, rules
+from desk.decide import decide
+from evals import cases
+from tests.conftest import Shop
+
+US, EU, IN, NZ = (country.COUNTRIES[c] for c in ("US", "EU", "IN", "NZ"))
+
+
+def shop_in(place, **invoice):
+    shop = Shop()
+    country.choose(shop.conn, place.code)
+    return shop, shop.invoice(**{"currency": place.currency} | invoice)
+
+
+@pytest.mark.parametrize("place, text, value", [
+    (US, "$1,234.50", "1234.50"), (US, "1,23,456", None), (US, "4,50", None), (US, "€5", None),
+    (IN, "₹1,23,456.50", "123456.50"), (IN, "Rs. 12,34,567", "1234567"), (IN, "123,456", "123456"),
+    (IN, "1,2,345", None), (IN, "$5", None),
+    (NZ, "NZ$1,234.50", "1234.50"), (NZ, "$5", "5"),
+    (EU, "€1.234,50", "1234.50"), (EU, "1,234.50", "1234.50"), (EU, "1234,5", "1234.5"),
+    (EU, "12,50", "12.50"), (EU, "0,125", "0.125"), (EU, "1.234.567", "1234567"),
+    (EU, "1.234", None), (EU, "1,500", None), (EU, "1.23.4", None), (EU, "1.234,567,8", None)])
+def test_typed_numbers(place, text, value):
+    if value is None:
+        with pytest.raises(ValueError, match="price"):
+            load.number(text, "price", place)
+    else:
+        assert load.number(text, "price", place) == Decimal(value)
+
+
+@pytest.mark.parametrize("place, text, found", [
+    (US, "now $12 or 13.50, not PO-11.00", {"12", "13.50"}),
+    (IN, "now ₹1,23,456.50, Rs. 40 or INR 7", {"123456.50", "40", "7"}),
+    (EU, "now €1.234,50 or 12,75 or 9 € or EUR 7, on 31.12.2026", {"1234.50", "12.75", "9", "7"}),
+    (EU, "€1.234 each", {"1234"}), (NZ, "NZ$12 or $13", {"12", "13"})])
+def test_amounts_in_a_file(place, text, found):
+    assert place.amounts(text) == {Decimal(x) for x in found}
+
+
+@pytest.mark.parametrize("place, value, shown", [
+    (US, "1234567.5", "$1,234,567.50"), (IN, "1234567.5", "₹12,34,567.50"), (IN, "99999", "₹99,999.00"),
+    (IN, "100000", "₹1,00,000.00"), (IN, "123456789", "₹12,34,56,789.00"),
+    (EU, "1234.125", "€1,234.125"), (NZ, "5", "NZ$5.00")])
+def test_amounts_as_shown(place, value, shown):
+    assert place.show(value) == shown
+    if place is not EU:  # what a page shows can be typed back in
+        assert place.number(shown) == place.show(value).removeprefix(place.sign).replace(",", "")
+
+
+@pytest.mark.parametrize("place", [US, EU, IN, NZ])
+def test_each_country_has_its_own_currency_tax_and_limits(place):
+    usual = {"US": "80", "EU": "270", "IN": "400", "NZ": "150"}[place.code]
+    lines = [("widget", "100", "10.00")]
+    for tax, rules_fired in ((usual, set()), (str(1000 * place.tax_cap + 1), {"P18"})):
+        shop, bill = shop_in(place, lines=lines, tax=tax)
+        assert shop.fired(bill) == rules_fired
+    other = "EUR" if place is not EU else "USD"
+    shop, bill = shop_in(place, currency=other)
+    assert "P5" in shop.fired(bill)
+
+
+def test_an_indian_total_may_be_rounded_to_the_rupee_and_no_further():
+    for total, fired in (("119", set()), ("118.50", set()), ("119.60", {"P4"})):
+        shop, bill = shop_in(IN, tax="19", total=str(Decimal(total)))
+        assert shop.fired(bill) == fired, total
+    shop, bill = shop_in(US, total="100.50")
+    assert "P4" in shop.fired(bill)
+
+
+@pytest.mark.parametrize("place", [US, EU, IN, NZ])
+def test_the_second_approver_limit_is_the_countrys(place):
+    for total, saved in ((place.second - 1, "approve"), (place.second, "escalate")):
+        shop, bill = shop_in(place, total=str(total))
+        shop.conn.commit()
+        decide(shop.conn, bill, "approve", "bo", "ok", rules.check(shop.conn, bill))
+        assert shop.conn.execute("SELECT decision FROM decisions").fetchone()[0] == saved
+
+
+def books(place):
+    conn = db.connect(":memory:")
+    for case in cases.all_cases():
+        cases.load(conn, case)
+    demo.fill(conn)
+    if place is not US:
+        country.localise(conn, place)
+    return conn
+
+
+@pytest.mark.parametrize("place", [EU, IN, NZ])
+def test_the_examples_teach_the_same_thing_everywhere(place):
+    here, there = books(US), books(place)
+    for (bill,) in here.execute("SELECT id FROM invoices"):
+        was, now = rules.check(here, bill), rules.check(there, bill)
+        assert (was.outcome, {f.rule for f in was.findings}) == (now.outcome, {f.rule for f in now.findings})
+        said = evidence.facts(there, bill)
+        assert place.sign in said and "$" not in said.replace(place.sign, "")
+    bodies = "".join(r[0] for r in there.execute("SELECT body FROM documents"))
+    assert "$" not in bodies.replace(place.sign, "")
+
+
+@pytest.mark.parametrize("place, agreed", [(EU, "€12,00"), (IN, "Rs. 12"), (NZ, "$12.00")])
+def test_an_agreed_price_is_found_as_it_is_written_there(place, agreed):
+    shop, bill = shop_in(place, lines=[("widget", "10", "12.00")])
+    text = f"The agreed price of the widget is now {agreed} each"
+    file = shop.add("documents", vendor_id=shop.vendor, channel="contract", sender="us",
+                    date="2026-01-02", subject="Prices", body=text)
+    answer = {"action": "approve", "missing": None, "order": None, "accepted": [], "quotes": [(file, text)]}
+    problems, claims = guard.review(shop.conn, bill, answer, evidence.files(shop.conn, bill))
+    assert problems == [] and f"agreed to {place.sign}12" in claims[0]["says"]
+    dearer = shop.add("documents", vendor_id=shop.vendor, channel="internal_email", sender="us",
+                      date="2026-01-03", subject="Widget", body=text.replace("12", "13"))
+    assert guard.review(shop.conn, bill, answer, evidence.files(shop.conn, bill))[0] and dearer
+
+
+def test_an_import_uses_the_countrys_numbers_and_currency():
+    conn = db.connect(":memory:")
+    country.choose(conn, "EU")
+    orders = "supplier;order;shipping;item;unit;quantity;price\nAcme;P-1;0;Pump;each;2;1.234,50\n"
+    load.load(conn, "orders", orders, "ann", new=True)
+    assert conn.execute("SELECT unit_price FROM po_lines").fetchone()[0] == "1234.50"
+    bills = "supplier;invoice;order;date;item;unit;quantity;price;total\nAcme;1;P-1;2026-01-05;Pump;each;2;1.234,50;2.469,00\n"
+    load.load(conn, "invoices", bills, "ann")
+    assert conn.execute("SELECT currency FROM invoices").fetchone()[0] == "EUR"
+    with pytest.raises(ValueError, match="Row 2"):
+        load.load(conn, "orders", orders.replace("P-1", "P-2").replace("1.234,50", "1.234"), "ann")

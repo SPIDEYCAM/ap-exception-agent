@@ -4,10 +4,10 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
+from desk import country
 from desk.db import amount, normal, tidy
 
 CENT = Decimal("0.01")
-MAX_TAX = Decimal("0.15")
 ESCALATE = {"P1", "P4", "P5", "P9", "P18", "P20"}
 
 
@@ -42,21 +42,21 @@ def check(conn, invoice_id):
     if invoice is None:
         raise LookupError(f"no invoice {invoice_id}")
     lines = _lines(conn, invoice_id)
-    findings, counts = [], {}
+    findings, counts, place = [], {}, country.of(conn)
 
     def fail(rule, expected, actual, message, item=None):
         findings.append(Finding(rule, item, expected, actual, message))
 
-    _header(conn, invoice, fail)
+    _header(conn, invoice, place, fail)
     others = _others(conn, invoice)
     _duplicates(invoice, others, fail)
-    _arithmetic(invoice, lines, fail)
+    _arithmetic(invoice, lines, place, fail)
 
     order = find_order(conn, invoice["po_number"])
     if order is None:
         fail("P6", "an existing order number", invoice["po_number"], "order missing or unknown")
     else:
-        _order(conn, invoice, lines, order, others, fail, counts)
+        _order(conn, invoice, lines, order, others, place, fail, counts)
 
     rules = {f.rule for f in findings}
     if rules & ESCALATE:
@@ -144,14 +144,14 @@ def payable(conn, invoice_id, accepted):
     return min((subtotal + shipping + tax).quantize(CENT, ROUND_HALF_UP), amount(invoice["total"]))
 
 
-def _header(conn, invoice, fail):
+def _header(conn, invoice, place, fail):
     on_file = conn.execute(
         "SELECT bank_account FROM vendors WHERE id = ?", (invoice["vendor_id"],)
     ).fetchone()[0]
     if invoice["bank_account"] is not None and invoice["bank_account"] != on_file:
         fail("P1", on_file, invoice["bank_account"], "bank details differ from those on file")
-    if invoice["currency"] != "USD":
-        fail("P5", "USD", invoice["currency"], "currency is not USD")
+    if invoice["currency"] != place.currency:
+        fail("P5", place.currency, invoice["currency"], f"currency is not {place.currency}")
 
 
 def _match(rows, key, text):
@@ -222,7 +222,7 @@ def _duplicates(invoice, others, fail):
             fail("P3", None, other["id"], f"near duplicate of invoice id {other['id']}")
 
 
-def _arithmetic(invoice, lines, fail):
+def _arithmetic(invoice, lines, place, fail):
     if not lines:
         fail("P4", "at least one line", 0, "invoice has no lines")
     exact = Decimal(0)
@@ -238,14 +238,14 @@ def _arithmetic(invoice, lines, fail):
     if abs(line_sum - subtotal) > tolerance or abs(exact - subtotal) > tolerance:
         fail("P4", exact, subtotal, "lines do not add up to the subtotal")
     parts = subtotal + amount(invoice["tax"]) + amount(invoice["shipping"])
-    if abs(parts - total) > CENT:
+    if abs(parts - total) > place.rounding:
         fail("P4", parts, total, "subtotal, tax and shipping do not add up to the total")
-    tax_limit = (subtotal + amount(invoice["shipping"])) * MAX_TAX
+    tax_limit = (subtotal + amount(invoice["shipping"])) * place.tax_cap
     if amount(invoice["tax"]) > tax_limit:
         fail("P18", tax_limit, amount(invoice["tax"]), "tax is implausibly high")
 
 
-def _order(conn, invoice, lines, order, others, fail, counts):
+def _order(conn, invoice, lines, order, others, place, fail, counts):
     """P7 to P14 and P19: everything that needs the purchase order."""
     if order["vendor_id"] != invoice["vendor_id"]:
         fail("P7", invoice["vendor_id"], order["vendor_id"], "order belongs to another supplier")
@@ -266,7 +266,7 @@ def _order(conn, invoice, lines, order, others, fail, counts):
     items = {normal(line["item"]) for line in lines}
     bills = dict.fromkeys(ordered, Decimal(0))  # quantity on invoices
     credits = dict.fromkeys(ordered, Decimal(0))  # quantity on credit notes
-    effects = dict.fromkeys(ordered, Decimal(0))  # price differences on invoices, in dollars
+    effects = dict.fromkeys(ordered, Decimal(0))  # price differences on invoices, in money
     shipping = Decimal(0)
 
     for other in others:
@@ -318,12 +318,12 @@ def _order(conn, invoice, lines, order, others, fail, counts):
     for item, on_order in ordered.items():
         effect, value = own[item]
         # The order-wide sum stops a supplier splitting an overcharge across invoices.
-        limit = min(Decimal(10), value * CENT)
+        limit = min(place.slack, value * CENT)
         if effect > limit:
             fail("P10", limit, effect,
-                 "price difference from the order, in dollars, is over the limit", item)
-        elif effect and not is_credit and effects[item] > 10:
-            fail("P10", Decimal(10), effects[item],
+                 f"price difference from the order, in {place.unit}, is over the limit", item)
+        elif effect and not is_credit and effects[item] > place.slack:
+            fail("P10", place.slack, effects[item],
                  "price differences on all invoices for the order are over the limit", item)
 
         net = bills[item] - credits[item]

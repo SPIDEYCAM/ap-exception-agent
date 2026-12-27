@@ -11,7 +11,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="name" href="/">AP Exception Desk</a>
-  {% if request.state.who %}<nav><a href="/check">Check your own invoice</a> <a href="/model">AI model</a> <a href="/people">{{ request.state.who }}</a>
+  {% if request.state.who %}<nav><a href="/">Invoices</a> <a href="/check">Add an invoice</a> <a href="/help">Help</a> <a href="/model">AI model</a> <a href="/people">{{ request.state.who }}</a>
   <form method="post" action="/sign-out"><button class="link">Sign out</button></form></nav>{% endif %}
 </header>
 <main id="main">{% block main %}{% endblock %}</main>

@@ -6,6 +6,14 @@
 </svg>{% else %}No files{% endif %}
 {% endmacro %}
 {% block main %}
+{% if example %}
+<details class="start"{% if not mine %} open{% endif %}>
+  <summary>New here? Start with this</summary>
+  <p>Suppliers send bills. Some do not match what you ordered or what arrived. This page lists them, so nobody pays a wrong one.</p>
+  <ol class="steps"><li><b>Open a bill.</b> The page says what is wrong with it.</li><li><b>Find out why.</b> An AI can read the emails and contracts for you.</li><li><b>Decide.</b> You approve or reject. The AI never does.</li></ol>
+  <p><a class="go" href="/invoice/{{ example.id }}">Try the first example</a> <a href="/help">How it works, and where your data is</a></p>
+</details>
+{% endif %}
 <section class="lead">
   <h1>{{ stopped }} {{ "bill" if stopped == 1 else "bills" }} we shouldn’t pay yet.</h1>
   <p>Each one disagrees with what was ordered or what arrived. Open it, read the files, and decide.

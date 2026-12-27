@@ -8,6 +8,7 @@ import secrets
 import sqlite3
 import threading
 import time
+from contextlib import closing
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from functools import partial
@@ -26,8 +27,8 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 from starlette.templating import Jinja2Templates
 
-from desk import advice, agent, db, demo, guard, load, model, people, rules
-from desk.decide import SECOND_APPROVER, decide, first_approval
+from desk import advice, agent, country, db, demo, guard, load, model, people, rules
+from desk.decide import decide, first_approval, large
 from evals import cases
 
 HERE = Path(__file__).parent
@@ -40,7 +41,7 @@ WHY = {
     "P1": ("Bank details changed", "The bank details are not the ones we have on file."),
     "P2": ("Sent twice", "This exact invoice is already here."),
     "P20": ("Sent twice", "Almost the same number and the same total as another invoice."),
-    "P5": ("Does not add up", "It is not in US dollars."),
+    "P5": ("Does not add up", "It is in another currency."),
     "P4": ("Does not add up", "The amounts on the invoice do not add up."),
     "P18": ("Does not add up", "The tax is higher than any normal rate."),
     "P9": ("Does not add up", "It is billed in a different unit from the order."),
@@ -60,14 +61,9 @@ CHANNELS = {"contract": "Signed contract", "internal_email": "Our own staff",
             "warehouse_note": "Our warehouse", "supplier_email": "The supplier"}
 
 
-def money(value):
-    """Two decimals, or more if the price really has them."""
-    value = Decimal(value)
-    return f"{value:,.{max(2, -value.normalize().as_tuple().exponent)}f}"
-
-
-def cash(value, currency="USD"):
-    return f"${money(value)}" if currency == "USD" else f"{currency} {money(value)}"
+def cash(value, currency):
+    known = next((c for c in country.COUNTRIES.values() if c.currency == currency), None)
+    return known.show(value) if known else f"{currency} {country.COUNTRIES['US'].show(value)[1:]}"
 
 
 def count(value):
@@ -118,9 +114,27 @@ templates.env.filters |= {"cash": cash, "count": count, "day": day}
 templates.env.globals |= {"CHANNELS": CHANNELS}
 
 
-def open_database():
+def open_people():
+    """Who may sign in, and the country in use. Kept apart from the books, which are per country."""
     DATABASE.parent.mkdir(exist_ok=True)
-    conn = db.connect(DATABASE)
+    conn = db.connect(DATABASE.with_name("people.db"))
+    if DATABASE.exists() and not people.everyone(conn):  # accounts used to be in the books
+        with closing(db.connect(DATABASE)) as old, conn:
+            rows = [tuple(r) for r in old.execute("SELECT id, name, name_key, password FROM users")]
+            conn.executemany("INSERT OR IGNORE INTO users VALUES (?, ?, ?, ?)", rows)
+    return conn
+
+
+def here():
+    """The country in use."""
+    with closing(open_people()) as conn:
+        return country.of(conn)
+
+
+def open_database():
+    """The books of the country in use, with examples in them the first time."""
+    place = here()
+    conn = db.connect(DATABASE if place.code == "US" else DATABASE.with_name(f"web-{place.code}.db"))
     empty = "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM invoices)"
     if conn.execute(empty).fetchone():  # so that reading a page never waits for someone's save
         with conn:
@@ -129,6 +143,8 @@ def open_database():
                 for case in cases.all_cases():
                     cases.load(conn, case)  # the label is never loaded, so it cannot be shown
                 demo.fill(conn)
+                if place.code != "US":
+                    country.localise(conn, place)
     return conn
 
 
@@ -172,6 +188,7 @@ def reasons(result):
     return [why for rule, why in WHY.items() if rule in fired] or [CLEAN]
 
 
+EXAMPLE = "RC-8817"  # the one a new person is shown first: a short delivery that the files settle
 INVOICES = """
     SELECT i.*, v.name AS vendor, d.decision AS final,
         (SELECT group_concat(channel) FROM (SELECT channel FROM documents f
@@ -191,13 +208,16 @@ def queue(request):
                 decided.append(row)
             else:
                 waiting.setdefault(reasons(rules.check(conn, row["id"]))[0][0], []).append(row)
+        mine = conn.execute("SELECT 1 FROM decisions WHERE decided_by = ?", (request.state.who,)).fetchone()
     finally:
         conn.close()
     order = list(dict.fromkeys([name for name, _ in WHY.values()] + [CLEAN[0]]))
     groups = [(name, waiting[name]) for name in order if name in waiting]
     stopped = sum(len(rows) for name, rows in groups if name != CLEAN[0])
+    example = next((row for _, rows in groups for row in rows if row["number"] == EXAMPLE), None)
     return templates.TemplateResponse(request, "queue.html", {
-        "groups": groups, "decided": decided, "stopped": stopped})
+        "groups": groups, "decided": decided, "stopped": stopped,
+        "example": example, "mine": mine})
 
 
 def comparison(conn, invoice, result):
@@ -261,7 +281,7 @@ def load_case(conn, invoice_id):
     return {"invoice": invoice, "result": result, "order": order, "lines": lines,
             "documents": documents, "history": history, "advised": advised,
             "first": first_approval(conn, invoice_id),
-            "large": db.amount(invoice["total"]) >= SECOND_APPROVER,
+            "large": large(conn, invoice), "place": country.of(conn),
             "advice": advice_view(advised, invoice, documents),
             "why": list(dict.fromkeys(sentence for _, sentence in reasons(result))),
             "seen": hashlib.sha256(repr(shown).encode()).hexdigest()}
@@ -415,6 +435,7 @@ def save_own(conn, form, who):
             raise ValueError(f"Fill in {label}.")
         return value
 
+    place = country.of(conn)
     supplier, order = need("supplier", "the supplier"), need("order", "the order number")
     lines = [[str(v).strip() for v in row] for row in zip(*(form.getlist(name) for name in (
         "item", "ordered", "order_price", "arrived", "billed", "price")), strict=True)]
@@ -433,26 +454,26 @@ def save_own(conn, form, who):
     vendor = load.vendor(conn, supplier) or db.insert(conn, "vendors", name=supplier)
     day = need("date", "the invoice date")
     db.insert(conn, "purchase_orders", number=order, vendor_id=vendor,
-              shipping=load.number(form.get("order_shipping") or "0", "Shipping agreed"))
+              shipping=load.number(form.get("order_shipping") or "0", "Shipping agreed", place))
     rows, subtotal = [], Decimal(0)
     for item, ordered, order_price, arrived, billed, price in lines:
         db.insert(conn, "po_lines", po_number=order, item=item, unit="each",
-                  qty=load.number(ordered, f"{item}, ordered"),
-                  unit_price=load.number(order_price, f"{item}, order price"))
-        if load.number(arrived, f"{item}, arrived"):
+                  qty=load.number(ordered, f"{item}, ordered", place),
+                  unit_price=load.number(order_price, f"{item}, order price", place))
+        if load.number(arrived, f"{item}, arrived", place):
             db.insert(conn, "receipts", po_number=order, item=item,
-                      qty=load.number(arrived, item), date=day)
-        qty, each = load.number(billed, f"{item}, billed"), load.number(price, f"{item}, billed price")
+                      qty=load.number(arrived, item, place), date=day)
+        qty, each = load.number(billed, f"{item}, billed", place), load.number(price, f"{item}, billed price", place)
         amount = (qty * each).quantize(Decimal("0.01"), ROUND_HALF_UP)
         subtotal += amount
         rows.append({"item": item, "unit": "each", "qty": qty, "unit_price": each,
                      "amount": amount})
     invoice_id = db.insert(
         conn, "invoices", vendor_id=vendor, number=need("number", "the invoice number"),
-        po_number=order, kind="invoice", currency="USD", date=day, subtotal=subtotal,
-        tax=load.number(form.get("tax") or "0", "Tax"),
-        shipping=load.number(form.get("shipping") or "0", "Shipping billed"),
-        total=load.number(need("total", "the total on the invoice"), "Total"),
+        po_number=order, kind="invoice", currency=place.currency, date=day, subtotal=subtotal,
+        tax=load.number(form.get("tax") or "0", "Tax", place),
+        shipping=load.number(form.get("shipping") or "0", "Shipping billed", place),
+        total=load.number(need("total", "the total on the invoice"), "Total", place),
         uploaded_by=who)
     for row in rows:
         db.insert(conn, "invoice_lines", invoice_id=invoice_id, **row)
@@ -468,7 +489,7 @@ def save_own(conn, form, who):
 
 async def own(request):
     if request.method == "GET":
-        return templates.TemplateResponse(request, "own.html", {"typed": None})
+        return templates.TemplateResponse(request, "own.html", {"typed": None, "place": await run_in_threadpool(here)})
     return await run_in_threadpool(add_own, request, await request.form())
 
 
@@ -480,7 +501,7 @@ def add_own(request, form):
             invoice_id = save_own(conn, form, request.state.who)
     except ValueError as problem:
         return templates.TemplateResponse(request, "own.html", {
-            "typed": form, "error": str(problem)}, status_code=400)
+            "typed": form, "place": country.of(conn), "error": str(problem)}, status_code=400)
     finally:
         conn.close()
     return RedirectResponse(f"/invoice/{invoice_id}", 303)
@@ -493,6 +514,10 @@ WHATS = {label.lower() for label in KINDS.values()}
 async def bring_in(request):
     form = await request.form() if request.method == "POST" else None
     return await run_in_threadpool(show_import, request, form)
+
+
+def show_help(request):
+    return templates.TemplateResponse(request, "help.html", {"place": here()})
 
 
 def show_import(request, form):
@@ -572,7 +597,7 @@ async def sign_in(request):
 
 def show_sign_in(request, form):
     """Sign in, or make the first account when there is none."""
-    conn, error = open_database(), None
+    conn, error = open_people(), None
     try:
         first = not people.everyone(conn)
         if form is not None:
@@ -585,11 +610,13 @@ def show_sign_in(request, form):
                     if people.everyone(conn):
                         raise ValueError("Someone else just made the first account. Ask them to add you.")
                     name = people.add(conn, name, password)
+                    country.choose(conn, form.get("country"))
                 return let_in(name, request)
             except ValueError as problem:
                 error = str(problem)
         return templates.TemplateResponse(request, "sign_in.html", {
-            "first": first, "error": error, "name": form and form.get("name", "")},
+            "first": first, "error": error, "name": form and form.get("name", ""),
+            "COUNTRIES": country.COUNTRIES, "chosen": form and form.get("country")},
             status_code=400 if error else 200)
     finally:
         conn.close()
@@ -617,8 +644,8 @@ async def team(request):
 
 
 def show_team(request, form):
-    """Everyone who can sign in. The first person adds others, and each changes their own password."""
-    conn, who, error = open_database(), request.state.who, None
+    """Everyone who can sign in. The first person adds others and picks the country."""
+    conn, who, error = open_people(), request.state.who, None
     try:
         names = people.everyone(conn)
         if form is not None:
@@ -630,6 +657,8 @@ def show_team(request, form):
                         people.change(conn, who, str(form.get("old", "")), str(form["new"]))
                     elif who != names[0]:
                         raise HTTPException(403)
+                    elif "country" in form:
+                        country.choose(conn, form["country"])
                     else:
                         people.add(conn, str(form.get("name", "")), str(form.get("password", "")))
                 if "new" in form:  # sign out this person's other browsers
@@ -640,7 +669,7 @@ def show_team(request, form):
             except ValueError as problem:
                 error = str(problem)
         return templates.TemplateResponse(request, "people.html", {
-            "names": names, "error": error}, status_code=400 if error else 200)
+            "names": names, "error": error, "COUNTRIES": country.COUNTRIES, "place": country.of(conn)}, status_code=400 if error else 200)
     finally:
         conn.close()
 
@@ -719,6 +748,7 @@ app = Starlette(
             Route("/sign-in", sign_in, methods=["GET", "POST"]),
             Route("/sign-out", sign_out, methods=["POST"]),
             Route("/import", bring_in, methods=["GET", "POST"]),
+            Route("/help", show_help),
             Route("/history.csv", history),
             Route("/people", team, methods=["GET", "POST"]),
             Route("/model", choose_model, methods=["GET", "POST"]),
