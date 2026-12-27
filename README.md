@@ -1,4 +1,4 @@
-# AP Exception Desk
+# Counterfoil
 
 Investigates supplier invoices that fail their checks, so a person can decide with the evidence in front of them. Nothing here can approve or pay an invoice by itself.
 

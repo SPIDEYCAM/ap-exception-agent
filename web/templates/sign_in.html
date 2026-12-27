@@ -1,15 +1,34 @@
 {% extends "base.html" %}
 {% block title %}Sign in{% endblock %}
+{% macro bar(label, many, kind, over=0) %}
+<div class="bar {{ kind }}"><span class="label">{{ label }}</span><svg aria-hidden="true"><rect width="{{ many * 10 }}%" height="100%"/>{% if over %}<rect class="too" x="{{ many * 10 }}%" width="{{ over * 10 }}%" height="100%"/>{% endif %}</svg><span class="value"><b>{{ many + over }}</b></span></div>
+{% endmacro %}
 {% block main %}
-<section class="lead">
-  <h1>{{ "Create the first account." if first else "Sign in." }}</h1>
-  <p>{% if first %}Make up a name and a password. There is no email and nothing to confirm: the account exists only on this computer. Your name is saved with each decision.{% else %}Your name is saved with each decision you make.{% endif %}</p>
+<section class="hero door">
+  <div class="pitch">
+    <h1>Check the bill before you pay it.</h1>
+    <p>Counterfoil compares each supplier bill with what you ordered and what arrived. When they disagree, an AI looks through the emails and contracts for the reason, and you decide.</p>
+  </div>
+  <form method="post" action="/sign-in" class="sign card">
+    <h2>{{ "Create the first account" if first else "Sign in" }}</h2>
+    <p class="small">{% if first %}Make up a name and a password. There is no email and nothing to confirm: the account exists only on this computer. Your name is saved with each decision.{% else %}Your name is saved with each decision you make.{% endif %}</p>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <label>Name <input name="name" required autocomplete="username" maxlength="100" value="{{ name or '' }}"></label>
+    <label>Password{% if first %}, at least 10 characters{% endif %} <input type="password" name="password" required maxlength="200" autocomplete="{{ 'new-password' if first else 'current-password' }}"></label>
+    {% if first %}<label>Country <select name="country">{% for c in COUNTRIES.values() %}<option value="{{ c.code }}"{% if chosen == c.code %} selected{% endif %}>{{ c.name }}, {{ c.sign }} {{ c.currency }}</option>{% endfor %}</select></label>{% endif %}
+    <button>{{ "Create account" if first else "Sign in" }}</button>
+  </form>
+  <figure class="torn">
+    <div class="slip">
+      <p class="from">Example bill: paper cups, by the box</p>
+      {{ bar("Ordered", 10, "ordered") }}{{ bar("Arrived", 8, "arrived") }}{{ bar("Billed", 8, "billed", 2) }}
+    </div>
+    <figcaption class="stub"><b>Pay for 8, not 10.</b> The warehouse note says two boxes never came.</figcaption>
+  </figure>
 </section>
-{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-<form method="post" action="/sign-in" class="own sign">
-  <label>Name <input name="name" required autocomplete="username" maxlength="100" value="{{ name or '' }}"></label>
-  <label>Password{% if first %}, at least 10 characters{% endif %} <input type="password" name="password" required maxlength="200" autocomplete="{{ 'new-password' if first else 'current-password' }}"></label>
-  {% if first %}<label>Country <select name="country">{% for c in COUNTRIES.values() %}<option value="{{ c.code }}"{% if chosen == c.code %} selected{% endif %}>{{ c.name }}, {{ c.sign }} {{ c.currency }}</option>{% endfor %}</select></label>{% endif %}
-  <button>{{ "Create account" if first else "Sign in" }}</button>
-</form>
+<ul class="promises">
+  <li><b>A person makes every decision.</b> The AI can only suggest. It cannot approve, pay or email.</li>
+  <li><b>Suggestions come with proof.</b> Each quote is checked against the file it came from.</li>
+  <li><b>Your bills stay on this computer.</b> Nothing is sent out unless you add your own AI key.</li>
+</ul>
 {% endblock %}

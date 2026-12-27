@@ -6,6 +6,13 @@
 </svg>{% else %}No files{% endif %}
 {% endmacro %}
 {% block main %}
+<section class="hero split">
+  <div>
+    <h1>{{ stopped }} {{ "bill" if stopped == 1 else "bills" }} we shouldn’t pay yet.</h1>
+    <p>Each one disagrees with what was ordered or what arrived. Open it, read the files, and decide. The examples are invented.</p>
+  </div>
+  <p class="actions"><a class="go" href="/check">Add an invoice</a> <a href="/import">Import from a file</a></p>
+</section>
 {% if example %}
 <details class="start"{% if not mine %} open{% endif %}>
   <summary>New here? Start with this</summary>
@@ -14,13 +21,8 @@
   <p><a class="go" href="/invoice/{{ example.id }}">Try the first example</a> <a href="/help">How it works, and where your data is</a></p>
 </details>
 {% endif %}
-<section class="lead">
-  <h1>{{ stopped }} {{ "bill" if stopped == 1 else "bills" }} we shouldn’t pay yet.</h1>
-  <p>Each one disagrees with what was ordered or what arrived. Open it, read the files, and decide.
-  The examples are invented.</p>
-  <p class="key">Each slip is a file, coloured by who it came from.
-  {% for key, label in CHANNELS.items() %}<span class="{{ key }}">{{ label }}</span> {% endfor %}</p>
-</section>
+{% if groups %}<div class="lead"><p class="key">Each slip is a file, coloured by who it came from.
+{% for key, label in CHANNELS.items() %}<span class="{{ key }}">{{ label }}</span> {% endfor %}</p></div>{% endif %}
 {% for name, rows in groups %}
 <section class="group">
   <h2>{{ name }}&nbsp;<span class="n">{{ rows|length }}</span></h2>

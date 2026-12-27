@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}AI model{% endblock %}
 {% block main %}
-<section class="lead">
+<section class="hero">
   <h1>Which AI reads the files?</h1>
   {% if online %}
   <p>Now: <strong>{{ online.name }}</strong>, {{ online.model }}, with your key. Each time you ask, the invoice, its order and text from that supplier’s files go to {{ online.name }}.</p>

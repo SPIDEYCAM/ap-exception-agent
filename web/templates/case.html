@@ -11,9 +11,12 @@
 </div>
 {% endmacro %}
 {% block main %}
-{% if not invoice.final %}
-<ol class="steps"><li><b>See what is wrong.</b> It is in the white box.</li><li><b>Find out why.</b> <a href="#files">Read the files</a>{% if result.outcome == "investigate" %}, or <a href="#decide">let the AI read them</a> for you{% endif %}.</li><li><b>Decide.</b> <a href="#decide">Approve, reject or pass it on</a>. Nothing is paid.</li></ol>
-{% endif %}
+<section class="hero band">
+  <p><a href="/">All bills</a></p>
+  {% if not invoice.final %}
+  <ol class="steps"><li><b>See what is wrong.</b> It is in the white box.</li><li><b>Find out why.</b> <a href="#files">Read the files</a>{% if result.outcome == "investigate" %}, or <a href="#decide">let the AI read them</a> for you{% endif %}.</li><li><b>Decide.</b> <a href="#decide">Approve, reject or pass it on</a>. Nothing is paid.</li></ol>
+  {% endif %}
+</section>
 <section class="sheet">
   <div class="head">
     <div>

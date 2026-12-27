@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}AP Exception Desk{% endblock %}</title>
+<meta name="theme-color" content="#2036b8">
+<title>{% block title %}Bills to check{% endblock %} | Counterfoil</title>
 <link rel="icon" href="/static/icon.svg">
 <link rel="stylesheet" href="/static/desk.css">
 </head>
 <body>
+{% macro to(path, label) %}<a href="{{ path }}"{% if request.url.path == path %} aria-current="page"{% endif %}>{{ label }}</a>{% endmacro %}
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <a class="name" href="/">AP Exception Desk</a>
-  {% if request.state.who %}<nav><a href="/">Invoices</a> <a href="/check">Add an invoice</a> <a href="/help">Help</a> <a href="/model">AI model</a> <a href="/people">{{ request.state.who }}</a>
+  <a class="name" href="/"><img src="/static/icon.svg" alt="" width="36" height="36">Counterfoil</a>
+  {% if request.state.who %}<nav aria-label="Main">{{ to("/", "Bills") }} {{ to("/check", "Add an invoice") }} {{ to("/import", "Import") }} {{ to("/model", "AI model") }} {{ to("/help", "Help") }} {{ to("/people", request.state.who) }}
   <form method="post" action="/sign-out"><button class="link">Sign out</button></form></nav>{% endif %}
 </header>
 <main id="main">{% block main %}{% endblock %}</main>

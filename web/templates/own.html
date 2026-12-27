@@ -3,7 +3,7 @@
 {% macro val(name) %}{{ typed[name] if typed and name in typed else "" }}{% endmacro %}
 {% macro cell(name, i, label, kind="") %}<td data-label="{{ label }}"><input name="{{ name }}" aria-label="{{ label }}" {{ kind }} maxlength="200" value="{{ typed.getlist(name)[i] if typed and typed.getlist(name)|length > i else '' }}"></td>{% endmacro %}
 {% block main %}
-<section class="lead">
+<section class="hero">
   <h1>Add an invoice.</h1>
   <p>Copy it in, with what you ordered and what arrived. Amounts are in {{ place.unit }} ({{ place.sign }}). It is saved only on this computer. Have many? <a href="/import">Import a CSV file</a>.</p>
 </section>
