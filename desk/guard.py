@@ -247,16 +247,19 @@ def _price(place, invoice, line, price, files, ours, quotes, claim):
     # A later file may replace the agreement in words code cannot follow, so a person settles it.
     for n, row in files.items():
         text = row["subject"] + " " + row["body"]  # all of it, since we may reply below a quote
-        if (adds_tax and row["channel"] in AGREES and row["date"] >= proof[0]["date"] and names & _words(text)
-                and money.taxed(text)):
-            return "problem", f"{line['item']}: a later file of ours says {place.tax} is included"
+        if (adds_tax and row["channel"] in AGREES and money.taxed(text)
+                and (names & _words(text) or re.search(r"\b(?:prices|rates)\b", text, re.IGNORECASE))):
+            return "problem", f"{line['item']}: another file of ours says {place.tax} is included"
         if (row["channel"] in AGREES and n != proof[0]["id"] and row["date"] >= proof[0]["date"]
                 and names & _words(text) and place.amounts(text, unclear=True) - {price}):
             return "problem", f"{line['item']}: a later file of ours gives another amount"
     kind, written = _priced(place, price, *proof)
     # A plain $ may be someone else's, so the person sees how the file puts it.
     written = "" if kind == "sure" or place.code == "US" else f", written as “{written}”,"
-    return claim(*proof, f"we agreed to {place.sign}{price}{written} for {line['item']}, and it applied on {invoice['date']}")
+    # No word list finds every "includes GST", so the tick asks about it.
+    before = f", before {place.tax}, which this bill adds on top" if adds_tax else ""
+    return claim(*proof, f"we agreed to {place.sign}{price}{written} for {line['item']}{before}, "
+                         f"and it applied on {invoice['date']}")
 
 
 def _count(conn, invoice, item, qty, quotes, claim):

@@ -19,7 +19,7 @@ A bill in another currency always goes to a person (P5) and always needs two (P1
 
 **Which written price counts as proof.** Outside the United States, only one with the country's own mark beside it: NZ$12, $12 or 12 NZD in New Zealand, ₹12, Rs. 12 or 12 INR in India. A bare 12.00 goes to a person. A plain $ or Rs. counts only if nothing in that file prices in another currency, since other countries use those too. The sentence a person ticks shows the price as the file writes it. American books also accept a bare 12.00.
 
-**Prices with GST in them.** Outside the United States, if a bill adds tax and our agreement says tax is included, a person compares them: $12 including GST is not $12 plus GST. Order prices and billed prices must both be without tax, or both with it. Code cannot tell which an order uses.
+**Prices with GST in them.** Outside the United States, $12 including GST is not $12 plus GST. So when a bill adds tax and rests on a written price, the sentence the person ticks says that the price is before tax. They tick it only if that is true. If code itself sees that a file of ours says tax is included, it does not recommend paying. Code does not know every way to write that, so the tick is the check. Order prices and billed prices must both be without tax, or both with it. Code cannot tell which an order uses.
 
 Reading a PDF bill: the AI copies, code checks, a person compares. A line counts only if quantity times price is on its row, so a line with a discount is left empty. Known gaps: item names can be cut short, a line can be missed, and scans are not read.
 

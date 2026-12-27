@@ -312,6 +312,32 @@ def test_the_ways_people_write_that_gst_is_in_a_price(words, said):
     assert money.taxed(f"$12.00 each, {words}") is said
 
 
+@pytest.mark.parametrize("place", [IN, NZ, country.COUNTRIES["US"]])
+@pytest.mark.parametrize("tax", ["18", "0"])
+def test_when_a_bill_adds_gst_the_person_confirms_that_the_agreed_price_is_without_it(place, tax):
+    """Code cannot know every way to write it, so the tick itself asks."""
+    for words in ("each", "each, CGST + SGST included", "each with GST"):
+        shop, bill = shop_in(place, lines=[("widget", "10", "12.00")], tax=tax)
+        said = f"the agreed price of the widget is now {place.sign}12.00 {words}"
+        file = shop.add("documents", vendor_id=shop.vendor, channel="contract", sender="us", date="2026-01-02",
+                        subject="Prices", body=said)
+        answer = {"action": "approve", "missing": None, "order": None, "accepted": [], "quotes": [(file, said)]}
+        problems, claims = guard.review(shop.conn, bill, answer, evidence.files(shop.conn, bill))
+        asks = place.code != "US" and tax != "0"
+        assert problems or (f"before {place.tax}, which this bill adds on top" in claims[0]["says"]) is asks
+
+
+def test_our_older_terms_that_say_prices_include_gst_send_the_price_to_a_person():
+    shop, bill = shop_in(IN, lines=[("widget", "10", "12.00")], tax="18")
+    shop.add("documents", vendor_id=shop.vendor, channel="contract", sender="us", date="2025-12-01", subject="Terms",
+             body="All prices include GST.")
+    said = "the agreed price of the widget is now \u20b912.00 each"
+    file = shop.add("documents", vendor_id=shop.vendor, channel="internal_email", sender="us", date="2026-01-02",
+                    subject="Widget", body=said)
+    answer = {"action": "approve", "missing": None, "order": None, "accepted": [], "quotes": [(file, said)]}
+    assert "is included" in "".join(guard.review(shop.conn, bill, answer, evidence.files(shop.conn, bill))[0])
+
+
 def test_outside_the_us_a_bare_number_proves_nothing_and_the_person_sees_how_it_was_written():
     said = "the agreed price of the widget is now {} each"
     for place, bare, marked in ((NZ, "12.00", "NZ$12.00"), (IN, "12.00", "Rs. 12.00"), (EU, "12,00", "12,00 €")):
