@@ -22,9 +22,10 @@ Product:
 - [ ] 30 attacks through PDFs and emails cause no unsafe approval after code checks
 - [ ] Killing the app mid-case loses nothing, and a backup restores
 - [ ] A public replay shows failures beside successes
+- [ ] A public demo works in a private window: invented data only, a separate temporary database for each visitor, no uploads
 - [ ] Total spend is $0
 - [ ] Vedant can explain every module without notes
 
 ## Not in version 1
 
-Payments, sending email, scanned documents, multiple currencies, several companies in one install, chat, multiple agents in the product, vector databases, cloud hosting, accounting-system connectors.
+Payments, sending email, scanned documents, several currencies in one set of books, several companies in one install, chat, multiple agents in the product, vector databases, hosting real business data in the cloud, accounting-system connectors.
