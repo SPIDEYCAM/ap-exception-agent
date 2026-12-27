@@ -31,7 +31,8 @@ class Country:
 
     def number(self, text):
         """The digits of a typed number, or None if it is unclear."""
-        text = re.sub(rf"^(?:{self.signs})\s?", "", text.strip(), flags=re.IGNORECASE)
+        text = re.sub(rf"^(?:{self.signs})\s?|(?<=\d)\s?(?:{self.signs})$", "", text.strip(), count=1,
+                      flags=re.IGNORECASE)
         if not re.fullmatch(self.typed, text, re.ASCII):
             return None
         return money.plain(text) if self.code == "EU" else text.replace(",", "")

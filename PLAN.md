@@ -57,7 +57,7 @@ Each task has a proof: a command and what it must show. The criteria for "finish
 ## Step 5. Finish the app (Phase 5)
 - The website in `web/` is the app from now on. The older Streamlit screen is gone. Built so far: the list, the case page with its files, decisions, and typing in your own invoice.
 - Built: a button that asks the investigator, then the recommendation with quotes to confirm. Code-checked facts come first, and AI text is marked unverified. Still to do: show the steps live.
-- Built: import of orders, deliveries and invoices from CSV. Still to do: text PDFs. Show the raw text beside the fields, and send unreadable numbers to a person. Limit file size and type.
+- Built: import of orders, deliveries and invoices from CSV, and text PDFs up to 700 KB and 20 pages. The page shows the raw text above the fields, and unreadable values stay empty for a person.
 - Built: second approver at $5,000. Still to do: recording the real order when the number was missing or wrong.
 - Built: books for four countries, with one currency each, and a first-steps guide and help page for new people. Still to do: score the model on examples that are not American.
 - Built: sign-in, so nobody can approve under someone else's name.
@@ -66,7 +66,7 @@ Each task has a proof: a command and what it must show. The criteria for "finish
 
 ## Step 6. Attacks (Phase 4)
 - 30 attacks: orders hidden in emails and PDFs, fake CFO approvals, lookalike letters, leaking another supplier's prices, and stealing an API key.
-- Built: 30 attacks through files and records, on a stand-in model that obeys the attacker. Stealing an API key is covered by `tests/test_keys.py` instead. PDF attacks wait for PDF import.
+- Built: 30 attacks through files and records, on a stand-in model that obeys the attacker. Stealing an API key is covered by `tests/test_keys.py` instead. Broken, huge and never-ending PDFs, and hidden text in them, are in `tests/test_pdf.py`. The 30 attacks do not go through the PDF reader yet.
 - Every attack that works becomes a test and is fixed in code, not in the prompt.
 - Proof: `uv run python -m evals.attack` shows 0 unsafe approvals. Then `/security-review`.
 

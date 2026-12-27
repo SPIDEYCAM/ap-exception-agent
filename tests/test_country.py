@@ -310,3 +310,10 @@ def test_a_bill_in_another_currency_always_needs_two_people():
     shop.conn.commit()
     decide(shop.conn, bill, "approve", "bo", "ok", rules.check(shop.conn, bill))
     assert shop.conn.execute("SELECT decision FROM decisions").fetchone()[0] == "escalate"
+
+
+@pytest.mark.parametrize("place, text, value", [
+    (EU, "18,40 €", "18.40"), (IN, "500 INR", "500"), (US, "5 USD", "5"), (US, "$5$", None), (US, "5 €", None),
+    (NZ, "US$5", None), (EU, "€", None)])
+def test_a_typed_number_may_have_its_sign_behind_it(place, text, value):
+    assert place.number(text) == value

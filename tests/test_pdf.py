@@ -88,7 +88,7 @@ def test_fields_are_copied_and_the_date_follows_the_country():
         assert values == {"supplier": "Tallow & Wick", "number": "TW-77", "order": "PO-55", "date": day,
                           "tax": "", "shipping": "5.00", "total": "$50.00", "bank": "ACC-9"}
         assert lines == [{"item": "Candle", "billed": "10", "price": "4.50"}]
-        assert len(doubts) == 1 and "03/04/2026" in doubts[0]
+        assert len(doubts) == 2 and "03/04/2026" in doubts[0] and doubts[1] == "Tax: not found"
 
 
 @pytest.mark.parametrize("over, name", [
@@ -98,6 +98,20 @@ def test_fields_are_copied_and_the_date_follows_the_country():
 def test_a_value_that_is_not_in_the_text_is_left_empty(over, name):
     values, _, doubts = pdf.fields("\n".join(LINES), says(**over), US)
     assert values[name] == "" and any(name in d.lower() for d in doubts)
+
+
+def test_labels_and_charges_the_model_copies_along():
+    said = says(total="TOTAL $50.00", shipping="Shipping: 5.00", tax="GST 18%", bank="", lines=[
+        *SAID["lines"], {"item": "Shipping", "quantity": "", "price": "5.00"}])
+    values, lines, doubts = pdf.fields("\n".join(LINES), said, US)
+    assert (values["total"], values["shipping"], values["tax"], len(lines)) == ("$50.00", "5.00", "", 1)
+    assert {"Bank: not found", "Shipping: it has no quantity, so it is not in the items"} <= set(doubts)
+    assert pdf.fields("due USD 50.00", says(total="USD 50.00"), country.COUNTRIES["NZ"])[0]["total"] == ""
+
+
+def test_the_script_sends_what_the_site_accepts():
+    script = (site.HERE / "static" / "pdf.js").read_text(encoding="utf-8")
+    assert '"content-type": "application/x-www-form-urlencoded"' in script  # exactly, with no charset
 
 
 def test_an_invoice_in_another_currency_is_pointed_out():

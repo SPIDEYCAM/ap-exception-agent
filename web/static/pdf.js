@@ -13,7 +13,8 @@ document.addEventListener("change", async (event) => {
     let raw = "";
     for (const byte of bytes) raw += String.fromCharCode(byte);
     const pdf = btoa(raw).replaceAll("+", "-").replaceAll("/", "_");
-    const answer = await fetch("/read-pdf", { method: "POST", body: new URLSearchParams({ pdf }) });
+    const answer = await fetch("/read-pdf", { method: "POST", body: new URLSearchParams({ pdf }).toString(),
+      headers: { "content-type": "application/x-www-form-urlencoded" } });
     const text = await answer.text();
     if (!answer.ok || answer.redirected) throw new Error(answer.redirected ? "Sign in again first." : text);
     pick.parentElement.querySelector("textarea").value = text;
