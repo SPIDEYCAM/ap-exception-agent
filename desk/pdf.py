@@ -9,6 +9,7 @@ import sys
 import threading
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
+from itertools import combinations
 
 # The reading process runs this file alone, without the rest of the program.
 if __name__ != "__main__":
@@ -111,6 +112,10 @@ def fields(found, chat, place):
             value = re.sub(r"^[A-Za-z][A-Za-z ]*[: ] ?(?=[^A-Za-z\s])", "", value)
             value = re.sub(r"^[@(]? ?\d\d?(?:\.\d+)? ?%\)?:? ?(?=.)", "", value)  # "GST 15% 46.35"
             value = value.removesuffix("/-")  # Rs. 1,20,000/-
+            if label == "Tax" and not _places(value, found, kind):  # a sign the model put there itself
+                value = re.sub(rf"^(?:{place.signs})\s?", "", value, flags=re.IGNORECASE)
+        if kind == "bank" and not _places(value, found, kind) and len(first := value.split()[0]) >= 8:
+            value = first  # the bank's own code came along
         if _places(value, found, kind):
             if kind in (None, "bank"):
                 return value[:200]
@@ -130,11 +135,48 @@ def fields(found, chat, place):
     for row in said["lines"][:40]:
         if row not in rows and row["item"].strip():
             doubts.append(f"{row['item'][:80]}: it has no quantity, so it is not in the items")
-    lines = [{"item": keep(row["item"], f"Item {n}"), "billed": keep(row["quantity"], f"Item {n}, billed", "number"),
-              "price": keep(row["price"], f"Item {n}, billed price", "number")}
-             for n, row in enumerate(rows, 1)]
+    lines, amounts = [], {value for _, value in _numbers(found, place)}
+    for n, row in enumerate(rows, 1):
+        item = keep(row["item"], f"Item {n}")
+        billed, price = _row(row, found, amounts, place) if item else ("", "")
+        if item and not billed:
+            doubts.append(f"Item {n}: we found no quantity and price that multiply to an amount on the bill, so they are empty")
+        lines.append({"item": item, "billed": billed, "price": price})
     values["tax"] = _tax(taxes, values, lines, found, place, doubts)
     return values, lines, doubts
+
+
+NUMBER = re.compile(r"\d(?:[\d.,]*\d)?")
+
+
+def _numbers(text, place):
+    """Every number that stands whole in the text, as (as written, value)."""
+    return [(m[0], Decimal(place.number(m[0]))) for m in NUMBER.finditer(text)
+            if place.number(m[0]) is not None and _whole(m, text, "number")]
+
+
+def _cents(value):
+    return value.quantize(Decimal("0.01"), ROUND_HALF_UP)
+
+
+def _row(row, found, amounts, place):
+    """(quantity, price) of one line, only if they multiply to an amount on the bill. A model mixes up
+    columns, so the row itself counts first: the numbers after the item where two make the third."""
+    unit = r"(?<=\d) ?[A-Za-z][A-Za-z.]*\Z"
+    said = tuple(re.sub(rf"^(?:{place.signs})\s?|{unit}", "", " ".join(row[key].split()), flags=re.IGNORECASE)
+                 for key in ("quantity", "price"))
+    after = [_numbers(line.partition(row["item"])[2][:300], place)[:12]
+             for line in found.splitlines() if row["item"] in line][:20]
+    pairs = {(q[0], p[0]) for line in after for q, p, total in combinations(line, 3)
+             if q[1] and p[1] and _cents(q[1] * p[1]) == total[1]}
+    if len(pairs) == 1:
+        return pairs.pop()
+    if said in pairs:
+        return said
+    if pairs or any(len(line) > 2 for line in after) or not all(place.number(one) and _places(one, found, "number") for one in said):
+        return "", ""
+    made = _cents(Decimal(place.number(said[0])) * Decimal(place.number(said[1])))
+    return said if made and made in amounts else ("", "")
 
 
 def _tax(taxes, values, lines, found, place, doubts):
@@ -151,10 +193,17 @@ def _tax(taxes, values, lines, found, place, doubts):
         if several:
             doubts.append("Tax: there are several amounts and we could not check their sum, so it is empty")
         return "" if several else taxes[0]
-    goods = sum((value(line["billed"]) * value(line["price"])).quantize(Decimal("0.01"), ROUND_HALF_UP)
-                for line in lines) + value(values["shipping"])
-    amounts, total = [value(tax) for tax in taxes], value(values["total"])
-    fits = [tax for tax in (sum(amounts), max(amounts)) if abs(goods + tax - total) <= place.rounding]
+    goods = sum(_cents(value(line["billed"]) * value(line["price"])) for line in lines)
+    amounts, total, shipping = [value(tax) for tax in taxes], value(values["total"]), value(values["shipping"])
+
+    def fitting(goods):
+        return [tax for tax in (sum(amounts), max(amounts)) if abs(goods + tax - total) <= place.rounding]
+
+    if shipping and not fitting(goods + shipping) and fitting(goods):
+        doubts.append(f"Shipping: the bill adds up without {values['shipping']}, so it is probably one of the items")
+        values["shipping"], shipping = "", 0
+    goods += shipping
+    fits = fitting(goods)
     if fits:
         if not several:
             return taxes[0]
@@ -179,11 +228,14 @@ CUT = {None: (r"\w[-/.\u2013]?\Z", r"[-/.\u2013]?\w"),
 
 def _places(value, found, kind):
     """How often the text has this value whole: 120 is not in 1,120.00, nor 5.00 in -5.00 or 5.00%."""
-    before, after = (re.compile(one, re.IGNORECASE) for one in CUT[kind])
-    grouped = kind == "number" and re.match(r"\d{3}(?!\d)", value)  # 1 250.00
-    spots = re.finditer(r"\s+".join(map(re.escape, value.split())), found)
-    return sum(not (before.search(left := found[max(0, m.start() - 6):m.start()]) or after.match(found, m.end())
-                    or grouped and re.search(r"\d \Z", left)) for m in spots)
+    return sum(_whole(m, found, kind) for m in re.finditer(r"\s+".join(map(re.escape, value.split())), found))
+
+
+def _whole(m, found, kind):
+    left = found[max(0, m.start() - 6):m.start()]
+    grouped = kind == "number" and re.match(r"\d{3}(?!\d)", m[0]) and re.search(r"\d \Z", left)  # 1 250.00
+    return not (grouped or re.search(CUT[kind][0], left, re.IGNORECASE)
+                or re.compile(CUT[kind][1], re.IGNORECASE).match(found, m.end()))
 
 
 MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]

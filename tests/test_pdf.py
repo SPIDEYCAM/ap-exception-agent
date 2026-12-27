@@ -138,6 +138,37 @@ def test_a_rounded_total_and_prices_that_include_tax():
     assert any("already include tax" in d for d in pdf.fields("\n".join([*LINES, "GST 6.52"]), said, US)[2])
 
 
+ROWS = """Tallow & Wick   INVOICE TW-77   PO-55   Date 13/02/2026   ACC-9
+2   Copier Paper 75 GSM   4802   4 REAM   234.00   936.00   5%   46.80
+3   Freight (GTA)   996511   3 TRIP   100.00   300.00   0%   0.00
+4   Bulk tea   0902   2 BOX   less 10%   50.00   90.00
+Tax 46.80
+Total 1,282.80
+A/c 50100234567   IFSC TEST0001"""
+
+
+@pytest.mark.parametrize("item, quantity, price, billed, unit", [
+    ("Copier Paper 75 GSM", "4 REAM", "234.00", "4", "234.00"),
+    ("Copier Paper 75 GSM", "4802", "936.00", "4", "234.00"),  # columns mixed up: the row itself decides
+    ("Freight (GTA)", "3 TRIP", "300.00", "3", "100.00"),
+    ("Bulk tea", "2 BOX", "50.00", "", ""),  # a discount: 2 x 50 is not on the bill
+    ("Bulk tea", "2", "45.00", "", "")])
+def test_a_line_counts_only_when_it_multiplies_out(item, quantity, price, billed, unit):
+    line = {"item": item, "quantity": quantity, "price": price}
+    _, (got,), doubts = pdf.fields(ROWS, says(lines=[line]), IN)
+    assert (got["billed"], got["price"]) == (billed, unit)
+    assert any("Item 1" in d for d in doubts) is (not billed)
+
+
+def test_freight_on_a_line_is_not_shipping_too_and_what_the_model_adds_is_dropped():
+    lines = [{"item": "Copier Paper 75 GSM", "quantity": "4", "price": "234.00"},
+             {"item": "Freight (GTA)", "quantity": "3", "price": "100.00"}]
+    said = says(lines=lines, shipping="300.00", taxes=["\u20b946.80"], total="1,282.80", bank="50100234567 TEST0001")
+    values, _, doubts = pdf.fields(ROWS, said, IN)
+    assert (values["shipping"], values["tax"], values["bank"]) == ("", "46.80", "50100234567")
+    assert any("adds up without 300.00" in d for d in doubts)
+
+
 def test_the_script_sends_what_the_site_accepts():
     script = (site.HERE / "static" / "pdf.js").read_text(encoding="utf-8")
     assert '"content-type": "application/x-www-form-urlencoded"' in script  # exactly, with no charset
