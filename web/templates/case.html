@@ -118,10 +118,11 @@
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   {% if result.outcome == "investigate" and (not advice or advice.stopped) %}
   <form method="post" action="/invoice/{{ invoice.id }}/ask" class="ask">
+    <input type="hidden" name="books" value="{{ place.code }}">
     <button class="quiet" data-busy="Reading the files…">Ask the investigator {{ "again" if advice else "first" }}</button>
     {% if online %}
     <input type="hidden" name="to" value="{{ online.id }}">
-    <p class="small"><strong>This sends the invoice, its order and text from this supplier’s files to {{ online.name }}.</strong>
+    <p class="small"><strong>This sends the invoice, its order, deliveries and other bills on it, and text from this supplier’s files to {{ online.name }}.</strong>
     At most about {{ "{:,}".format(limits[0]) }} tokens out and {{ "{:,}".format(limits[1]) }} back{% if online.free %}, free within the free plan’s limits, or{% else %},{% endif %}
     up to US${{ "%.3f"|format(online.cost) }}. You pay {{ online.name }}. <a href="/model">Change</a></p>
     {% else %}

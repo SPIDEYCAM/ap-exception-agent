@@ -197,9 +197,36 @@ def test_a_new_person_is_shown_where_to_start_until_they_decide(visit):  # noqa:
 def test_your_own_invoice_uses_your_countrys_numbers(door):
     cookie = enter(door, country="EU")[1].split(";")[0]
     assert "VAT" in door("/check", cookie=cookie)[2]
-    typed = OWN | {"order_price": ["4,00", ""], "price": ["4,50", ""], "total": "50,00"}
+    typed = OWN | {"books": "EU", "order_price": ["4,00", ""], "price": ["4,50", ""], "total": "50,00"}
     assert door("/check", typed, cookie)[0] == 303
     conn = db.connect(site.DATABASE.with_name("web-EU.db"))
     row = conn.execute("SELECT currency, total FROM invoices ORDER BY id DESC").fetchone()
     assert tuple(row) == ("EUR", "50.00")
     assert "not a number" in door("/check", typed | {"number": "9", "order": "PO-9", "total": "1.500"}, cookie)[2]
+
+
+def test_an_old_tab_cannot_write_or_ask_in_another_countrys_books(door, monkeypatch):
+    cookie = enter(door, country="IN")[1].split(";")[0]
+    door("/", cookie=cookie)
+    door("/people", {"country": "US"}, cookie)
+    monkeypatch.setattr(site, "take_turn", lambda *a: pytest.fail("it asked"))
+    orders = "supplier,order,shipping,item,unit,quantity,price\nA,P-1,0,W,each,1,1\n"
+    for path, form in (("/check", OWN), ("/invoice/1/ask", {"to": ""}),
+                       ("/import", {"kind": "orders", "text": orders, "new": "yes"})):
+        for books in ("IN", ""):
+            status, _, page = door(path, form | {"books": books}, cookie)
+            assert status == 400 and "country changed" in page, path
+    for path in ("/check", "/import"):
+        assert 'name="books" value="US"' in door(path, cookie=cookie)[2]
+    assert 'name="books" value="US"' in door(f"/invoice/{waiting('RC-8817')}", cookie=cookie)[2]
+
+
+def test_a_moved_account_leaves_no_old_password_behind(door):
+    conn = db.connect(site.DATABASE)
+    people.add(conn, "Ann", WORD)
+    conn.commit()
+    stored = conn.execute("SELECT password FROM users").fetchone()[0].encode()
+    conn.close()
+    cookie = enter(door)[1].split(";")[0]
+    door("/", cookie=cookie)
+    assert stored not in site.DATABASE.read_bytes()

@@ -197,7 +197,7 @@ def _price(place, invoice, line, price, files, ours, quotes, claim):
     for n, row in files.items():
         text = row["subject"] + " " + row["body"]  # all of it, since we may reply below a quote
         if (row["channel"] in AGREES and n != proof[0]["id"] and row["date"] >= proof[0]["date"]
-                and names & _words(text) and place.amounts(text) - {price}):
+                and names & _words(text) and place.amounts(text, unclear=True) - {price}):
             return "problem", f"{line['item']}: a later file of ours gives another amount"
     return claim(*proof, f"we agreed to {place.sign}{price} for {line['item']}, and it applied on {invoice['date']}")
 

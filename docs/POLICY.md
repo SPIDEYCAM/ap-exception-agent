@@ -15,6 +15,8 @@ One set of books is for one country and one currency.
 | Largest price difference to ignore, also at most 1% (P10) | $10 | €10 | ₹800 | NZ$15 |
 | Rounding allowed on a total (P4) | 0.01 | 0.01 | 0.50 | 0.01 |
 
+A bill in another currency always goes to a person (P5) and always needs two (P17).
+
 The tax limits sit just above each highest rate: 27% in Hungary (europa.eu), 40% in India, 15% in New Zealand (ird.govt.nz), checked 2026-12-27. They catch mistakes. They do not check that a rate is right for the goods. The other values are placeholders until Vedant approves them.
 
 ## Outcomes

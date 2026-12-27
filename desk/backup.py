@@ -5,12 +5,13 @@ uv run python -m desk.backup --restore FILE       puts that copy back, and backs
 """
 
 import argparse
-import re
 import shutil
 import sqlite3
 from contextlib import closing
 from datetime import datetime
 from pathlib import Path
+
+from desk import country
 
 WAIT = 5  # seconds for the website to finish a save
 LIVE, FOLDER = Path("data/web.db"), Path("data/backups")
@@ -50,6 +51,22 @@ def save(live=LIVE, folder=FOLDER):
     return path
 
 
+def belongs(path, home=LIVE.parent):
+    """The live file a backup is for, told by what is in it: a name can be changed."""
+    with closing(_open(path)) as conn:
+        try:
+            if conn.execute("SELECT 1 FROM invoices").fetchone():
+                place = "US"  # books from before there were countries have no settings
+                if conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'settings'").fetchone():
+                    place = country.of(conn).code
+                return home / ("web.db" if place == "US" else f"web-{place}.db")
+            if conn.execute("SELECT 1 FROM users").fetchone():
+                return home / "people.db"
+        except sqlite3.OperationalError:
+            pass  # too old to hold accounts
+    raise ValueError(f"{path} is empty, so there is nothing to restore")
+
+
 def _set_aside(live, folder):
     """Move a damaged database away unread, so nothing is lost and a new one can take its place."""
     folder.mkdir(parents=True, exist_ok=True)
@@ -84,9 +101,8 @@ if __name__ == "__main__":
     parser.add_argument("--restore", type=Path, metavar="FILE")
     chosen = parser.parse_args().restore
     try:
-        if chosen:  # web-IN-20261227-101500-000000.db goes back to data/web-IN.db
-            known = re.fullmatch(r"(web(?:-[A-Z]{2})?|people)-\d{8}-\d{6}-\d{6}", chosen.stem)
-            live = LIVE.with_name(f"{known[1]}.db") if known else LIVE
+        if chosen:
+            live = belongs(chosen)
             print(f"Restored {live}. What it replaced is in {restore(chosen, live)}")
         else:
             found = [p for p in (*LIVE.parent.glob("web*.db"), LIVE.with_name("people.db")) if p.exists()]

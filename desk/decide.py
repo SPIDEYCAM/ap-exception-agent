@@ -12,8 +12,9 @@ def first_approval(conn, invoice_id):
 
 
 def large(conn, invoice):
-    """Whether it needs two people (P17)."""
-    return db.amount(invoice["total"]) >= country.of(conn).second
+    """Whether it needs two people (P17). A total in another currency cannot be held to our limit."""
+    place = country.of(conn)
+    return invoice["currency"] != place.currency or db.amount(invoice["total"]) >= place.second
 
 
 def decide(conn, invoice_id, decision, who, note, seen, advised=None, ticks=(),

@@ -133,8 +133,12 @@ def here():
 
 def open_database():
     """The books of the country in use, with examples in them the first time."""
-    place = here()
+    place = here()  # also moves any accounts out of the books
     conn = db.connect(DATABASE if place.code == "US" else DATABASE.with_name(f"web-{place.code}.db"))
+    if conn.execute("SELECT 1 FROM users").fetchone():  # moved, so no old password may stay behind
+        with conn:
+            conn.execute("PRAGMA secure_delete = ON")
+            conn.execute("DELETE FROM users")
     empty = "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM invoices)"
     if conn.execute(empty).fetchone():  # so that reading a page never waits for someone's save
         with conn:
@@ -146,6 +150,15 @@ def open_database():
                 if place.code != "US":
                     country.localise(conn, place)
     return conn
+
+
+MOVED = "The country changed since you opened this page. Go back to the list and open it again."
+
+
+def same_books(form, conn):
+    """Refuse a page that was opened in another country's books: the numbers would mean other money."""
+    if form.get("books") != country.of(conn).code:
+        raise ValueError(MOVED)
 
 
 def headline(advised, invoice):
@@ -379,8 +392,10 @@ def investigate(invoice_id, mine=None):
 
 
 async def ask(request):
-    mine = own_key(request)
-    if (await request.form()).get("to", "") != (mine[0] if mine else ""):
+    mine, form = own_key(request), await request.form()
+    if form.get("books") != (await run_in_threadpool(here)).code:
+        error = MOVED
+    elif form.get("to", "") != (mine[0] if mine else ""):
         # The page said where the files would go, so they may not go anywhere else.
         error = "The AI model changed since you opened this. Look at which one is used, then ask again."
     else:
@@ -436,6 +451,7 @@ def save_own(conn, form, who):
         return value
 
     place = country.of(conn)
+    same_books(form, conn)
     supplier, order = need("supplier", "the supplier"), need("order", "the order number")
     lines = [[str(v).strip() for v in row] for row in zip(*(form.getlist(name) for name in (
         "item", "ordered", "order_price", "arrived", "billed", "price")), strict=True)]
@@ -528,6 +544,7 @@ def show_import(request, form):
         try:
             with conn:
                 conn.execute("BEGIN IMMEDIATE")
+                same_books(form, conn)
                 added = load.load(conn, form.get("kind"), str(form.get("text", "")),
                                   request.state.who, bool(form.get("new")))
             what = KINDS[form["kind"]].lower()
@@ -538,7 +555,7 @@ def show_import(request, form):
             conn.close()
     count, what = request.query_params.get("added", ""), request.query_params.get("what")
     return templates.TemplateResponse(request, "import.html", {
-        "KINDS": KINDS, "COLUMNS": load.COLUMNS, "typed": form, "error": error,
+        "KINDS": KINDS, "place": here(), "COLUMNS": load.COLUMNS, "typed": form, "error": error,
         "added": f"{count} {what}" if re.fullmatch(r"[0-9]{1,5}", count) and what in WHATS else None},
         status_code=400 if error else 200)
 

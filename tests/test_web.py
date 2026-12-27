@@ -21,6 +21,7 @@ def visit(tmp_path, monkeypatch):
         """One request straight to the app, signed in as `who` in the form, else `person`.
 
         Returns (status, headers, text)."""
+        form = form and {"books": "US"} | form  # what every page here sends
         body = urlencode(form, doseq=True).encode() if form is not None else b""
         headers = [(b"host", host.encode()), (b"content-length", str(len(body)).encode()),
                    (b"content-type", kind.encode())]

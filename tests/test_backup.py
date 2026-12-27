@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from desk import backup, db
+from desk import backup, country, db, demo, people
 from tests.test_web import decisions, look, visit, waiting  # noqa: F401
 from web import app as site
 
@@ -147,3 +147,23 @@ def test_a_busy_database_is_not_called_damaged_or_moved(tmp_path, monkeypatch):
     conn.commit()
     assert conn.execute("SELECT count(*) FROM vendors").fetchone()[0] == 1
     assert list(folder.iterdir()) == [saved]
+
+
+def test_a_backup_goes_back_by_what_is_in_it_not_by_its_name(tmp_path):
+    def make(name, code=None, bill=False, user=False):
+        conn = db.connect(tmp_path / name)
+        if code:
+            country.choose(conn, code)
+        if user:
+            people.add(conn, "Ann", "a long password")
+        if bill:
+            demo.fill(conn)
+        conn.commit()
+        conn.close()
+        return tmp_path / name
+    home = tmp_path / "data"
+    assert backup.belongs(make("web-IN-x (1).db", "IN", bill=True), home) == home / "web-IN.db"
+    assert backup.belongs(make("copy.db", bill=True, user=True), home) == home / "web.db"
+    assert backup.belongs(make("renamed.db", "IN", user=True), home) == home / "people.db"
+    with pytest.raises(ValueError, match="empty"):
+        backup.belongs(make("web-1.db"), home)

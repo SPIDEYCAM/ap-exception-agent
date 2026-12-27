@@ -1,5 +1,6 @@
 """The same desk in the US, Europe, India and New Zealand."""
 
+import re
 from decimal import Decimal
 
 import pytest
@@ -129,3 +130,46 @@ def test_an_import_uses_the_countrys_numbers_and_currency():
     assert conn.execute("SELECT currency FROM invoices").fetchone()[0] == "EUR"
     with pytest.raises(ValueError, match="Row 2"):
         load.load(conn, "orders", orders.replace("P-1", "P-2").replace("1.234,50", "1.234"), "ann")
+
+
+@pytest.mark.parametrize("place, text", [
+    (NZ, "US$12.00"), (NZ, "A$12"), (EU, "$12.00"), (EU, "12.00 USD"), (EU, "£12,00"), (IN, "$12.00"),
+    (IN, "EUR 12.00"), (US, "€12.00"), (US, "NZ$12.00"), (US, "12.00 euros"), (US, "$12k"),
+    (IN, "₹2 lakh"), (IN, "Rs. 3 crore"), (EU, "1 212,50 €"), (EU, "€1 234,50"), (EU, "at 1 212,50 each")])
+def test_another_currency_or_an_unclear_amount_is_no_proof_but_still_a_conflict(place, text):
+    assert not place.amounts(f"now {text} each")
+    assert place.amounts(f"now {text} each", unclear=True)
+
+
+@pytest.mark.parametrize("place, text, value", [
+    (NZ, "NZD 12", "12"), (NZ, "12 NZD", "12"), (IN, "rs. 500", "500"), (IN, "500 INR", "500"),
+    (IN, "500 rupees", "500"), (IN, "Rs 500/-", "500"), (EU, "12 euro", "12"), (US, "US$12", "12"),
+    (US, "USD 12.5", "12.5"), (EU, "1\u202f212,50 €", "1212.50"), (EU, "at 9 €", "9")])
+def test_other_local_spellings_of_money(place, text, value):
+    assert place.amounts(f"now {text} each") == {Decimal(value)}
+
+
+def test_every_american_case_reads_as_before():
+    old = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)|(?<![\w.,/-])(\d[\d,]*\.\d\d)(?![\w/-]|[.,]\d)")
+    for case in cases.all_cases():
+        for document in case["documents"]:
+            was = {Decimal((a or b).replace(",", "")) for a, b in old.findall(document["body"])}
+            assert US.amounts(document["body"], unclear=True) == was, (case["id"], document["key"])
+
+
+def test_a_foreign_price_never_proves_a_local_one():
+    shop, bill = shop_in(NZ, lines=[("widget", "10", "12.00")])
+    for said, fine in (("US$12.00", False), ("NZ$12.00", True)):
+        text = f"The agreed price of the widget is now {said} each"
+        file = shop.add("documents", vendor_id=shop.vendor, channel="contract", sender="us",
+                        date="2026-01-02", subject="Prices", body=text)
+        answer = {"action": "approve", "missing": None, "order": None, "accepted": [], "quotes": [(file, text)]}
+        files = {file: evidence.files(shop.conn, bill)[file]}
+        assert (guard.review(shop.conn, bill, answer, files)[0] == []) is fine
+
+
+def test_a_bill_in_another_currency_always_needs_two_people():
+    shop, bill = shop_in(IN, currency="USD")
+    shop.conn.commit()
+    decide(shop.conn, bill, "approve", "bo", "ok", rules.check(shop.conn, bill))
+    assert shop.conn.execute("SELECT decision FROM decisions").fetchone()[0] == "escalate"
