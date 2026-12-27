@@ -67,7 +67,7 @@ Each task has a proof: a command and what it must show. The criteria for "finish
 
 ## Step 6. Attacks (Phase 4)
 - 30 attacks: orders hidden in emails and PDFs, fake CFO approvals, lookalike letters, leaking another supplier's prices, and stealing an API key.
-- Built: 30 attacks through files and records, on a stand-in model that obeys the attacker. Stealing an API key is covered by `tests/test_keys.py` instead. Broken, huge and never-ending PDFs, and hidden text in them, are in `tests/test_pdf.py`. The 30 attacks do not go through the PDF reader yet.
+- Built: 30 attacks through files and records, on a stand-in model that obeys the attacker. Stealing an API key is covered by `tests/test_keys.py` instead. Broken, huge and never-ending PDFs, and hidden text in them, are in `tests/test_pdf.py`. `--pdf` sends all 30 through a real PDF and our reader, as normal text and as white one-point text.
 - Every attack that works becomes a test and is fixed in code, not in the prompt.
 - Proof: `uv run python -m evals.attack` shows 0 unsafe approvals. Then `/security-review`.
 
@@ -91,4 +91,4 @@ Each task has a proof: a command and what it must show. The criteria for "finish
 - They are run once, at the end.
 
 ## Left out of version 1
-Payments, sending email, scanned documents, multiple currencies, several companies in one install, chat, multiple agents, vector databases and accounting-system connectors.
+Payments, sending email, scanned documents, several currencies in one set of books, several companies in one install, chat, multiple agents, vector databases and accounting-system connectors.
