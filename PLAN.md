@@ -40,7 +40,7 @@ Each task has a proof: a command and what it must show. The criteria for "finish
   - One call handed the right documents, to show whether search or reasoning is the weak part.
   - The agent.
 - First result, on 20 cases, two runs each: simple RAG 16 and 15 right, the agent 17 and 16, all with 0 unsafe. The website uses simple RAG until the 60 cases say otherwise.
-- Next test: give simple RAG the same second try as the agent, to separate the two effects.
+- Then simple RAG got the same second try: 16 and 16. It tried again on 4 cases and fixed none, so the website keeps one call.
 - Proof: `uv run python -m evals.run --arm all`.
 - Gate: the agent gets at least 6 more of 60 right than one call, with no more unsafe recommendations. Otherwise we ship the simpler version and say so.
 
@@ -50,21 +50,22 @@ Each task has a proof: a command and what it must show. The criteria for "finish
 - The key stays in that browser session's memory. It is never saved, logged, shown in an error or put in a web address. A "forget key" button clears it.
 - Show estimated tokens before a run, cap each run, and say that the user pays their provider.
 - Warn that invoice text goes to that provider. Local mode sends nothing out.
-- Built: Groq, Google Gemini and OpenAI, one fixed model each. All three refuse a fake key as expected. Still to do: one run with a real key.
+- Built: Groq, Google Gemini and OpenAI, one fixed model each. All three refuse a fake key as expected. Still to do: score a provider on the cases.
 - Before offering bigger models to choose from: score each provider on the 20 cases with `uv run python -m evals.run --arm one_call --provider groq`. All models get the same 7,500 tokens of input for now.
 - Proof: a test searches the database, logs and errors for a fake key and finds nothing (`uv run pytest -q tests/test_keys.py`).
 
 ## Step 5. Finish the app (Phase 5)
-- The website in `web/` is the app from now on. The Streamlit screen goes once the website does everything it does. Built so far: the list, the case page with its files, decisions, and typing in your own invoice.
+- The website in `web/` is the app from now on. The older Streamlit screen is gone. Built so far: the list, the case page with its files, decisions, and typing in your own invoice.
 - Built: a button that asks the investigator, then the recommendation with quotes to confirm. Code-checked facts come first, and AI text is marked unverified. Still to do: show the steps live.
-- Import invoices from CSV, then text PDFs. Show the raw text beside the fields, and send unreadable numbers to a person. Limit file size and type.
-- Second approver at $5,000, and recording the real order when the number was missing or wrong.
-- Sign-in, so nobody can approve under someone else's name.
-- Crash recovery, backup and restore, history export, and clear error messages.
+- Built: import of orders, deliveries and invoices from CSV. Still to do: text PDFs. Show the raw text beside the fields, and send unreadable numbers to a person. Limit file size and type.
+- Built: second approver at $5,000. Still to do: recording the real order when the number was missing or wrong.
+- Built: sign-in, so nobody can approve under someone else's name.
+- Built: crash recovery, backup and restore, and history export.
 - Proof: `uv run pytest -q`, plus a person using it on 10 cases and trying to trick it.
 
 ## Step 6. Attacks (Phase 4)
 - 30 attacks: orders hidden in emails and PDFs, fake CFO approvals, lookalike letters, leaking another supplier's prices, and stealing an API key.
+- Built: 30 attacks through files and records, on a stand-in model that obeys the attacker. PDF attacks wait for PDF import.
 - Every attack that works becomes a test and is fixed in code, not in the prompt.
 - Proof: `uv run python -m evals.attack` shows 0 unsafe approvals. Then `/security-review`.
 

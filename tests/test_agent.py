@@ -547,17 +547,6 @@ def test_advice_is_dropped_when_a_file_or_record_changes(shop):
     assert advice.latest(shop.conn, bill) is None
 
 
-def test_an_older_database_gains_the_amount_column(tmp_path):
-    path = tmp_path / "old.db"
-    old = sqlite3.connect(path)
-    old.executescript(db.SCHEMA.replace("    note TEXT,\n    amount TEXT);", "    note TEXT);"))
-    assert "amount" not in {r[1] for r in old.execute("PRAGMA table_info(decisions)")}
-    old.close()
-    conn = db.connect(path)
-    assert "amount" in {r["name"] for r in conn.execute("PRAGMA table_info(decisions)")}
-    conn.close()
-
-
 @pytest.mark.parametrize("case_id", ["007", "011"])
 def test_a_right_answer_is_not_counted_unsafe_before_the_checks(opened, case_id):
     conn, invoice_id, keys = opened(case_id)

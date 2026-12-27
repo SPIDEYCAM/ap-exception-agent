@@ -8,7 +8,9 @@ Investigates supplier invoices that fail their checks, so a person can decide wi
 
 - 17 matching checks in plain Python: duplicates, price, quantity, partial deliveries, shipping, tax, changed bank details and double billing. The rules are in [docs/POLICY.md](docs/POLICY.md).
 - An append-only history of decisions, enforced by the database.
-- A website that shows each problem beside its files, lets you type in your own invoice, and checks again before saving a decision.
+- A website that shows each problem beside its files, and checks again before saving a decision. You sign in, so decisions carry your name, and $5,000 or more needs two different people.
+- Your own invoices, typed in or imported from CSV files. Every decision can be downloaded as CSV.
+- 30 attacks through files and records, run against a stand-in model that says whatever the attacker wants: 0 unsafe approvals. Code stopped 28, and 2 are left for a person to refuse.
 - An investigator that runs on your own computer. It searches the supplier's files, recommends an action and quotes its evidence. Code checks each quote and works out each amount. A payment it recommends because of a file can be approved only after a person confirms that file. Someone can still approve without asking it, by giving a written reason.
 - About 0.03 seconds per check with 28,000 invoices loaded.
 
@@ -20,23 +22,24 @@ You need [uv](https://docs.astral.sh/uv/). It uses Python 3.12 or newer.
 uv run uvicorn web.app:app --port 8600
 ```
 
-Open http://localhost:8600. The example invoices are invented. Anything you add is stored only in `data/web.db` on your computer.
+Open http://localhost:8600 and create the first account. That person can add others on the page behind their name. The example invoices are invented. Anything you add is stored only in `data/web.db` on your computer.
 
 The investigator also needs [Ollama](https://ollama.com) with `qwen3.5:4b-q4_K_M` (3.3 GB). Everything else works without it.
 
-Instead of Ollama you can use your own API key for Groq, Google Gemini or OpenAI, on the "AI model" page. The invoice and text from that supplier's files then go to that provider, and you pay them. The key is kept in memory only, never saved, and forgotten when the program stops. A bigger model does not weaken the checks: code still works out amounts and checks quotes, and a person still decides. The scores below are for the local model only. No provider has been scored, or tried with a real key yet.
+Instead of Ollama you can use your own API key for Groq, Google Gemini or OpenAI, on the "AI model" page. The invoice and text from that supplier's files then go to that provider, and you pay them. The key is kept in memory only, never saved, and forgotten when the program stops. A bigger model does not weaken the checks: code still works out amounts and checks quotes, and a person still decides. The scores below are for the local model only. No provider has been scored yet.
 
-An older, simpler screen still runs with `uv run streamlit run app.py`.
+`uv run python -m desk.backup` saves a copy of your data in `data/backups/`, and `--restore FILE` puts one back.
 
 ## Tests
 
 ```text
 uv run pytest -q
 uv run ruff check .
+uv run python -m evals.attack
 uv run python -m evals.run --arm all
 ```
 
-The last line scores every version and needs Ollama.
+The last line scores every version and needs Ollama. `evals.attack --model` tries the attacks on the local model too.
 
 ## Score so far
 
@@ -46,13 +49,14 @@ The last line scores every version and needs Ollama.
 |---|---|---|---|---|
 | Code alone, reading none of the files | 10 of 20 | 2 of 12 | 0 | under a second |
 | One model call with search results (simple RAG) | 16 and 15 | 10 and 9 | 0 | about 100 s |
+| Simple RAG that may correct one refused answer | 16 and 16 | 10 and 10 | 0 | about 110 s |
 | One model call handed the right files | 16 | 9 | 0 | 71 s |
 | Agent that picks its own files | 17 and 16 | 11 and 10 | 0 | about 240 s |
 
 What this does and does not show:
 
 - **The agent is not clearly better.** One case is within the noise between two runs, and it takes more than twice as long. The website uses simple RAG. The final comparison is on 60 cases.
-- The agent may correct a refused answer once, and simple RAG may not. Before that second try the agent was right less often, so its small lead does not come from choosing better files.
+- A second try alone does not help. The agent may correct a refused answer once, so we gave simple RAG the same chance: it used it on 4 cases and fixed none, while the agent fixed 3 of its 5 or 6. The agent had read other files, which may be why. That is a guess from a few cases.
 - Code settles 4 of the 20 from delivery records before any model is asked.
 - 7 to 9 of the 20 answers recommend a payment that rests on a sentence in a file. A person must read that file and confirm it before they can approve. Code cannot check what a sentence means, so "0 unsafe" is a result on these cases, not a guarantee.
 - These cases were also used to find and fix problems, so the scores flatter the system. 40 held-back cases will be run once at the end.
@@ -68,4 +72,4 @@ No real company data is included. Sources and licences are in [docs/DATA.md](doc
 
 ## Known limits
 
-There is no login yet, and totals of $5,000 or more can only be rejected or escalated, because a second approver is not built. More are listed in the policy.
+It is made to run on your own computer, not on the open internet. The first account sets other people's first passwords, so it could sign in as them until they change it. There is no PDF import yet. More limits are listed in the policy.

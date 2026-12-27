@@ -77,7 +77,7 @@ Actions: `approve`, `pay_reduced`, `hold`, `ask_supplier`, `reject_duplicate`, `
 
 - An escalation is not a final decision and may repeat. The first approve or reject is final.
 - P16: the person who uploaded an invoice cannot approve it.
-- P17: a total of $5,000 or more needs a second approver.
+- P17: a total of $5,000 or more needs a second approver. Both must approve the same amount. The first approval lapses if a record or file changes, or if anyone passes the invoice on after it.
 - P21: when a recommended payment rests on a sentence in a file (E1, E2, E4), it can be approved only after a person has read that file and confirmed what it says. Code can prove who a file came from and which numbers are in it, but not what it means. Approving a reduced recommendation records the reduced amount.
 
 P16, P17 and P21 are enforced in `desk/decide.py`.
@@ -85,7 +85,8 @@ P16, P17 and P21 are enforced in `desk/decide.py`.
 ## Known gaps
 
 - Stricter than E1 and E4 on purpose: text that code recognises as pasted into an email never counts as proof (unusual markers can slip through, so the reader sees the whole file), and an agreed price above the billed one goes to a person instead of being approved, because code only accepts the exact number.
-- The app has no login. Names are typed in, so P16 relies on honesty until there is real sign-in.
+- The first account sets the first password of everyone it adds, so P16 and P17 rely on its honesty until each person changes theirs.
+- Orders and deliveries can be imported by anyone signed in, and nothing records who did.
 - After a credit for a billing mistake, a correct new bill can trip P11, because returned goods and billing mistakes look the same to the code. The agent or a person clears it.
 - Tax is checked by arithmetic and the P18 limit, not against the real rate.
 - P19 keeps firing after the earlier invoice is approved, because nothing records which order line it was really for. The app (Phase 5) should record that on approval.
