@@ -114,13 +114,15 @@ Total GST 5,436.00\nTotal 35,636.00"""
 
 
 @pytest.mark.parametrize("taxes, total, tax, note", [
-    (["CGST @ 9% 2,718.00", "2,718.00"], "35,636.00", "5436.00", "added up 2,718.00 and 2,718.00"),
-    (["2,718.00", "2,718.00", "5,436.00"], "35,636.00", "5436.00", "took 5,436.00"),
+    (["CGST @ 9% 2,718.00", "2,718.00"], "35,636.00", "5436.00", "took 2,718.00 and 2,718.00"),
+    (["2,718.00", "2,718.00", "5,436.00"], "35,636.00", "5436.00", "took 2,718.00 and 2,718.00"),
     (["Total GST 5,436.00"], "35,636.00", "5,436.00", ""),
-    (["2,718.00"], "35,636.00", "2,718.00", "come to ₹32,918.00, but the bill says ₹35,636.00"),
-    (["2,718.00", "2,718.00", "2,718.00"], "35,636.00", "", "could not be sure"),  # it is there only twice
-    (["2,718.00", "1,200.00"], "35,636.00", "", "come to"),
-    (["2,718.00", "999.00"], "35,636.00", "", "could not be sure"),
+    # The model missed or invented one, so the lines that say GST count.
+    (["2,718.00"], "35,636.00", "5436.00", "took 2,718.00 and 2,718.00"),
+    (["2,718.00", "2,718.00", "2,718.00"], "35,636.00", "5436.00", "took"),  # it is there only twice
+    (["18%", "INR"], "35,636.00", "5436.00", "took"), (["35,636.00"], "35,636.00", "5436.00", "not less than the total"),
+    (["2,718.00", "999.00"], "35,636.00", "5436.00", "took"),
+    (["2,718.00", "1,200.00"], "29,000.00", "", "come to"), (["2,718.00", "999.00"], "29,000.00", "", "could not be sure"),
     (["2,718.00", "2,718.00"], "", "", "could not check"),
     (["2,718.00", "2,718.00"], "9.00", "", "could not check")])  # a total that is not on the bill
 def test_two_taxes_are_added_only_when_the_bill_then_adds_up(taxes, total, tax, note):
@@ -139,6 +141,7 @@ def test_a_rounded_total_and_prices_that_include_tax():
 
 
 ROWS = """Tallow & Wick   INVOICE TW-77   PO-55   Date 13/02/2026   ACC-9
+Sl  Goods   HSN   Qty   Rate   Amount   GST   Tax
 2   Copier Paper 75 GSM   4802   4 REAM   234.00   936.00   5%   46.80
 3   Freight (GTA)   996511   3 TRIP   100.00   300.00   0%   0.00
 4   Bulk tea   0902   2 BOX   less 10%   50.00   90.00
@@ -157,7 +160,37 @@ def test_a_line_counts_only_when_it_multiplies_out(item, quantity, price, billed
     line = {"item": item, "quantity": quantity, "price": price}
     _, (got,), doubts = pdf.fields(ROWS, says(lines=[line]), IN)
     assert (got["billed"], got["price"]) == (billed, unit)
-    assert any("Item 1" in d for d in doubts) is (not billed)
+    assert any("Item 1" in d for d in doubts) is ((quantity.split()[0], price) != (billed, unit))
+
+
+@pytest.mark.parametrize("text, said, want", [
+    ("Item  Rate  Qty  Amount\nCandle   4.50   10   45.00", ("10", "4.50"), ("10", "4.50")),
+    ("Item  Rate  Qty  Amount\nCandle   4.50   10   45.00", ("4.50", "10"), ("10", "4.50")),  # the model swapped them
+    ("Item  Qty  Rate  Amount\nCandle   10   4.50   45.00", ("4.50", "10"), ("10", "4.50")),
+    ("Candle   4.50   10   45.00", ("10", "4.50"), ("10", "4.50")),  # no headings: only what the model said
+    ("Candle   4.50   10   45.00", ("10", "45.00"), ("", "")),
+    ("Item  Qty  Price  Amount\nCandle 10 x 20   200   4.50   810.00", ("200", "4.50"), ("", "")),  # a pack size
+    ("Item  Qty  Price  Amount\n1  Candle\nblue, large\n   10   4.50   45.00", ("1", "45.00"), ("10", "4.50")),
+    ("1  Candle\nblue, large\n   10   4.50   45.00\nTotal 45.00", ("1", "45.00"), ("", "")),
+    ("Item  Qty  Price  Amount\nCandle   2   9.00   16.00\nCandle large   5   4.00   20.00", ("5", "4.00"), ("", ""))])
+def test_code_never_changes_a_line_without_saying_so(text, said, want):
+    line = {"item": "Candle", "quantity": said[0], "price": said[1]}
+    _, (got,), doubts = pdf.fields(text, says(lines=[line]), US)
+    assert (got["billed"], got["price"]) == want
+    assert any(d.startswith("Item 1") for d in doubts) is (said != want)
+
+
+def test_a_total_that_includes_gst_has_no_tax_to_copy():
+    text = "Item  Qty  Price  Amount\nCandle  10  4.50  45.00\nTotal (GST inclusive)  $45.00"
+    values, _, doubts = pdf.fields(text, says(taxes=["45.00"], shipping="", total="$45.00"), country.COUNTRIES["NZ"])
+    assert (values["tax"], values["total"]) == ("", "$45.00") and any("not less than the total" in d for d in doubts)
+
+
+def test_the_amount_before_tax_is_not_the_total():
+    text = "Item  Qty  Price  Amount\nCandle  10  4.50  45.00\nSubtotal 45.00\nGST 6.75\nTotal 51.75"
+    values, _, doubts = pdf.fields(text, says(taxes=["6.75"], shipping="", total="45.00"), country.COUNTRIES["NZ"])
+    assert values["total"] == "" and any("before tax" in d for d in doubts)
+    assert not any("include tax" in d for d in doubts)
 
 
 def test_freight_on_a_line_is_not_shipping_too_and_what_the_model_adds_is_dropped():
@@ -166,7 +199,7 @@ def test_freight_on_a_line_is_not_shipping_too_and_what_the_model_adds_is_droppe
     said = says(lines=lines, shipping="300.00", taxes=["\u20b946.80"], total="1,282.80", bank="50100234567 TEST0001")
     values, _, doubts = pdf.fields(ROWS, said, IN)
     assert (values["shipping"], values["tax"], values["bank"]) == ("", "46.80", "50100234567")
-    assert any("adds up without 300.00" in d for d in doubts)
+    assert any("adds up with none, not with 300.00" in d for d in doubts)
 
 
 def test_the_script_sends_what_the_site_accepts():
@@ -186,13 +219,19 @@ def test_an_invoice_in_another_currency_is_pointed_out():
     ("\u201350.00", "50.00", False), ("- 50.00", "50.00", False), ("50.00-", "50.00", False), ("50.00 CR", "50.00", False),
     ("-$50.00", "50.00", False), ("($50.00)", "$50.00", False), ("1 250.00", "250.00", False), ("1 250.00", "1", False),
     ("1'250.00", "250.00", False), ("1.20 lakh", "1.20", False), ("Rs. 1,20,000/-", "1,20,000", True),
-    ("Box 25   640.00   16,000.00", "640.00", True), ("Box 2,000 14.50 29,000.00", "14.50", True)])
+    ("( 50.00 )", "50.00", False), ("-     50.00", "50.00", False), ("-Rs. 50.00", "50.00", False),
+    ("50.00   CR", "50.00", False), ("50.00 thousand", "50.00", False), ("1\u00a0250.00", "250.00", False),
+    ("PAID - - -\n50.00", "50.00", True), ("15 L", "15", True), ("Box 25   640.00   16,000.00", "640.00", True), ("Box 2,000 14.50 29,000.00", "14.50", True)])
 def test_a_number_must_stand_whole(found, value, there):
     assert bool(pdf._places(value, found, "number")) is there
 
 
 @pytest.mark.parametrize("found, value, kind, there", [
     ("Pay 12-3456-7890123-01", "12-3456-7890123", "bank", False), ("Pay 12-3456-7890123-01.", "12-3456-7890123-01", "bank", True),
+    ("12 - 3456 - 7890123 - 01", "12 - 3456 - 7890123", "bank", False), ("12-3456-7890123 -01", "12-3456-7890123", "bank", False),
+    ("12-3456-7890123   01", "12-3456-7890123", "bank", False), ("12-3456-7890123\u00a001", "12-3456-7890123", "bank", False),
+    ("12-3456-7890123\u201101", "12-3456-7890123", "bank", False), ("1234 5678\n9012", "1234 5678", "bank", False),
+    ("1234\n5678 9012", "5678 9012", "bank", False), ("A/c 1234 5678\n\n9 May", "1234 5678", "bank", True),
     ("A/c 1234 5678 9012", "1234 5678", "bank", False), ("A/c 1234 5678 9012", "5678 9012", "bank", False),
     ("A/c: 50100234567, IFSC", "50100234567", "bank", True), ("No TW-77", "77", None, False), ("No 2026/0045", "0045", None, False),
     ("PO-55/2", "PO-55", None, False), ("(PO-55).", "PO-55", None, True), ("INV 20418", "20418", None, True)])

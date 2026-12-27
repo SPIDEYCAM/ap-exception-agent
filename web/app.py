@@ -601,6 +601,8 @@ def fill_own(request, form):
     if not any(any(form.getlist(name)) for name in ours):
         filled = [(name, value) for name, value in filled if name not in ours]
         filled += [(name, line.get(name, "")) for line in lines for name in ours]
+    elif lines:
+        doubts.append("You had typed items already, so the items were left as they are")
     return own_page(request, place, FormData(filled), doubts=doubts or ["Nothing unclear"])
 
 

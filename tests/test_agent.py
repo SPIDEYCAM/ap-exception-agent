@@ -121,6 +121,11 @@ def test_sentences_from_different_places_are_checked_one_by_one():
     assert agent._parts("We agreed $5.00 a tub. No limit.", text)[1] == "No limit."
 
 
+def test_a_real_quote_too_short_to_prove_anything_is_left_out_and_an_invented_one_is_not():
+    assert agent._parts("Counted 180.", "Tue: Counted 180. All dry.") == []
+    assert agent._parts("Counted 190.", "Tue: Counted 180. All dry.") == ["Counted 190."]
+
+
 def test_a_guessed_order_is_refused(opened):
     proof = "OL-2291 is for the chutney and relish labels I ordered on PO-7634."
     assert "does not match that order" in refused(opened, "016", lambda keys: reply(
