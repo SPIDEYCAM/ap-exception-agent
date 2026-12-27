@@ -1,6 +1,5 @@
 import json
 import re
-import sqlite3
 import time
 
 import pytest
