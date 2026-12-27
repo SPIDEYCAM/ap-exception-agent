@@ -97,7 +97,7 @@ Actions: `approve`, `pay_reduced`, `hold`, `ask_supplier`, `reject_duplicate`, `
 
 ## Unknown is not zero
 
-A blank box in the form means that we do not know. If the order is blank, no order is saved and P6 fires, so nothing is compared with an order for zero. If what arrived is blank, there is no delivery record: P11 still fires and E3 holds the bill, but the page says that no delivery is recorded, not that too little arrived. An order that is only half filled in is refused. A 0 that someone typed counts as 0, so a typed 0 for arrived is a count of nothing. Shipping agreed must be filled in whenever the order is. If the tax or shipping on the bill is blank and the bill then does not add up, the form asks for them. A line that bills 0 is refused. The form cannot add a bank account to a supplier we already know, because that would clear the warning on other bills.
+A blank box in the form means that we do not know. If the order is blank, no order is saved and P6 fires, so nothing is compared with an order for zero. If what arrived is blank, there is no delivery record: P11 still fires and E3 holds the bill, but the page says that no delivery is recorded, not that too little arrived. An order that is only half filled in is refused. A 0 that someone typed counts as 0, so a typed 0 for arrived is a count of nothing. Shipping agreed must be filled in whenever the order is. If the tax or shipping on the bill is blank and the bill then does not add up, the form asks for them. A line that bills 0 is refused. The form cannot add a bank account to a supplier we already know, because that would quietly clear the warning on other bills. P22 is the way to do it.
 
 ## Not a mismatch
 
@@ -110,7 +110,9 @@ A blank box in the form means that we do not know. If the order is blank, no ord
 - P17: a total of $5,000 or more needs a second approver. Both must approve the same amount, and the same real order if the bill had none. The first approval lapses if a record or file changes, or if anyone passes the invoice on after it.
 - P21: when a recommended payment rests on a sentence in a file (E1, E2, E4), it can be approved only after a person has read that file and confirmed what it says. Code can prove who a file came from and which numbers are in it, but not what it means. Approving a reduced recommendation records the reduced amount.
 
-P16, P17 and P21 are enforced in `desk/decide.py`.
+- P22: anyone signed in can correct what we have on record about an order (ordered, order price, arrived, shipping agreed), fill in an order that was unknown, or add a bank account for a supplier that has none, with a reason. Whoever does cannot approve a bill it affects: any bill on that order, or for a bank account any bill of that supplier. Every correction is logged for good and shown on those bills. A bank account on file can never be replaced this way, the bill itself is never changed, and an order stays as it is once a bill on it is approved.
+
+P16, P17, P21 and P22 are enforced in `desk/decide.py`.
 
 ## Known gaps
 

@@ -33,6 +33,7 @@ from starlette.templating import Jinja2Templates
 from desk import (
     advice,
     agent,
+    correct,
     country,
     db,
     demo,
@@ -336,12 +337,14 @@ def load_case(conn, invoice_id):
                              (invoice["vendor_id"],)).fetchall()
     history = conn.execute("SELECT * FROM decisions WHERE invoice_id = ? ORDER BY id",
                            (invoice_id,)).fetchall()
-    advised = advice.latest(conn, invoice_id)
+    advised, fixed = advice.latest(conn, invoice_id), correct.history(conn, invoice)
     shown = [result, advised, tuple(invoice), order and tuple(order),
              [row | {"receipts": [tuple(r) for r in row.get("receipts", ())]} for row in lines],
-             [tuple(d) for d in documents], [tuple(h) for h in history]]
+             [tuple(d) for d in documents], [tuple(h) for h in history], fixed]
     return {"invoice": invoice, "result": result, "order": order, "lines": lines,
-            "documents": documents, "history": history, "advised": advised,
+            "documents": documents, "history": history, "advised": advised, "fixed": fixed,
+            "fix": correct.rows(conn, invoice), "no_bank": conn.execute(
+                "SELECT bank_account FROM vendors WHERE id = ?", (invoice["vendor_id"],)).fetchone()[0] is None,
             "first": first_approval(conn, invoice_id),
             "large": large(conn, invoice), "place": country.of(conn),
             "advice": advice_view(advised, invoice, documents),
@@ -354,7 +357,7 @@ async def case(request):
     return await run_in_threadpool(show_case, request, form)
 
 
-def show_case(request, form=None, error=None):
+def show_case(request, form=None, error=None, fixing=None):
     invoice_id = request.path_params["invoice_id"]
     conn = open_database()
     try:
@@ -375,7 +378,7 @@ def show_case(request, form=None, error=None):
                 error = str(problem)
         return templates.TemplateResponse(request, "case.html", page | {
             "online": online(request), "limits": (model.CONTEXT - model.REPLY, model.HOSTED_REPLY),
-            "error": error, "typed": form or {},
+            "error": error, "typed": form or {}, "fixing": fixing,
             "confirmed": form.getlist("confirmed") if form else []},
             status_code=400 if error else 200)
     finally:
@@ -398,6 +401,34 @@ def at_gate(mine, work, wait=0):
         return work()
     finally:
         gate.release()
+
+
+async def fix(request):
+    return await run_in_threadpool(save_fix, request, await request.form())
+
+
+def save_fix(request, form):
+    """Correct our own records behind one bill, then show it again."""
+    invoice_id, conn = request.path_params["invoice_id"], open_database()
+    try:
+        with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            page = load_case(conn, invoice_id)
+            same_books(form, conn)
+            if form.get("seen") != page["seen"]:
+                raise ValueError("Something changed since you opened this. Look again, then correct it.")
+            who, reason = request.state.who, str(form.get("reason", ""))
+            if "bank_on_file" in form:
+                correct.bank(conn, page["invoice"], who, str(form["bank_on_file"]), reason)
+            else:
+                names = ("item", "ordered", "order_price", "arrived")
+                typed = {item: values for item, *values in zip(*(map(str, form.getlist(n)) for n in names), strict=True)}
+                correct.order(conn, page["invoice"], who, typed, str(form.get("order_shipping", "")), reason, page["place"])
+    except ValueError as problem:
+        return show_case(request, error=str(problem), fixing=form)
+    finally:
+        conn.close()
+    return RedirectResponse(f"/invoice/{invoice_id}", 303)
 
 
 def take_turn(invoice_id, mine=None):
@@ -897,6 +928,7 @@ register_url_convertor("invoice", InvoiceId())
 app = Starlette(
     routes=[Route("/", queue), Route("/invoice/{invoice_id:invoice}", case, methods=["GET", "POST"]),
             Route("/invoice/{invoice_id:invoice}/ask", ask, methods=["POST"]),
+            Route("/invoice/{invoice_id:invoice}/correct", fix, methods=["POST"]),
             Route("/sign-in", sign_in, methods=["GET", "POST"]),
             Route("/sign-out", sign_out, methods=["POST"]),
             Route("/import", bring_in, methods=["GET", "POST"]),

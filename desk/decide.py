@@ -1,6 +1,6 @@
 """Record a person's decision. The model never calls this."""
 
-from desk import advice, country, db, rules
+from desk import advice, correct, country, db, rules
 
 
 def first_approval(conn, invoice_id):
@@ -57,6 +57,8 @@ def decide(conn, invoice_id, decision, who, note, seen, advised=None, ticks=(),
                     order = real and real["number"]
                 note = " ".join([note, *(f"[Confirmed: {c['says']}, file {c['file']}]"
                                          for c in advised["claims"])]).strip()
+            if correct.barred(conn, invoice, who, order):
+                raise ValueError("You corrected a record behind this invoice, so someone else must approve it (P22).")
         if (decision != "approve" or now.outcome != "matched") and not note:
             raise ValueError("Write a short reason.")
         if conn.execute("SELECT 1 FROM decisions WHERE invoice_id = ? AND decision <> 'escalate'",

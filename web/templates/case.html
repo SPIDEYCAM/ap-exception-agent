@@ -10,6 +10,7 @@
   <span class="value"><b>{{ (before + value)|count if value is not none else "Not recorded" }}</b>{% if note %} <small>{{ note }}</small>{% endif %}</span>
 </div>
 {% endmacro %}
+{% macro _said(value) %}{% if value is none or value == "" %}unknown{% elif value is string %}{{ value }}{% else %}{{ value[0] or "unknown" }} ordered at {{ value[1] or "unknown" }}, {{ value[2] or "unknown" }} arrived{% endif %}{% endmacro %}
 {% block main %}
 <section class="hero band">
   <p><a href="/">All bills</a></p>
@@ -53,6 +54,52 @@
   </div>
   {% endfor %}
   <p class="extra">Shipping {{ invoice.shipping|cash(invoice.currency) }}{% if order %}, order allows {{ order.shipping|cash(place.currency) }}{% endif %}. {{ place.tax }} {{ invoice.tax|cash(invoice.currency) }}.</p>
+  {% for c in fixed %}
+  <p class="extra"><strong>{{ "Corrected" if c.order_number else "Bank account added" }} by {{ c.corrected_by }}</strong> on {{ c.at }} UTC: {{ c.reason }}{% if c.order_number %}{% for name, now in c.now.items() if now != c.was[name] %}. {{ name }}: {{ _said(c.was.get(name)) }} became {{ _said(now) }}{% endfor %}{% endif %}. They cannot approve this bill.</p>
+  {% endfor %}
+  {% if not invoice.final %}
+  <details class="checks" id="correct"{% if fixing %} open{% endif %}>
+    <summary>Correct our records</summary>
+    {% if fixing %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <p class="small">Only for what we have on record. The bill itself cannot be changed. It is saved with your name, and you can then no longer approve a bill it affects.</p>
+    {% if no_bank %}
+    <form method="post" action="/invoice/{{ invoice.id }}/correct" class="own">
+      <input type="hidden" name="books" value="{{ place.code }}"><input type="hidden" name="seen" value="{{ seen }}">
+      <fieldset><legend>Add the bank account we know</legend>
+      <div class="fields">
+        <label>Bank account <input name="bank_on_file" required maxlength="100" value="{{ fixing.bank_on_file if fixing else '' }}"></label>
+        <label>Where you know it from <input name="reason" required maxlength="500" value="{{ fixing.reason if fixing and 'bank_on_file' in fixing else '' }}"></label>
+      </div>
+      <p class="small">Take it from your own records or a number you already had, never from this bill or an email. It cannot be replaced here later.</p>
+      <button class="quiet">Add the account</button></fieldset>
+    </form>
+    {% endif %}
+    {% if invoice.po_number and fix[0] %}
+    <form method="post" action="/invoice/{{ invoice.id }}/correct" class="own">
+      <input type="hidden" name="books" value="{{ place.code }}"><input type="hidden" name="seen" value="{{ seen }}">
+      <fieldset><legend>Order {{ invoice.po_number }}</legend>
+      <table>
+        <thead><tr><th>Item</th><th>Ordered</th><th>Order price</th><th>Arrived</th></tr></thead>
+        <tbody>
+        {% for item, known in fix[0].items() %}{% set n = loop.index0 %}
+        <tr><td data-label="Item">{{ item }}<input type="hidden" name="item" value="{{ item }}"></td>
+        {% for name, label in (("ordered", "Ordered"), ("order_price", "Order price"), ("arrived", "Arrived")) %}
+        {% set typed_here = fixing.getlist(name) if fixing else [] %}
+        <td data-label="{{ label }}"><input name="{{ name }}" aria-label="{{ label }}" inputmode="decimal" maxlength="200" value="{{ typed_here[n] if typed_here|length > n else known[loop.index0] }}"></td>
+        {% endfor %}</tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <div class="fields">
+        <label>Shipping agreed <input name="order_shipping" required inputmode="decimal" value="{{ fixing.order_shipping if fixing and 'order_shipping' in fixing else fix[1] }}"></label>
+        <label>Reason <input name="reason" required maxlength="500" value="{{ fixing.reason if fixing and 'item' in fixing else '' }}"></label>
+      </div>
+      <p class="small">Leave arrived blank if you do not know. Type 0 only if nothing came.</p>
+      <button class="quiet">Save the correction</button></fieldset>
+    </form>
+    {% endif %}
+  </details>
+  {% endif %}
   {% if result.findings or result.notes %}
   <details class="checks">
     <summary>Checks behind this</summary>
@@ -115,7 +162,7 @@
 <aside class="decide" id="decide">
   {% if invoice.final %}
   <h2>{{ "Approved" if invoice.final == "approve" else "Rejected" }}</h2>
-  <p>This is final and cannot be edited.</p>
+  <p>This is final and cannot be edited.</p>{% if fixing %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   {% else %}
   <h2>Your decision</h2>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}

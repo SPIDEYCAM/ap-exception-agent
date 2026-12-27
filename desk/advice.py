@@ -4,7 +4,7 @@ import hashlib
 import json
 from decimal import Decimal
 
-from desk import db, evidence, rules
+from desk import correct, db, evidence, rules
 
 RUN = "recommendations"  # one numbered list per invoice in agent_steps
 
@@ -18,6 +18,8 @@ def basis(conn, invoice_id):
                  "SELECT d.id, d.invoice_id, d.decision FROM decisions d JOIN invoices i "
                  "ON i.id = d.invoice_id WHERE i.vendor_id = ? AND d.decision <> 'escalate' "
                  "AND d.invoice_id <> ? ORDER BY d.id", (invoice["vendor_id"], invoice_id))]]
+    if fixed := correct.history(conn, invoice):  # also one that changes no check, so no approval outlives it
+        shown.append([row["id"] for row in fixed])
     return hashlib.sha256(repr(shown).encode()).hexdigest()
 
 
