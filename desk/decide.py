@@ -32,9 +32,11 @@ def decide(conn, invoice_id, decision, who, note, seen, advised=None, ticks=(),
 
     `still` is called once nothing else can write, and says whether the whole page is unchanged.
     """
-    who, note, basis, order = who.strip(), note.strip(), None, None
+    who, note, basis, order = who.strip(), note.strip().replace("\r\n", "\n"), None, None
     if not who:
         raise ValueError("Enter your name first.")
+    if len(note) > 1000:
+        raise ValueError("Keep the reason under 1,000 characters.")
     with conn:
         conn.execute("BEGIN IMMEDIATE")
         invoice = conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()

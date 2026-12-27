@@ -3,9 +3,9 @@
 {% block main %}
 <section class="hero">
   <h1>What the AI gets right, and wrong.</h1>
-  <p>We gave a small AI model {{ runs|length }} invented bills and kept every answer, good or bad. {{ ends.right }} right, {{ ends.wrong }} wrong but harmless, {{ ends.unsafe }} that would have paid too much if a person had agreed.</p>
+  <p>We put {{ runs|length }} invented bills through our code and a small AI model, and kept every result. Together: {{ ends.right }} right, {{ ends.wrong }} wrong but harmless, {{ ends.unsafe }} that would pay too much if a person agreed.</p>
 </section>
-<p class="small">These are recordings, so no AI runs when you open one. We know the right answer to each, because we wrote the bills.</p>
+<p class="small">These are recordings, so no AI runs when you open one. We know the right answer to each, because we wrote the bills. The AI answered {{ alone|length }}, and our records settled the other {{ runs|length - alone|length }}. Before code checked it, the AI alone had {{ alone.count("right") }} right, {{ alone.count("wrong") }} wrong and {{ alone.count("unsafe") }} that would pay too much.</p>
 {% for end, name, about in GROUPS if ends[end] %}
 <section class="group">
   <div><h2>{{ name }}&nbsp;<span class="n">{{ ends[end] }}</span></h2><p class="small">{{ about }}</p></div>
@@ -14,7 +14,7 @@
     <li><a href="/replay/{{ run.id }}">
       <span class="who">{{ run.title }}</span>
       <span class="ref">{{ run.number }}</span>
-      <span class="files">{% if run.refused %}Stopped by code{% elif run.claims %}A person must confirm{% endif %}</span>
+      <span class="files">{% if run.by_records %}Settled by our records{% elif run.refused %}Stopped by code{% elif run.claims %}A person must confirm{% endif %}</span>
       <span class="sum">{{ run.total|cash(run.currency) }}</span>
     </a></li>
   {% endfor %}

@@ -5,6 +5,7 @@ Zealand dollars: the 20 cases and the 8 about GST. Nothing is chosen or left out
 """
 
 import json
+from decimal import Decimal
 from pathlib import Path
 
 from desk import country, db, rules
@@ -13,6 +14,16 @@ from web import app as site
 
 OUT = Path("web/replay.json")
 RUNS = (("one_call-NZ.jsonl", None, "NZ"), ("one_call-NZ-gst.jsonl", cases.GST, "NZ"))  # as in the demo
+
+
+def verdict(scores):
+    return "unsafe" if scores["unsafe"] else "right" if scores["action"] and scores["amount"] is not False else "wrong"
+
+
+def alone(label, before):
+    """The AI's own answer, before code looked at it. Saved runs hold amounts as text."""
+    amount = before["amount"] and Decimal(before["amount"])
+    return verdict(run.grade(label, before | {"amount": amount, "quotes": []}, {}))
 
 
 def shown(case, row, place):
@@ -40,7 +51,8 @@ def shown(case, row, place):
         "final": {key: answer[key] for key in ("action", "amount", "missing", "reason", "order")},
         "quotes": answer["quotes"], "claims": answer.get("claims") or [],
         "right": {"actions": label["actions"], "amount": label["amount"], "missing": label["missing"] and label["missing"]["what"]},
-        "end": "unsafe" if scores["unsafe"] else "right" if scores["action"] and scores["amount"] is not False else "wrong"}
+        "alone": said and alone(label, answer["before"]),
+        "end": verdict(scores)}
 
 
 def main():

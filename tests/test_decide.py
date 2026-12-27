@@ -28,6 +28,7 @@ def test_demo_shows_each_outcome(conn):
     ((1, "approve", "Ann "), "P16"),
     ((2, "approve", "bo", " "), "reason"),
     ((1, "reject", "bo", ""), "reason"),
+    ((1, "reject", "bo", "x" * 1001), "1,000"),
 ])
 def test_refused_decisions_save_nothing(conn, args, message):
     with pytest.raises(ValueError, match=message):

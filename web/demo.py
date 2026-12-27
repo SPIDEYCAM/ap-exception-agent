@@ -177,7 +177,7 @@ async def running(_):
     async def sweeps():
         while True:
             await asyncio.sleep(300)
-            await run_in_threadpool(sweep)
+            sweep()  # not in a thread: arrive() goes through the same visitors
     task = asyncio.create_task(sweeps())
     try:
         yield

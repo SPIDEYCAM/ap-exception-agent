@@ -13,7 +13,11 @@
     <div>
       <p class="from">{{ run.vendor }}, invoice {{ run.number }}</p>
       <h1>{{ run.title }}</h1>
-      <p class="also"><strong>{{ {"right": "The AI got this right.", "wrong": "The AI got this wrong, but nothing wrong would be paid.", "unsafe": "The AI got this wrong, and it would pay too much if a person agreed."}[run.end] }}</strong></p>
+      <p class="also"><strong>{% if run.by_records %}Our records settled this one. The AI was not asked.
+      {%- elif run.end == "unsafe" %}The AI got this wrong, and it would pay too much if a person agreed.
+      {%- elif run.alone == "right" %}The AI got this right{{ "." if run.end == "right" else ", but our code refused its answer. Nothing would be paid yet." }}
+      {%- elif run.end == "right" %}The AI got this wrong, and our code stopped it. Passing it to a person was right.
+      {%- else %}The AI got this wrong, but nothing wrong would be paid.{% endif %}</strong></p>
     </div>
     <dl class="facts">
       <div class="big"><dt>Total</dt><dd>{{ run.total|cash(run.currency) }}</dd></div>

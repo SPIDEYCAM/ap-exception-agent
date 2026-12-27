@@ -717,7 +717,7 @@ templates.env.globals["recorded"] = recorded
 def replays(request):
     runs = list(REPLAY.values())
     return templates.TemplateResponse(request, "replays.html", {
-        "runs": runs, "GROUPS": GROUPS, "ends": {end: sum(r["end"] == end for r in runs) for end, _, _ in GROUPS}})
+        "runs": runs, "alone": [r["alone"] for r in runs if r["alone"]], "GROUPS": GROUPS, "ends": {end: sum(r["end"] == end for r in runs) for end, _, _ in GROUPS}})
 
 
 def replay(request):
