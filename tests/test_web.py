@@ -393,6 +393,12 @@ def test_a_payment_needs_the_email_read_and_ticked(visit, thinks):
     assert "Approved for $1,680.00" in visit(path)[2].replace("</b>", "").replace("<b>", "")
 
 
+def test_the_form_says_what_a_pdf_never_fills_in(visit):
+    page = visit("/check")[2]
+    assert "It never fills in what you ordered or what arrived" in page
+    assert page.count("From your own records, not from this bill") == 1
+
+
 def test_when_a_bill_adds_gst_the_tick_asks_about_it_and_is_saved(visit, monkeypatch):
     with closing(site.open_people()) as conn, conn:
         country.choose(conn, "IN")

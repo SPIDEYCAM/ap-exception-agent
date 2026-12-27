@@ -17,7 +17,7 @@
       <label>Text of the invoice <textarea name="pdf_text" rows="{{ 14 if typed and typed.pdf_text else 4 }}" maxlength="60000" spellcheck="false">{{ typed.pdf_text if typed }}</textarea></label>
       <input type="hidden" name="to" value="{{ online.id if online }}">
       <button class="quiet" name="read" value="yes" formnovalidate>Fill in the form from this text</button>
-      <p class="small">{% if online %}<strong>This sends the text to {{ online.name }}</strong>, and you pay them.{% else %}The AI on this computer copies it, and nothing is sent out.{% endif %} The PDF is not kept. Skip this if you would rather type.</p>
+      <p class="small">{% if online %}<strong>This sends the text to {{ online.name }}</strong>, and you pay them.{% else %}The AI on this computer copies it, and nothing is sent out.{% endif %} The PDF is not kept. It never fills in what you ordered or what arrived: those come from you, or a wrong bill would only be compared with itself. Skip this if you would rather type.</p>
       {% if doubts %}<p><strong>Filled in by AI. Compare every field with the PDF before you save, the bank account above all.</strong></p><ul class="doubts">{% for d in doubts %}<li>{{ d }}.<input type="hidden" name="doubt" value="{{ d }}"></li>{% endfor %}</ul>{% endif %}
     </div>
   </fieldset>
@@ -33,6 +33,7 @@
     <p class="small">If the two bank accounts differ, or you do not know theirs, a person must check. Take the one you know from your own records, never from this invoice.</p>
   </fieldset>
   <fieldset><legend>Items</legend>
+    <p class="small"><strong>From your own records, not from this bill:</strong> ordered, order price, arrived, and shipping agreed.</p>
     <table>
       <thead><tr><th>Item</th><th>Ordered</th><th>Order price</th><th>Arrived</th><th>Billed</th><th>Billed price</th></tr></thead>
       <tbody id="lines">
