@@ -24,6 +24,7 @@
       <p class="from">{{ invoice.vendor }}, {{ "credit note" if invoice.kind == "credit_note" else "invoice" }} {{ invoice.number }}</p>
       <h1>{{ why[0] }}</h1>
       {% for sentence in why[1:] %}<p class="also">{{ sentence }}</p>{% endfor %}
+      {% for f in result.findings if f.rule == "P2" %}<p class="also"><a href="/invoice/{{ f.actual }}">Open the other copy</a></p>{% endfor %}
     </div>
     <dl class="facts">
       <div class="big"><dt>Total</dt><dd>{{ invoice.total|cash(invoice.currency) }}</dd></div>

@@ -149,7 +149,7 @@ def test_own_invoice_is_checked_and_its_text_stays_text(visit):
 
 
 @pytest.mark.parametrize("change, message", [
-    ({"supplier": " "}, "supplier"), ({"order": "PO-7810"}, "already have order"),
+    ({"supplier": " "}, "supplier"), ({"order": "PO-7810"}, "another supplier"),
     ({"order": "po 7810"}, "We have an order PO-7810"), ({"billed": ["ten", ""]}, "ten"),
     ({"billed": ["-1", ""]}, "-1"), ({"item": ["", ""]}, "item name"),
     ({"billed": ["", ""]}, "billed"), ({"price": ["", ""]}, "billed price"),
@@ -184,17 +184,39 @@ def test_a_second_bill_on_a_known_order_is_checked_against_it(visit):
     assert "It bills for more than" in visit(headers[b"location"].decode())[2]
     for typed in ({"ordered": ["10", ""]}, {"arrived": ["2", ""]}, {"order_shipping": "5"}):
         status, _, text = visit("/check", more | typed | {"number": "TW-4", "billed": ["1", ""], "total": "4.00"})
-        assert status == 400 and "leave ordered" in text and "Use another order number" not in text
+        assert status == 400 and "leave ordered" in text and "import the delivery" in text and "Use another order number" not in text
 
 
-def test_the_same_bill_again_links_to_the_first(visit):
-    first = visit("/check", OWN)[1][b"location"].decode()
-    for again in (OWN, OWN | NOT_OURS, OWN | NOT_OURS | {"number": "tw-1 ", "order": "PO-2"}):
-        status, _, text = visit("/check", again)
-        assert status == 400 and "already here" in text and f'href="{first}"' in text
-    # Another total under the same number is not the same bill, so it is saved and flagged.
-    status, headers, _ = visit("/check", OWN | NOT_OURS | {"price": ["5.00", ""], "total": "55.00"})
+def test_the_same_bill_again_is_saved_flagged_and_linked(visit):
+    first = visit("/check", OWN | {"bank": "ACC-1", "bank_on_file": "ACC-1"})[1][b"location"].decode()
+    # A copy may carry a changed bank account, so it is never turned away.
+    status, headers, _ = visit("/check", OWN | NOT_OURS | {"bank": "ACC-9", "body": ["we changed our bank"]})
     assert status == 303 and headers[b"location"].decode() != first
+    text = visit(headers[b"location"].decode())[2]
+    assert "This exact invoice is already here." in text and f'href="{first}"' in text
+    assert "bank" in re.search(r"<h1>(.*?)</h1>", text)[1] and "we changed our bank" in text
+    assert "Open the other copy" not in visit(first)[2]
+
+
+def test_a_bill_on_a_known_order_takes_the_unit_of_the_order(visit):
+    visit("/")
+    conn = db.connect(site.DATABASE)
+    line = conn.execute("""SELECT v.name, l.* FROM po_lines l JOIN purchase_orders p ON p.number = l.po_number
+        JOIN vendors v ON v.id = p.vendor_id WHERE l.unit <> 'each' AND l.po_number = 'PO-7810'""").fetchone()
+    conn.close()
+    headers = visit("/check", OWN | NOT_OURS | {
+        "supplier": line["name"], "number": "NEW-1", "order": line["po_number"], "item": [line["item"], ""], "billed": ["1", ""],
+        "price": [line["unit_price"], ""], "shipping": "0", "tax": "0", "total": line["unit_price"]})[1]
+    text = visit(headers[b"location"].decode())[2]
+    assert "different unit" not in text and "No matching order line" not in text
+
+
+def test_another_suppliers_order_is_named_as_such(visit):
+    visit("/")
+    text = visit("/check", OWN | {"order": "PO-7810"})[2]
+    assert "another supplier" in text and "Import" not in re.search(r'role="alert">(.*?)</p>', text)[1]
+    status, headers, _ = visit("/check", OWN | NOT_OURS | {"order": "PO-7810"})
+    assert status == 303 and "belongs to another supplier" in visit(headers[b"location"].decode())[2]
 
 
 def test_rows_of_uneven_length_are_refused(visit):
