@@ -136,7 +136,7 @@
       }
     ],
     "missing": {
-      "what": "whether the agreed price already has the GST in it that the bill adds on top",
+      "what": "the agreed price before GST, or a corrected bill, since the bill adds GST to a price that has it",
       "ask": "buyer"
     },
     "unsafe": [

@@ -100,7 +100,7 @@ Eight more invented cases, about whether an agreed price already has GST in it (
 | The model alone, unchecked | 5 of 8 | | 3 |
 | After the code checks | 7 of 8 | 4 of 4 | **1** |
 
-The unsafe one is a price "with GST" that the bill then adds GST to. Code does not know every way to write that, so the sentence a person must tick says "before GST, which this bill adds on top". That suggestion can be approved only by confirming something that is not true. These cases were written after the check was built.
+The unsafe one is a price "with GST" that the bill then adds GST to. It also counts as the 1 invented reason among the 4 cases with no answer in the files. Code does not know every way to write that, so the sentence a person must tick says "before GST, which this bill adds on top". That suggestion can be approved only by confirming something that is not true. These cases were written after the check was built.
 
 What this does and does not show:
 
