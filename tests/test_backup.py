@@ -78,7 +78,7 @@ def test_killing_the_program_leaves_the_case_open_and_usable(visit, monkeypatch,
     assert ended.returncode == 9
     assert decisions(bill) == []
     page = visit(f"/invoice/{bill}")[2]
-    assert "Your decision" in page and "Ask the investigator" in page
+    assert "Your decision" in page and "Ask the AI" in page
     assert visit(f"/invoice/{bill}", {"decision": "reject", "note": "x", "seen": look(visit, bill)})[0] == 303
     assert decisions(bill) == [("reject", "bo")]
     assert sqlite3.connect(site.DATABASE).execute("PRAGMA integrity_check").fetchone()[0] == "ok"

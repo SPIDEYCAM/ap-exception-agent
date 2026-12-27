@@ -218,13 +218,13 @@ def _order(conn, invoice, answer, files, ours, quotes, claim):
 
 
 def _priced(place, price, row, text):
-    """How the quoted text writes this price, or None if it is not surely in our currency."""
+    """(kind, how the quoted text writes this price), or None if it is not surely in our currency."""
     if place.code != "US" and money.scaled(row["subject"] + "\n" + row["body"]):
         return None
     for kind, value, written in money.read(text, place):
         if value == price and (kind == "sure" or (kind == "own" or place.code == "US")
                                and not money.foreign(row["subject"] + "\n" + row["body"], place)):
-            return written
+            return kind, written
     return None
 
 
@@ -245,7 +245,9 @@ def _price(place, invoice, line, price, files, ours, quotes, claim):
         if (row["channel"] in AGREES and n != proof[0]["id"] and row["date"] >= proof[0]["date"]
                 and names & _words(text) and place.amounts(text, unclear=True) - {price}):
             return "problem", f"{line['item']}: a later file of ours gives another amount"
-    written = "" if place.code == "US" else f", written as “{_priced(place, price, *proof)}”"
+    kind, written = _priced(place, price, *proof)
+    # A plain $ may be someone else's, so the person sees how the file puts it.
+    written = "" if kind == "sure" or place.code == "US" else f", written as “{written}”,"
     return claim(*proof, f"we agreed to {place.sign}{price}{written} for {line['item']}, and it applied on {invoice['date']}")
 
 

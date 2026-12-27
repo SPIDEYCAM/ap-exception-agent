@@ -36,12 +36,12 @@ def test_an_unfinished_answer_can_be_asked_again(visit, monkeypatch, broken):
     path = f"/invoice/{waiting('RC-8817')}"
     visit(path + "/ask", {})
     page = visit(path)[2]
-    assert "It could not settle this one" in page and "Ask the investigator again" in page
+    assert "It could not settle this one" in page and "Ask the AI again" in page
     monkeypatch.setattr(site.agent, "one_call", lambda *a: agent.to_person("x") | {
         "action": "hold", "refused": False, "reason": "Second try."})
     visit(path + "/ask", {})
     page = visit(path)[2]
-    assert "Second try." in page and "Ask the investigator" not in page
+    assert "Second try." in page and "Ask the AI" not in page
 
 
 def test_an_old_tab_cannot_pay_for_the_same_answer_twice(visit, provider):
@@ -244,7 +244,7 @@ def test_a_file_that_arrives_while_the_model_reads_voids_its_answer(visit, monke
 
     monkeypatch.setattr(site.agent, "one_call", slow)
     status, _, page = visit(f"/invoice/{bill}/ask", {})
-    assert status == 400 and "changed while" in page and "The investigator suggests" not in page
+    assert status == 400 and "changed while" in page and "The AI suggests" not in page
     monkeypatch.setattr(site.agent, "one_call", answer)
     assert visit(f"/invoice/{bill}/ask", {})[0] == 303  # and it can be asked again
 

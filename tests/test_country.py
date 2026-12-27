@@ -284,7 +284,9 @@ def test_outside_the_us_a_bare_number_proves_nothing_and_the_person_sees_how_it_
     said = "the agreed price of the widget is now {} each"
     for place, bare, marked in ((NZ, "12.00", "NZ$12.00"), (IN, "12.00", "Rs. 12.00"), (EU, "12,00", "12,00 €")):
         assert not proves(place, said.format(bare))
-        assert marked in proves(place, said.format(marked)).partition("written as")[2]
+        assert "written as" not in proves(place, said.format(marked)) or place is IN
+    for place, marked in ((NZ, "$12.00"), (IN, "Rs. 12.00")):  # other countries use these marks too
+        assert f"{marked}”" in proves(place, said.format(marked)).partition("written as")[2]
     assert proves(US, said.format("12.00"))  # the published scores rest on this
 
 

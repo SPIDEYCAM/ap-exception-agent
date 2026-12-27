@@ -175,7 +175,7 @@ def test_a_busy_provider_leaves_the_question_open(visit, provider):  # noqa: F81
     cookie = sign(visit)[1].split(";")[0]
     provider.status = 429
     status, _, page = visit(f"/invoice/{bill}/ask", {"to": "groq"}, cookie=cookie)
-    assert status == 400 and "limit" in page and "Ask the investigator first" in page
+    assert status == 400 and "limit" in page and "Ask the AI first" in page
     assert not site.READING.locked()
 
 

@@ -380,7 +380,7 @@ def at_gate(mine, work):
     """Do the work if a model is free, else raise Unavailable."""
     gate = CALLS if mine else READING
     if not gate.acquire(blocking=False):
-        raise model.Unavailable(CROWDED if mine else "The investigator is reading another invoice. "
+        raise model.Unavailable(CROWDED if mine else "The AI is reading another invoice. "
                                 "Try again in a minute.")
     try:
         return work()
@@ -418,7 +418,7 @@ def investigate(invoice_id, mine=None):
         if given and not given["stopped"]:  # an old tab: the answer is already on the page
             return None
         if not mine and not model.ready():
-            return ("The investigator needs Ollama running on this computer. Start Ollama, "
+            return ("The AI needs Ollama running on this computer. Start Ollama, "
                     "then ask again.")
         arm = partial(agent.one_call, chat=partial(model.hosted, *mine)) if mine else agent.one_call
         before = advice.basis(conn, invoice_id)

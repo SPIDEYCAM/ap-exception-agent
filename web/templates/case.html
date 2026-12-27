@@ -65,7 +65,7 @@
 <div>
 {% if advice %}
 <section class="advice" id="advice" aria-labelledby="advised">
-  <p class="from">{{ "Our records suggest" if advice.by_records else "The investigator suggests" }}</p>
+  <p class="from">{{ "Our records suggest" if advice.by_records else "The AI suggests" }}</p>
   <h2 id="advised">{{ advice.headline }}</h2>
   {% if advice.failed %}
   <p>It has no advice that passed our checks, so read the files yourself.</p>
@@ -119,7 +119,7 @@
   {% if result.outcome == "investigate" and (not advice or advice.stopped) %}
   <form method="post" action="/invoice/{{ invoice.id }}/ask" class="ask">
     <input type="hidden" name="books" value="{{ place.code }}">
-    <button class="quiet" data-busy="Reading the files…">Ask the investigator {{ "again" if advice else "first" }}</button>
+    <button class="quiet" data-busy="Reading the files…">Ask the AI {{ "again" if advice else "first" }}</button>
     {% if online %}
     <input type="hidden" name="to" value="{{ online.id }}">
     <p class="small"><strong>This sends the invoice, its order, deliveries and other bills on it, and text from this supplier’s files to {{ online.name }}.</strong>
@@ -142,7 +142,7 @@
       <button name="decision" value="escalate" class="quiet">Pass to someone else</button>
     </div>
   </form>
-  {% if advice and advice.claims %}<p class="small">To approve, first tick what you read under “The investigator suggests”.</p>{% endif %}
+  {% if advice and advice.claims %}<p class="small">To approve, first tick what you read under “The AI suggests”.</p>{% endif %}
   <p class="small">Approving records your decision. It does not pay anyone.</p>
   {% endif %}
   {% if history %}

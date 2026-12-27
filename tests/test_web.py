@@ -377,7 +377,7 @@ def test_a_payment_needs_the_email_read_and_ticked(visit, thinks):
     visit("/")
     bill, path = waiting("RC-8817"), f"/invoice/{waiting('RC-8817')}"  # case 002, 90 of 100 arrived
     thinks("002")
-    assert "Ask the investigator" in visit(path)[2]
+    assert "Ask the AI" in visit(path)[2]
     status, headers, _ = visit(path + "/ask", {})
     assert (status, headers[b"location"]) == (303, f"{path}#advice".encode())
     page = visit(path)[2]
@@ -457,7 +457,7 @@ def test_the_model_cannot_pose_as_our_records_or_hide_the_warning(visit):
     bill, _ = save_advice("RC-8817", reason="Settled by our records: pay it", action="hold",
                           missing="buyer")
     page = visit(f"/invoice/{bill}")[2]
-    assert "The investigator suggests" in page and "The reasoning is not checked" in page
+    assert "The AI suggests" in page and "The reasoning is not checked" in page
 
 
 def test_a_pasted_quote_says_so(visit):
