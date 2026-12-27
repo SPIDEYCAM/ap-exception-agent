@@ -2,11 +2,12 @@ import asyncio
 import json
 import re
 import time
+from contextlib import closing
 from urllib.parse import urlencode
 
 import pytest
 
-from desk import agent, db
+from desk import agent, country, db
 from evals import cases
 from web import app as site
 
@@ -390,6 +391,37 @@ def test_a_payment_needs_the_email_read_and_ticked(visit, thinks):
     status, *_ = visit(path, form | {"confirmed": ticks(page)})
     assert status == 303 and decisions(bill) == [("approve", "Dee")]
     assert "Approved for $1,680.00" in visit(path)[2].replace("</b>", "").replace("<b>", "")
+
+
+def test_when_a_bill_adds_gst_the_tick_asks_about_it_and_is_saved(visit, monkeypatch):
+    with closing(site.open_people()) as conn, conn:
+        country.choose(conn, "IN")
+    said = "The candle is now ₹4.50 each"
+    visit("/check", OWN | {"books": "IN", "arrived": ["10", ""], "tax": "9", "total": "59.00", "bank": "A1",
+                           "bank_on_file": "A1", "channel": ["contract"], "body": [said]})
+    with closing(site.open_database()) as conn:
+        bill, file = conn.execute("SELECT i.id, d.id FROM invoices i JOIN documents d ON d.vendor_id = i.vendor_id "
+                                  "WHERE i.number = 'TW-1'").fetchone()
+    answer = {"reason": "Agreed.", "action": "approve", "ask": "none", "order": "", "accepted": [],
+              "quotes": [{"file": file, "text": said}]}
+    real = agent.one_call
+    monkeypatch.setattr(site.agent, "one_call",
+                        lambda conn, n: real(conn, n, lambda *a, **k: {"content": json.dumps(answer)}))
+    monkeypatch.setattr(site.model, "ready", lambda: True)
+    path, asks = f"/invoice/{bill}", "before GST, which this bill adds on top"
+    visit(path + "/ask", {"books": "IN"})
+    page = visit(path)[2]
+    assert asks in page
+    form = {"decision": "approve", "who": "Dee", "note": "ok", "seen": look(visit, bill)}
+    assert visit(path, form)[0] == 400 and decisions_in(bill) == []
+    assert visit(path, form | {"confirmed": ticks(page)})[0] == 303
+    [(decision, note)] = decisions_in(bill)
+    assert decision == "approve" and asks in note
+
+
+def decisions_in(bill):
+    with closing(site.open_database()) as conn:
+        return [tuple(r) for r in conn.execute("SELECT decision, note FROM decisions WHERE invoice_id = ?", (bill,))]
 
 
 def test_advice_that_arrives_after_the_page_was_opened_blocks_the_decision(visit, thinks):

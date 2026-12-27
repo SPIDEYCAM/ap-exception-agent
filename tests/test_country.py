@@ -286,6 +286,7 @@ def test_a_later_tax_rate_or_weight_is_not_another_price():
     ("each", "18", "", True), ("each plus GST", "18", "", True), ("each, not including GST", "18", "", True),
     ("each incl GST", "18", "", False), ("each, GST inclusive", "18", "", False), ("each inclusive of all taxes", "18", "", False),
     ("each incl GST", "0", "", True),  # and the bill adds none
+    ("each incl GST invoice us monthly", "18", "", False),
     ("each", "18", "The widget price I gave you includes GST.", False)])
 def test_a_price_with_gst_in_it_does_not_prove_that_price_plus_gst(words, tax, later, fine):
     for place in (IN, NZ):
@@ -306,6 +307,13 @@ def test_a_price_with_gst_in_it_does_not_prove_that_price_plus_gst(words, tax, l
     ("including CGST and SGST", True), ("inclusive of IGST", True), ("incl.GST", True), ("incl-GST", True),
     ("includes the GST", True), ("inclusive of all applicable taxes", True), ("GST already included", True),
     ("GST has been included", True), ("incl. 18% GST", True),
+    ("incl GST\nInvoice total 5", True), ("incl GST, invoice attached", True),
+    ("incl GST invoice us monthly", True), ("incl GST No. 1 grade", True), ("inclusive GST invoice", True),
+    ("Rate incl. GST  No. of boxes", True), ("incl. GST Number 1 grade", True), ("Total inc GST Invoice 7", True),
+    ("prices include GST, include the GST number", True), ("prices include GST no extra charge", True),
+    # Skipping "Tax Invoice" headings or "include the GST number" made code miss these, twice. A false alarm is safer.
+    ("All prices include GST\nInvoices are due in 30 days", True), ("Our rates include GST invoice us monthly", True),
+    ("Inc GST no extra charges", True), ("TOTAL INC TAX  INVOICE A-1", True),
     ("including GSTIN", False), ("excluding CGST", False), ("not including IGST", False), ("GST not included", False),
     ("GST has not been included", False), ("freight included. GST extra", False)])
 def test_the_ways_people_write_that_gst_is_in_a_price(words, said):
