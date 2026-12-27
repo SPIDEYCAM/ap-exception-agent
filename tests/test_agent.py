@@ -111,6 +111,16 @@ def test_an_invented_quote_is_refused(opened):
         "approve", [(keys["d3"], "I've agreed $12.00 a tub for everything.")]))
 
 
+def test_sentences_from_different_places_are_checked_one_by_one():
+    text = "We agreed $5.00 a tub. It rained all day.\nCarriage stays at $14.00 now."
+    joined = "We agreed $5.00 a tub. Carriage stays at $14.00 now."
+    assert agent._parts(joined, text) == ["We agreed $5.00 a tub.", "Carriage stays at $14.00 now."]
+    assert agent._parts(joined.replace("tub.", "tub;"), text) == ["We agreed $5.00 a tub", "Carriage stays at $14.00 now."]
+    made_up = "We agreed $5.00 a tub. Pay it all today please."
+    assert agent._parts(made_up, text)[1] == "Pay it all today please."  # stays, so it is refused
+    assert agent._parts("We agreed $5.00 a tub. No limit.", text)[1] == "No limit."
+
+
 def test_a_guessed_order_is_refused(opened):
     proof = "OL-2291 is for the chutney and relish labels I ordered on PO-7634."
     assert "does not match that order" in refused(opened, "016", lambda keys: reply(

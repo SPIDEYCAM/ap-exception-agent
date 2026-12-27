@@ -159,13 +159,16 @@ def _answer(conn, invoice_id, raw, shown):
 
 
 def _parts(text, shown):
-    """A quote shortened with "..." is several quotes, and each must be in the file on its own.
+    """A quote shortened with "...", or made of sentences from different places, is several quotes, and each
+    must be in the file on its own.
 
     A part under four words is left out if the file has it, since it proves nothing alone.
     """
     if guard.find_quote(text, shown):
         return [text]
     parts = [p.strip() for p in re.split(r"\[?(?:\.{3,}|…)\]?", text) if p.strip(" .")]
+    parts = [piece for p in parts for piece in (
+        [p] if guard.find_quote(p, shown) else filter(None, re.split(r"\s*;\s+|(?<=[.!?])\s+", p)))]
     kept = [p for p in parts if len(p.split()) >= 4 or p not in shown]
     return kept or [text]
 
