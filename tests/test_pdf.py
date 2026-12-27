@@ -210,6 +210,22 @@ def test_freight_that_may_be_an_item_is_not_shipping_when_the_lines_are_unclear(
     assert values["shipping"] == "" and any("may be one of the items" in d for d in doubts)
 
 
+@pytest.mark.parametrize("before, taxes, tax", [
+    ("90.00", ["8.10", "8.10"], "16.20"), ("91.50", ["8.10", "8.10"], ""), ("90.00", ["8.10", "7.10"], "")])
+def test_two_taxes_on_a_discounted_bill_are_added_when_the_amount_before_tax_is_there(before, taxes, tax):
+    text = f"Item  Qty  Price  Disc  Amount\nCandle  10  10.00  10%  90.00\nTaxable value {before}\nCGST 8.10\nSGST 8.10\nTotal 106.20"
+    text = text.replace("90.00\nTaxable", f"{before}\nTaxable")
+    line = {"item": "Candle", "quantity": "10", "price": "10.00"}
+    assert pdf.fields(text, says(taxes=taxes, shipping="", total="106.20", lines=[line]), IN)[0]["tax"] == tax
+
+
+@pytest.mark.parametrize("words, there", [("Total (GST inclusive)", True), ("Price incl GST", True),
+                                          ("All prices include tax", True), ("Exclusive of GST", False), ("Total GST", False)])
+def test_a_bill_whose_prices_include_tax_is_pointed_out(words, there):
+    doubts = pdf.fields("\n".join([*LINES, words]), says(), country.COUNTRIES["NZ"])[2]
+    assert any("tax is included" in d for d in doubts) is there
+
+
 def test_a_total_that_includes_gst_has_no_tax_to_copy():
     text = "Item  Qty  Price  Amount\nCandle  10  4.50  45.00\nTotal (GST inclusive)  $45.00"
     values, _, doubts = pdf.fields(text, says(taxes=["45.00"], shipping="", total="$45.00"), country.COUNTRIES["NZ"])

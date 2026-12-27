@@ -151,6 +151,8 @@ def fields(found, chat, place):
         elif note:
             doubts.append(f"Item {n}: {note}")
         lines.append({"item": item, "billed": billed, "price": price})
+    if INCLUDED.search(found):
+        doubts.append("It says that tax is included. If its prices include tax, compare them with care: your order may not")
     values["tax"] = _tax(taxes, values, lines, found, amounts, place, doubts)
     return values, lines, doubts
 
@@ -225,6 +227,8 @@ def _row(row, found, place):
     return many, each, f"the AI read {said[0]} at {said[1]}, but its row says {many} at {each}"
 
 
+INCLUDED = re.compile(r"\b(?:incl(?:usive|udes?|uding|\.)?\s{1,3}(?:of\s{1,3})?(?:GST|VAT|tax)|(?:GST|VAT|tax)\s{1,3}incl)",
+                      re.IGNORECASE)
 TAXES = re.compile(r"\b(?:[CSI]?GST|UTGST|VAT|tax)\b", re.IGNORECASE)
 FREIGHT = re.compile(r"\b(?:freight|shipping|carriage|delivery|postage|courier)\b", re.IGNORECASE)
 
@@ -253,6 +257,12 @@ def _tax(taxes, values, lines, found, written, place, doubts):
         if values["shipping"] and any(FREIGHT.search(line["item"]) for line in lines):
             doubts.append(f"Shipping: {values['shipping']} may be one of the items, so it is empty")
             values["shipping"] = ""
+        # The amount before tax may be on the bill, and then the lines are not needed.
+        summed = sum(map(value, sure))
+        if whole and len(sure) > 1 and any(0 < one < total and abs(one + summed - total) <= place.rounding
+                                           for one in written):
+            doubts.append(f"Tax: we took {' and '.join(sure)}, because the bill then adds up")
+            return f"{summed:.2f}".replace(".", "," if place.code == "EU" else ".")
         if len(sure) > 1:
             doubts.append("Tax: there are several amounts and we could not check their sum, so it is empty")
         return alone
