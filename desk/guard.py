@@ -4,7 +4,7 @@ import re
 import sqlite3
 from decimal import Decimal
 
-from desk import country, db, rules
+from desk import country, db, money, rules
 
 WAITING = {"hold", "ask_supplier", "escalate"}
 PAYING = {"approve", "pay_reduced"}
@@ -184,24 +184,34 @@ def _order(conn, invoice, answer, files, ours, quotes, claim):
     return claim(*proof, f"invoice {invoice['number']} is for order {real['number']}")
 
 
+def _priced(place, price, row, text):
+    """How the quoted text writes this price, or None if it is not surely in our currency."""
+    for kind, value, written in money.read(text, place):
+        if value == price and (kind == "sure" or (kind == "own" or place.code == "US")
+                               and not money.foreign(row["subject"] + "\n" + row["body"], place)):
+            return written
+    return None
+
+
 def _price(place, invoice, line, price, files, ours, quotes, claim):
     names = _words(line["item"]) - _words(line["unit"])
     proof = next(((row, text) for row, text in quotes
                   if row["channel"] in AGREES and row["date"] <= invoice["date"]
-                  and price in place.amounts(text)
-                  and not place.foreign(row["subject"] + " " + row["body"])  # its prices may all be in that one
+                  and _priced(place, price, row, text)
                   and names & _words(row["subject"] + " " + ours[row["id"]])), None)
     if proof is None:
         return "problem", (f"{line['item']}: {place.sign}{price} needs a quote with that price from a contract or our "
-                           "own staff, in a file about this item, dated on or before the invoice "
-                           "and naming no other currency")
+                           "own staff, in a file about this item, dated on or before the invoice"
+                           + ("" if place.code == "US" else
+                              f". Quote the price with its currency, as in {place.sign}{price}"))
     # A later file may replace the agreement in words code cannot follow, so a person settles it.
     for n, row in files.items():
         text = row["subject"] + " " + row["body"]  # all of it, since we may reply below a quote
         if (row["channel"] in AGREES and n != proof[0]["id"] and row["date"] >= proof[0]["date"]
                 and names & _words(text) and place.amounts(text, unclear=True) - {price}):
             return "problem", f"{line['item']}: a later file of ours gives another amount"
-    return claim(*proof, f"we agreed to {place.sign}{price} for {line['item']}, and it applied on {invoice['date']}")
+    written = "" if place.code == "US" else f", written as “{_priced(place, price, *proof)}”"
+    return claim(*proof, f"we agreed to {place.sign}{price}{written} for {line['item']}, and it applied on {invoice['date']}")
 
 
 def _count(conn, invoice, item, qty, quotes, claim):

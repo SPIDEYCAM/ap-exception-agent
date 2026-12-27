@@ -114,20 +114,32 @@ templates.env.filters |= {"cash": cash, "count": count, "day": day}
 templates.env.globals |= {"CHANNELS": CHANNELS}
 
 
+def offered(place=None):
+    """The countries to choose from. The US and Europe are paused, so only their own users see them."""
+    return {c.code: c for c in country.COUNTRIES.values() if c.code in ("IN", "NZ") or c == place}
+
+
+def move_people(conn):
+    with closing(db.connect(DATABASE)) as old:
+        rows = [dict(r) for r in old.execute("SELECT * FROM users ORDER BY id")]
+        if rows:
+            with conn:
+                conn.executemany("INSERT INTO users (name, name_key, password) SELECT :name, :name_key, :password "
+                                 "WHERE NOT EXISTS (SELECT 1 FROM users WHERE name_key = :name_key)", rows)
+            with old:  # only once they are saved, and so that no old password stays behind
+                old.execute("PRAGMA secure_delete = ON")
+                old.executemany("DELETE FROM users WHERE id = :id", rows)
+
+
 def open_people():
     """Who may sign in, and the country in use. Kept apart from the books, which are per country."""
     DATABASE.parent.mkdir(exist_ok=True)
     conn = db.connect(DATABASE.with_name("people.db"))
     if DATABASE.exists():  # accounts used to be in the books, and an old backup brings them back
-        with closing(db.connect(DATABASE)) as old:
-            rows = [dict(r) for r in old.execute("SELECT * FROM users ORDER BY id")]
-            if rows:
-                with conn:
-                    conn.executemany("INSERT INTO users (name, name_key, password) SELECT :name, :name_key, :password "
-                                     "WHERE NOT EXISTS (SELECT 1 FROM users WHERE name_key = :name_key)", rows)
-                with old:  # only once they are saved, and so that no old password stays behind
-                    old.execute("PRAGMA secure_delete = ON")
-                    old.executemany("DELETE FROM users WHERE id = :id", rows)
+        try:
+            move_people(conn)
+        except sqlite3.DatabaseError:
+            pass  # damaged or busy books must not keep everyone out: the books' own page says so
     return conn
 
 
@@ -635,7 +647,7 @@ def show_sign_in(request, form):
                 error = str(problem)
         return templates.TemplateResponse(request, "sign_in.html", {
             "first": first, "error": error, "name": form and form.get("name", ""),
-            "COUNTRIES": country.COUNTRIES, "chosen": form and form.get("country")},
+            "COUNTRIES": offered(), "chosen": form and form.get("country")},
             status_code=400 if error else 200)
     finally:
         conn.close()
@@ -688,7 +700,7 @@ def show_team(request, form):
             except ValueError as problem:
                 error = str(problem)
         return templates.TemplateResponse(request, "people.html", {
-            "names": names, "error": error, "COUNTRIES": country.COUNTRIES, "place": country.of(conn)}, status_code=400 if error else 200)
+            "names": names, "error": error, "COUNTRIES": offered(country.of(conn)), "place": country.of(conn)}, status_code=400 if error else 200)
     finally:
         conn.close()
 

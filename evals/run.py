@@ -3,7 +3,7 @@
 Arms: code, one_call (simple RAG), one_call_fix (the same, but it may correct one refused answer),
 given (one call handed only the files the label cites), agent, or all of them.
 All but `code` need Ollama, or `--provider groq` with your own key, which it asks for and never saves.
-Each run is saved in data/runs/.
+Each run is saved in data/runs/. `--country IN` or `NZ` puts the same cases in rupees or New Zealand dollars.
 
 An arm takes (conn, invoice id) and returns an answer:
 action, amount (Decimal, needed to pay), missing (None or who to ask), reason (text),
@@ -19,7 +19,7 @@ from decimal import Decimal
 from functools import partial
 from pathlib import Path
 
-from desk import agent, db, model, rules
+from desk import agent, country, db, model, rules
 from evals import cases
 from evals.validate import ACTIONS, ASK, PAYING, WAITING
 
@@ -85,12 +85,14 @@ def grade(label, answer, bodies):
     }
 
 
-def run(arm, some_cases):
+def run(arm, some_cases, place=country.COUNTRIES["US"]):
     """(case, answer, scores) for each case, each in its own empty database."""
     for case in some_cases:
         conn = db.connect(":memory:")
         try:
             invoice_id, _ = cases.load(conn, case)
+            if place.code != "US":
+                country.localise(conn, place)
             conn.commit()
             bodies = dict(conn.execute("SELECT id, body FROM documents").fetchall())
             answer = arm(conn, invoice_id)
@@ -148,13 +150,14 @@ def main():
     parser.add_argument("--arm", choices=[*ARMS, "all"], required=True)
     parser.add_argument("--cases", nargs="*", help="only these ids")
     parser.add_argument("--provider", choices=model.PROVIDERS, help="use your own key, not Ollama")
+    parser.add_argument("--country", choices=country.COUNTRIES, default="US")
     options = parser.parse_args()
     if options.provider and options.arm not in ("one_call", "given"):
         parser.error("--provider works with one_call and given: only the local model can use tools")
     key = getpass.getpass("API key: ").strip() if options.provider else None
     for name in ARMS if options.arm == "all" else [options.arm]:
         print(f"== {name}", flush=True)
-        main_arm(name, options.cases, options.provider, key)
+        main_arm(name, options.cases, options.provider, key, country.COUNTRIES[options.country])
 
 
 def patient(chat, *args, **kwargs):
@@ -174,7 +177,7 @@ def patient(chat, *args, **kwargs):
             time.sleep(65)
 
 
-def main_arm(name, only_cases, provider=None, key=None):
+def main_arm(name, only_cases, provider=None, key=None, place=country.COUNTRIES["US"]):
     chat, used = model.chat, None if name == "code" else model.MODEL
     if provider:
         model.try_key(provider, key, agent.ANSWER)  # a wrong key should fail now
@@ -184,7 +187,7 @@ def main_arm(name, only_cases, provider=None, key=None):
     chosen = [c for c in cases.all_cases() if not only_cases or c["id"] in only_cases]
     RUNS.mkdir(parents=True, exist_ok=True)
     rows = []
-    with (RUNS / f"{name}{f'-{provider}' if provider else ''}.jsonl").open("w", encoding="utf-8") as saved:
+    with (RUNS / f"{name}{f'-{provider}' if provider else ''}{'' if place.code == 'US' else '-' + place.code}.jsonl").open("w", encoding="utf-8") as saved:
         for case in chosen:
             start, steps = time.perf_counter(), []
 
@@ -202,7 +205,7 @@ def main_arm(name, only_cases, provider=None, key=None):
                     "SELECT kind, content FROM agent_steps ORDER BY step")]
                 return answer
 
-            rows += run(arm, [case])
+            rows += run(arm, [case], place)
             seconds = round(time.perf_counter() - start, 1)
             saved.write(json.dumps({"id": case["id"], "model": used, "seconds": seconds, "steps": steps,
                                     "answer": rows[-1][1], "scores": rows[-1][2]},

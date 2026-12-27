@@ -6,7 +6,7 @@ from decimal import Decimal
 
 import pytest
 
-from desk import country, db, demo, evidence, guard, load, rules
+from desk import country, db, demo, evidence, guard, load, money, rules
 from desk.decide import decide
 from evals import cases
 from tests.conftest import Shop
@@ -39,7 +39,7 @@ def test_typed_numbers(place, text, value):
 @pytest.mark.parametrize("place, text, found", [
     (US, "now $12 or 13.50, not PO-11.00", {"12", "13.50"}),
     (IN, "now ₹1,23,456.50, Rs. 40 or INR 7", {"123456.50", "40", "7"}),
-    (EU, "now €1.234,50 or 12,75 or 9 € or EUR 7, on 31.12.2026", {"1234.50", "12.75", "9", "7"}),
+    (EU, "now €1.234,50 or 12,75 or 9 € or EUR 7, on 31.12.2026", {"1234.50", "9", "7"}),
     (EU, "€1.234 each", {"1234"}), (NZ, "NZ$12 or $13", {"12", "13"})])
 def test_amounts_in_a_file(place, text, found):
     assert place.amounts(text) == {Decimal(x) for x in found}
@@ -143,7 +143,15 @@ def test_an_import_uses_the_countrys_numbers_and_currency():
     (US, "$12.00 CAD"), (US, "CAD $12.00"), (US, "MX$12.00"), (US, "12.00 Canadian dollars"), (US, "12.00 pounds"),
     (EU, "12.00 US dollars"), (EU, "PLN 12,00"), (EU, "12,00 zł"), (IN, "AED 12.00"), (IN, "12.00 US$"),
     (IN, "12.00 lakh"), (IN, "₹12L"), (IN, "₹12 Cr"), (IN, "₹12-lakh"), (EU, "€1 234 567,00"),
-    (US, "$1\u00a0234.50"), (US, "$1 234.50")])
+    (US, "$1\u00a0234.50"), (US, "$1 234.50"),
+    (NZ, "US $12.00"), (NZ, "U.S. $12.00"), (NZ, "AU $12.00"), (NZ, "Australian $12.00"), (NZ, "$12.00 US"),
+    (NZ, "$12.00 AU"), (NZ, "12.00 US-dollars"), (NZ, "12.00 Aussie dollars"), (NZ, "sgd 12.00"),
+    (NZ, "Hong Kong $12.00"), (NZ, "12.00 Hong Kong dollars"), (NZ, "$12.00 in US dollars"), (NZ, "12.00 US $"),
+    (US, "CA $12.00"), (US, "Canadian $12.00"), (US, "NZ $12.00"), (US, "12.00 Swiss francs"), (US, "12.00 yen"),
+    (US, "12.00 pesos"), (EU, "12,00 Swiss francs"), (EU, "12,00 Fr."), (EU, "Kč 12,00"), (EU, "12,00 zloty"),
+    (IN, "Dhs 12.00"), (IN, "12.00 dirhams"), (IN, "RM 12.00"), (IN, "NRs 12.00"), (IN, "Pakistani Rs 12.00"),
+    (IN, "12.00 Pakistani rupees"), (IN, "Rs 12.00 PKR"), (IN, "12.00"), (NZ, "12.00"), (EU, "12,00"),
+    (NZ, "Zorkmid 12.00"), (IN, "Zm. 12.00")])
 def test_another_currency_or_an_unclear_amount_is_no_proof_but_still_a_conflict(place, text):
     assert not place.amounts(f"now {text} each")
     assert place.amounts(f"now {text} each", unclear=True)
@@ -153,7 +161,9 @@ def test_another_currency_or_an_unclear_amount_is_no_proof_but_still_a_conflict(
     (NZ, "NZD 12", "12"), (NZ, "12 NZD", "12"), (IN, "rs. 500", "500"), (IN, "500 INR", "500"),
     (IN, "500 rupees", "500"), (IN, "Rs 500/-", "500"), (EU, "12 euro", "12"), (US, "US$12", "12"),
     (US, "USD 12.5", "12.5"), (EU, "1\u202f212,50 €", "1212.50"), (EU, "at 9 €", "9"),
-    (EU, "12 EUR 13,50", "13.50"), (NZ, "12 NZD 13.50", "13.50"), (US, "12 USD 13.50", "13.50"),
+    (EU, "12 EUR 13,50", "13.50"), (NZ, "12 NZD 13.50", "13.50"), (US, "12 USD 13.50", "13.50"), (US, "$12.00 PCS", "12"), (IN, "Rs 12.00 PCS", "12"),
+    (NZ, "$12.00 INC GST", "12"), (EU, "12.00€ TTC", "12"), (NZ, "NZ $12.00", "12"), (IN, "INR: 12.00", "12"),
+    (NZ, "it cost us $12", "12"), (NZ, "New Zealand $12", "12"),
     (EU, "€1\u00a0234.50", "1234.50"), (US, "12.00 US dollars", "12"), (NZ, "12 New Zealand dollars", "12"),
     (US, "USD $12", "12"), (US, "$12.00 PER", "12"), (US, "12.00 (USD)", "12"), (IN, "₹4,00,000", "400000")])
 def test_other_local_spellings_of_money(place, text, value):
@@ -161,18 +171,18 @@ def test_other_local_spellings_of_money(place, text, value):
 
 
 def test_weights_and_counts_are_not_money():
-    for text in ("weighs 20 pounds", "QTY 12", "from 2026\nUS dollars", "in 2026 (US dollars, each)", "10 XPF 3", "tray of 24, US dollars", "on 2026-01-05", "PO-12.00", "5 kg"):
+    for text in ("weighs 20 pounds", "QTY 12", "from 2026\nUS dollars", "in 2026 (US dollars, each)", "10 XYZ 3", "Prices (US dollars)\n3.1 Jar", "tray of 24, US dollars", "on 2026-01-05", "PO-12.00", "5 kg"):
         assert not US.amounts(text, unclear=True), text
 
 
-@pytest.mark.parametrize("piece", ["10.00 ", "1 ", "111 ", "1,", "$", "USD ", "1.", "9", "( ", "10.00 USD ", "US "])
+@pytest.mark.parametrize("piece", ["10.00 ", "1 ", "111 ", "1,", "$", "USD ", "1.", "9", "( ", "10.00 USD ", "US ", "$1 ", "$$$1", "Rs. 1 ", "prices in ", "price "])
 def test_a_long_hostile_file_is_read_quickly(piece):
-    text = piece * (300_000 // len(piece))
+    text = piece * (100_000 // len(piece))
     for place in (US, EU):
         start = time.monotonic()
         place.amounts(text, unclear=True)
-        place.foreign(text)
-        assert time.monotonic() - start < 10  # it took minutes when the time grew with the square
+        money.foreign(text, place)
+        assert time.monotonic() - start < 5  # it took far longer when the time grew with the square
 
 
 def test_every_american_case_reads_as_before():
@@ -180,7 +190,7 @@ def test_every_american_case_reads_as_before():
     for case in cases.all_cases():
         for document in case["documents"]:
             was = {Decimal((a or b).replace(",", "")) for a, b in old.findall(document["body"])}
-            assert not US.foreign(document["body"])
+            assert not money.foreign(document["body"], US)
             assert US.amounts(document["body"], unclear=True) == was, (case["id"], document["key"])
 
 
@@ -191,6 +201,51 @@ def test_a_price_list_in_another_currency_proves_nothing_even_when_quoted_withou
                     subject="Prices", body=f"All prices are in US dollars. From now {said}")
     answer = {"action": "approve", "missing": None, "order": None, "accepted": [], "quotes": [(file, said)]}
     assert guard.review(shop.conn, bill, answer, evidence.files(shop.conn, bill))[0]
+
+
+def proves(place, said, body=None):
+    """Whether the guard takes this quote as proof of a price of 12.00."""
+    shop, bill = shop_in(place, lines=[("widget", "10", "12.00")])
+    file = shop.add("documents", vendor_id=shop.vendor, channel="contract", sender="us", date="2026-01-02",
+                    subject="Prices", body=body or said)
+    answer = {"action": "approve", "missing": None, "order": None, "accepted": [], "quotes": [(file, said)]}
+    problems, claims = guard.review(shop.conn, bill, answer, evidence.files(shop.conn, bill))
+    return not problems and claims[0]["says"]
+
+
+@pytest.mark.parametrize("top", [
+    "All prices are in pounds.", "Prices are in British pounds.", "Prices in Swiss francs.", "Prices in yen.",
+    "Currency: sgd", "All amounts in US $.", "All prices US dollars.", "Prices in AUD.", "Currency = CAD",
+    "The other tray is US$9.00."])
+def test_a_plain_price_is_no_proof_in_a_file_priced_in_another_currency(top):
+    said = "the agreed price of the widget is now {}12.00 each"
+    for place, sign in ((NZ, "$"), (US, "$"), (US, "")):
+        if place is US and "US" in top:
+            continue
+        assert not proves(place, said.format(sign), f"{top} From now {said.format(sign)}"), (place.code, sign)
+
+
+@pytest.mark.parametrize("aside", [
+    "Drawing in CAD.", "Send CAD files.", "Made of sterling silver.", "Our euro pallets.", "Please TRY it.",
+    "PEN and widget.", "Prices are for euro pallets.", "Each weighs 20 pounds.", "PEN 12 is blue.", "ALL goods."])
+def test_ordinary_words_do_not_block_an_agreement(aside):
+    said = "the agreed price of the widget is now {}12.00 each"
+    for place, sign in ((US, "$"), (NZ, "$"), (NZ, "NZ$"), (IN, "Rs. "), (IN, "₹")):
+        assert proves(place, said.format(sign), f"{aside} From now {said.format(sign)}"), (place.code, sign)
+
+
+def test_outside_the_us_a_bare_number_proves_nothing_and_the_person_sees_how_it_was_written():
+    said = "the agreed price of the widget is now {} each"
+    for place, bare, marked in ((NZ, "12.00", "NZ$12.00"), (IN, "12.00", "Rs. 12.00"), (EU, "12,00", "12,00 €")):
+        assert not proves(place, said.format(bare))
+        assert marked in proves(place, said.format(marked)).partition("written as")[2]
+    assert proves(US, said.format("12.00"))  # the published scores rest on this
+
+
+def test_the_examples_name_no_other_currency():
+    for place in (IN, NZ, EU):
+        for subject, body in books(place).execute("SELECT subject, body FROM documents"):
+            assert not money.foreign(f"{subject}\n{body}", place), (place.code, subject)
 
 
 def test_a_foreign_price_never_proves_a_local_one():

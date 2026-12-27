@@ -234,6 +234,18 @@ def test_a_moved_account_leaves_no_old_password_behind(door):
     assert stored not in site.DATABASE.read_bytes()
 
 
+def test_damaged_american_books_do_not_lock_everyone_out(door):
+    cookie = enter(door, country="NZ")[1].split(";")[0]
+    door("/", cookie=cookie)
+    site.DATABASE.write_bytes(b"not a database at all" * 500)
+    assert door("/", cookie=cookie)[0] == 200 and door("/sign-in")[0] == 200
+
+
+def test_the_us_and_europe_are_paused_for_new_people(door):
+    page = door("/sign-in")[2]
+    assert re.findall(r'<option value="(\w+)"', page) == ["IN", "NZ"]
+
+
 def test_an_old_backup_adds_its_people_and_changes_nobody(door):
     enter(door)
     conn = db.connect(site.DATABASE)
