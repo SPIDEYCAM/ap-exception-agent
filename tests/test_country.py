@@ -220,7 +220,9 @@ def proves(place, said, body=None):
     "Prices are in Australian currency.", "Prices in Aust dollars.", "US price list, amounts below.",
     "Freight is $A40.",
     "Prices in A$.", "Prices in $A.", "All prices in us dollars.", "Prices in us$.", "all prices in aus dollars.",
-    "ALL PRICES IN US FUNDS.", "US PRICES BELOW.", "ALL RATES US."])
+    "ALL PRICES IN US FUNDS.", "US PRICES BELOW.", "ALL RATES US.",
+    "Prices in A $.", "Prices in us $.", "Prices in Aus $.", "prices in $aud.", "Prices in $a.", "US LIST PRICE BELOW.",
+    "PRICES IN US EX WORKS."])
 def test_a_plain_price_is_no_proof_in_a_file_priced_in_another_currency(top):
     said = "the agreed price of the widget is now {}12.00 each"
     for place, sign in ((NZ, "$"), (US, "$"), (US, "")):

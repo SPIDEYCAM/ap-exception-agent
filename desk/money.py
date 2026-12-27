@@ -190,7 +190,9 @@ PLAIN = _words("NET PER FOB EXW CIF DAP DDP GST VAT TAX AND FOR THE ALL NOW INC"
 PRICED = re.compile(r"\b(?:prices?|priced|pricing|amounts?|currency|currencies|funds|rates?|totals?|figures|values?|costs?"
                     r"|quoted|invoiced|billed|charged|payable|paid|pay|freight|dollars?|rupees?|rs)\b"
                     r"|[$]|\d[.,]\d\d\b", re.IGNORECASE)
-GLUED = re.compile(r"(?<![A-Za-z])([A-Za-z]{1,3})[$]|[$]([A-Z]{1,3}|(?i:us|au|aus|aust|cdn))(?![A-Za-z])")  # A$, $US
+GLUED = re.compile(r"(?<![A-Za-z])([A-Za-z]{1,3})[$]|[$]([A-Z]{1,3}|(?i:us|au|aus|aust|cdn|usd|aud|sgd))(?![A-Za-z])")  # A$, $US
+# "Prices in A $" and "in us $", but not "Grade A $12" or "it cost us $12"
+APART = re.compile(r"\b(?:in\s(?i:a|us|aus?|aust)|A|US|AUS?)\s[$](?!\s?\d)|\bin\s\$a\b")
 SAYS_MONEY = _words("DOLLAR DOLLARS FUNDS CURRENCY PRICE PRICES PRICING RATE RATES RUPEE RUPEES")
 MEASURE = re.compile(r"\s?(?:%|(?:per\s?cent|percent|kgs?|gms?|g|mg|mm|cm|m|km|ft|ltrs?|l|ml|pcs|nos|tonnes?|tons?|hrs?"
                      r"|hours?|days?|degrees?)\b)", re.IGNORECASE)
@@ -217,14 +219,17 @@ def foreign(text, place):
             return True
         if own.sign == "$" and any(_tidy(a or b) not in own.sure for a, b in GLUED.findall(line)):
             return True
+        if own.sign == "$" and any(not own.sure & set(m.upper().split()) for m in APART.findall(line)):
+            return True
         if any(_tidy(w) in own.others - own.sure and _tidy(unit) in own.plain - {"RS"}
                for w, unit in pairwise(words)):
             return True  # "us dollars", in small letters too
         if not PRICED.search(line):
             continue
         shouted = line.isupper()
-        for w, after in pairwise([*words, ""]):
-            if shouted and len(w) <= 3 and after and after not in SAYS_MONEY:
+        for n, (w, after) in enumerate(pairwise([*words, ""])):
+            if (shouted and len(w) <= 3 and after and after not in SAYS_MONEY | {"LIST"}
+                    and (not n or words[n - 1] != "IN")):
                 continue  # CONTACT US FOR PRICES
             if _tidy(w) in own.others and _whose(w, own) == "foreign":
                 return True
