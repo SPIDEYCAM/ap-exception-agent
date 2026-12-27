@@ -187,7 +187,7 @@ def test_another_suppliers_order_is_not_shown(visit):
 
 
 def test_thousands_separators_are_understood(visit):
-    form = OWN | {"price": ["1,234.50", ""], "total": "$12,345.00"}
+    form = OWN | {"price": ["1,234.50", ""], "tax": "0", "total": "$12,345.00"}
     status, headers, _ = visit("/check", form)
     assert status == 303
     text = visit(headers[b"location"].decode())[2]
@@ -419,17 +419,29 @@ def test_no_delivery_on_record_is_not_a_short_delivery(visit):
     assert "No delivery recorded" in visit("/")[2]
 
 
-@pytest.mark.parametrize("change", [
-    {"ordered": ["", ""]}, {"order_price": ["", ""]},  # half of an order line
-    {"item": ["Candle", "Wick"], "ordered": ["10", ""], "order_price": ["4.00", ""], "arrived": ["8", ""],
-     "billed": ["10", "1"], "price": ["4.50", "0"]},  # one line known and one not
-    UNKNOWN | {"arrived": ["8", ""]}, UNKNOWN | {"order_shipping": "5"},  # nowhere to keep it without the order
-    {"order_shipping": ""}])  # shipping is billed, so blank would mean that none was agreed
-def test_a_half_known_order_is_asked_about_and_never_read_as_zero(visit, change):
+ORDER, DELIVERY = "for every item, with 0 if you did not order it", "are kept with the order"
+
+
+@pytest.mark.parametrize("change, message", [
+    ({"ordered": ["", ""]}, ORDER), ({"order_price": ["", ""]}, ORDER),  # half of an order line
+    ({"item": ["Candle", "Wick"], "ordered": ["10", ""], "order_price": ["4.00", ""], "arrived": ["8", ""],
+      "billed": ["10", "1"], "price": ["4.50", "0"]}, ORDER),  # one line known and one not
+    (UNKNOWN | {"arrived": ["8", ""]}, DELIVERY), (UNKNOWN | {"order_shipping": "5"}, DELIVERY),
+    ({"order_shipping": ""}, "Fill in Shipping agreed"),
+    ({"order_shipping": "", "shipping": "", "total": "45.00"}, "Fill in Shipping agreed"),  # a later bill may have shipping
+    ({"shipping": ""}, "or shipping billed is blank"), ({"total": "54.00"}, "or shipping billed is blank"),  # the tax is blank
+    ({"billed": ["0", ""], "arrived": ["", ""], "total": "5.00"}, "bills 0")])  # nothing billed would match anything
+def test_a_half_known_order_is_asked_about_and_never_read_as_zero(visit, change, message):
     status, _, page = visit("/check", OWN | change)
-    assert status == 400 and "blank" in page
+    assert status == 400 and message in page
     with closing(db.connect(site.DATABASE)) as conn:
         assert not conn.execute("SELECT 1 FROM invoices WHERE number = 'TW-1'").fetchone()
+
+
+def test_a_typed_zero_is_a_count_of_nothing_and_not_a_missing_record(visit):
+    visit("/check", OWN | {"arrived": ["0", ""], "price": ["4.00", ""], "total": "45.00"})
+    page = visit(f"/invoice/{waiting('TW-1')}")[2]
+    assert "It bills for more than arrived." in page and "Not recorded" not in page and "No delivery is recorded" not in page
 
 
 def test_an_unknown_bank_account_is_not_a_changed_one_but_still_goes_to_a_person(visit):
@@ -442,10 +454,9 @@ def test_an_unknown_bank_account_is_not_a_changed_one_but_still_goes_to_a_person
     visit("/check", OWN | {"bank": "ACC-1"})
     page = why("TW-1")
     assert unknown in page and changed not in page and "Bank details not on file" in visit("/")[2]
-    # Once someone gives the account from our own records, it is compared, and can no longer be replaced here.
-    assert visit("/check", OWN | {"number": "TW-2", "order": "PO-2", "bank": "ACC-1", "bank_on_file": "ACC-2"})[0] == 303
-    assert changed in why("TW-2") and unknown not in why("TW-2")
-    assert visit("/check", OWN | {"number": "TW-3", "order": "PO-3", "bank_on_file": "ACC-1"})[0] == 400
+    # Adding one later would quietly clear the warning on the first bill, so it is refused.
+    status, _, page = visit("/check", OWN | {"number": "TW-2", "order": "PO-2", "bank": "ACC-1", "bank_on_file": "ACC-1"})
+    assert status == 400 and "cannot be changed here" in page and unknown in why("TW-1")
 
 
 def test_the_form_says_what_a_pdf_never_fills_in(visit):

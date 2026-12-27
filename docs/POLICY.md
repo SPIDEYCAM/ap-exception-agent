@@ -97,7 +97,7 @@ Actions: `approve`, `pay_reduced`, `hold`, `ask_supplier`, `reject_duplicate`, `
 
 ## Unknown is not zero
 
-A blank box in the form means that we do not know. If the order is blank, no order is saved and P6 fires, so nothing is compared with an order for zero. If what arrived is blank, there is no delivery record: P11 still fires and E3 holds the bill, but the page says that no delivery is recorded, not that too little arrived. An order that is only half filled in is refused. A 0 that someone typed counts as 0.
+A blank box in the form means that we do not know. If the order is blank, no order is saved and P6 fires, so nothing is compared with an order for zero. If what arrived is blank, there is no delivery record: P11 still fires and E3 holds the bill, but the page says that no delivery is recorded, not that too little arrived. An order that is only half filled in is refused. A 0 that someone typed counts as 0, so a typed 0 for arrived is a count of nothing. Shipping agreed must be filled in whenever the order is. If the tax or shipping on the bill is blank and the bill then does not add up, the form asks for them. A line that bills 0 is refused. The form cannot add a bank account to a supplier we already know, because that would clear the warning on other bills.
 
 ## Not a mismatch
 

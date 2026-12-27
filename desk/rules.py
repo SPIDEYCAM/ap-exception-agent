@@ -26,6 +26,7 @@ class Count:
     billed: Decimal
     credited: Decimal
     received: Decimal
+    recorded: bool  # whether there is any delivery record, even of 0
 
 
 @dataclass
@@ -331,10 +332,10 @@ def _order(conn, invoice, lines, order, others, place, fail, counts):
                  "price differences on all invoices for the order are over the limit", item)
 
         net = bills[item] - credits[item]
-        received = sum((amount(row["qty"]) for row in conn.execute(
-            "SELECT qty FROM receipts WHERE po_number = ? AND item = ?",
-            (order["number"], item))), Decimal(0))
-        counts[item] = Count(bills[item], credits[item], received)
+        receipts = conn.execute("SELECT qty FROM receipts WHERE po_number = ? AND item = ?",
+                                (order["number"], item)).fetchall()
+        received = sum((amount(row["qty"]) for row in receipts), Decimal(0))
+        counts[item] = Count(bills[item], credits[item], received, bool(receipts))
         if is_credit:
             if net < 0:
                 fail("P14", Decimal(0), net, "credit exceeds quantity billed", item)

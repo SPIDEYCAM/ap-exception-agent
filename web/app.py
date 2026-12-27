@@ -239,14 +239,14 @@ def advice_view(advised, invoice, documents):
             "pays": advised["amount"]}
 
 
-def _unknown(finding):
+def _unknown(result, finding):
     """Whether the rule fired because we have no record, not because a record disagrees."""
-    return (finding.rule == "P1" and finding.expected is None or finding.rule == "P11" and not finding.expected
+    return (finding.rule == "P1" and finding.expected is None or finding.rule == "P11" and not result.counts[finding.item].recorded
             or finding.rule == "P6" and finding.actual is not None)
 
 
 def reasons(result):
-    fired = {f.rule + " unknown" * _unknown(f) for f in result.findings}
+    fired = {f.rule + " unknown" * _unknown(result, f) for f in result.findings}
     return [why for rule, why in WHY.items() if rule in fired] or [CLEAN]
 
 
@@ -522,12 +522,9 @@ def save_own(conn, form, who):
     vendor, on_file = load.vendor(conn, supplier), str(form.get("bank_on_file", "")).strip()
     if vendor is None:
         vendor = db.insert(conn, "vendors", name=supplier, bank_account=on_file or None)
-    elif on_file and on_file != (known := conn.execute("SELECT bank_account FROM vendors WHERE id = ?",
-                                                       (vendor,)).fetchone()[0]):
-        if known is None:  # the same trust as for a new supplier, and never a second time
-            conn.execute("UPDATE vendors SET bank_account = ? WHERE id = ?", (on_file, vendor))
-        else:
-            raise ValueError(f"We already know {supplier}, so its bank account on file cannot be changed here.")
+    elif on_file and on_file != conn.execute("SELECT bank_account FROM vendors WHERE id = ?",
+                                             (vendor,)).fetchone()[0]:  # also if there is none: other bills wait on it
+        raise ValueError(f"We already know {supplier}, so its bank account on file cannot be changed here.")
     day = need("date", "the invoice date")
     agreed = str(form.get("order_shipping", "")).strip()
     # Blank means that we do not know, so it is never saved as 0. Without the order there is no order to save.
@@ -536,10 +533,8 @@ def save_own(conn, form, who):
         if not all(ours):
             raise ValueError("Fill in ordered and order price for every item, with 0 if you did not order it. "
                              "If you do not have the order, leave them all blank.")
-        if not agreed and load.number(form.get("shipping") or "0", "Shipping billed", place):
-            raise ValueError("Shipping agreed is blank, but the bill has shipping. Fill it in, with 0 if none was agreed.")
         db.insert(conn, "purchase_orders", number=order, vendor_id=vendor,
-                  shipping=load.number(agreed or "0", "Shipping agreed", place))
+                  shipping=load.number(agreed, "Shipping agreed", place))
     elif agreed or any(row[3] for row in lines):
         raise ValueError("What arrived and shipping agreed are kept with the order, so fill in the order too, "
                          "or leave them blank and add a note from the warehouse below.")
@@ -549,20 +544,26 @@ def save_own(conn, form, who):
             db.insert(conn, "po_lines", po_number=order, item=item, unit="each",
                       qty=load.number(ordered, f"{item}, ordered", place),
                       unit_price=load.number(order_price, f"{item}, order price", place))
-        if arrived and load.number(arrived, f"{item}, arrived", place):
+        if arrived:
             db.insert(conn, "receipts", po_number=order, item=item,
-                      qty=load.number(arrived, item, place), date=day)
+                      qty=load.number(arrived, f"{item}, arrived", place), date=day)
         qty, each = load.number(billed, f"{item}, billed", place), load.number(price, f"{item}, billed price", place)
+        if not qty:
+            raise ValueError(f"{item}: this line bills 0, so leave it out.")
         amount = (qty * each).quantize(Decimal("0.01"), ROUND_HALF_UP)
         subtotal += amount
         rows.append({"item": item, "unit": "each", "qty": qty, "unit_price": each,
                      "amount": amount})
+    tax, shipping = (load.number(form.get(name) or "0", label, place) for name, label in (
+        ("tax", "Tax"), ("shipping", "Shipping billed")))
+    total = load.number(need("total", "the total on the invoice"), "Total", place)
+    if not (form.get("tax") and form.get("shipping")) and abs(subtotal + tax + shipping - total) > place.rounding:
+        raise ValueError(f"The lines do not add up to the total, and {place.tax} or shipping billed is blank. "
+                         "Fill in both, with 0 if the bill has none.")
     invoice_id = db.insert(
         conn, "invoices", vendor_id=vendor, number=need("number", "the invoice number"),
         po_number=order, kind="invoice", currency=place.currency, date=day, subtotal=subtotal,
-        tax=load.number(form.get("tax") or "0", "Tax", place),
-        shipping=load.number(form.get("shipping") or "0", "Shipping billed", place),
-        total=load.number(need("total", "the total on the invoice"), "Total", place),
+        tax=tax, shipping=shipping, total=total,
         uploaded_by=who,
         bank_account=str(form.get("bank", "")).strip() or None)
     for row in rows:
