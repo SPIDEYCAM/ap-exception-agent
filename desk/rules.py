@@ -151,7 +151,8 @@ def _header(conn, invoice, place, fail):
         "SELECT bank_account FROM vendors WHERE id = ?", (invoice["vendor_id"],)
     ).fetchone()[0]
     if invoice["bank_account"] is not None and invoice["bank_account"] != on_file:
-        fail("P1", on_file, invoice["bank_account"], "bank details differ from those on file")
+        fail("P1", on_file, invoice["bank_account"],
+             "no bank details on file to compare with" if on_file is None else "bank details differ from those on file")
     if invoice["currency"] != place.currency:
         fail("P5", place.currency, invoice["currency"], f"currency is not {place.currency}")
 

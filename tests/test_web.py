@@ -153,7 +153,7 @@ def test_own_invoice_is_checked_and_its_text_stays_text(visit):
     ({"order": "po 7810"}, "already here"), ({"billed": ["ten", ""]}, "ten"),
     ({"billed": ["-1", ""]}, "-1"), ({"item": ["", ""]}, "item name"),
     ({"billed": ["", ""]}, "billed"), ({"price": ["", ""]}, "billed price"),
-    ({"arrived": ["", ""]}, "arrived"), ({"price": ["4,50", ""]}, "4,50"),
+    ({"arrived": ["x", ""]}, "arrived"), ({"price": ["4,50", ""]}, "4,50"),
     ({"total": "1.234,56"}, "1.234,56"), ({"total": "45,00"}, "45,00"),
     ({"price": ["0,125", ""]}, "0,125"), ({"billed": ["1e3", ""]}, "1e3"),
     ({"billed": ["1_0", ""]}, "1_0"), ({"billed": ["12,34,567", ""]}, "12,34,567"),
@@ -391,6 +391,61 @@ def test_a_payment_needs_the_email_read_and_ticked(visit, thinks):
     status, *_ = visit(path, form | {"confirmed": ticks(page)})
     assert status == 303 and decisions(bill) == [("approve", "Dee")]
     assert "Approved for $1,680.00" in visit(path)[2].replace("</b>", "").replace("<b>", "")
+
+
+UNKNOWN = {"ordered": ["", ""], "order_price": ["", ""], "arrived": ["", ""], "order_shipping": ""}
+
+
+def rules_fired(number):
+    with closing(db.connect(site.DATABASE)) as conn:
+        return {f.rule for f in site.rules.check(conn, waiting(number)).findings}
+
+
+def test_an_order_we_do_not_know_is_not_an_order_for_nothing(visit):
+    assert visit("/check", OWN | UNKNOWN)[0] == 303
+    assert rules_fired("TW-1") == {"P6"}
+    page = visit(f"/invoice/{waiting('TW-1')}")[2]
+    assert "We have no order with this number." in page and "more than we ordered" not in page
+    with closing(db.connect(site.DATABASE)) as conn:
+        assert not conn.execute("SELECT 1 FROM purchase_orders WHERE number = 'PO-1'").fetchone()
+
+
+def test_no_delivery_on_record_is_not_a_short_delivery(visit):
+    visit("/check", OWN | {"arrived": ["", ""], "price": ["4.00", ""], "total": "45.00"})
+    assert rules_fired("TW-1") == {"P11"}
+    page = visit(f"/invoice/{waiting('TW-1')}")[2]
+    assert "No delivery is recorded for some of these goods." in page and "It bills for more than arrived." not in page
+    assert "Not recorded" in page
+    assert "No delivery recorded" in visit("/")[2]
+
+
+@pytest.mark.parametrize("change", [
+    {"ordered": ["", ""]}, {"order_price": ["", ""]},  # half of an order line
+    {"item": ["Candle", "Wick"], "ordered": ["10", ""], "order_price": ["4.00", ""], "arrived": ["8", ""],
+     "billed": ["10", "1"], "price": ["4.50", "0"]},  # one line known and one not
+    UNKNOWN | {"arrived": ["8", ""]}, UNKNOWN | {"order_shipping": "5"},  # nowhere to keep it without the order
+    {"order_shipping": ""}])  # shipping is billed, so blank would mean that none was agreed
+def test_a_half_known_order_is_asked_about_and_never_read_as_zero(visit, change):
+    status, _, page = visit("/check", OWN | change)
+    assert status == 400 and "blank" in page
+    with closing(db.connect(site.DATABASE)) as conn:
+        assert not conn.execute("SELECT 1 FROM invoices WHERE number = 'TW-1'").fetchone()
+
+
+def test_an_unknown_bank_account_is_not_a_changed_one_but_still_goes_to_a_person(visit):
+    def why(number):
+        with closing(db.connect(site.DATABASE)) as conn:
+            assert site.rules.check(conn, waiting(number)).outcome == "escalate"
+        return visit(f"/invoice/{waiting(number)}")[2]
+
+    unknown, changed = "We have no bank account on file for this supplier", "The bank details are not the ones we have on file."
+    visit("/check", OWN | {"bank": "ACC-1"})
+    page = why("TW-1")
+    assert unknown in page and changed not in page and "Bank details not on file" in visit("/")[2]
+    # Once someone gives the account from our own records, it is compared, and can no longer be replaced here.
+    assert visit("/check", OWN | {"number": "TW-2", "order": "PO-2", "bank": "ACC-1", "bank_on_file": "ACC-2"})[0] == 303
+    assert changed in why("TW-2") and unknown not in why("TW-2")
+    assert visit("/check", OWN | {"number": "TW-3", "order": "PO-3", "bank_on_file": "ACC-1"})[0] == 400
 
 
 def test_the_form_says_what_a_pdf_never_fills_in(visit):

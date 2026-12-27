@@ -42,7 +42,7 @@ One invoice gets one outcome. If several rules fire, report them all and use the
 
 | Rule | Check | If it fails |
 |---|---|---|
-| P1 | Bank details on the invoice equal those on file for the supplier. Details absent from the invoice are fine | escalate |
+| P1 | Bank details on the invoice equal those on file for the supplier. Details absent from the invoice are fine. If none are on file, they could not be checked, which is not the same as changed, but a person looks all the same | escalate |
 | P2 | No other document of the same kind from this supplier has the same number (ignoring capitals and extra spaces) and the same total | reject_duplicate |
 | P20 | No other document of the same kind from this supplier has the same total and a number that differs only in punctuation or spaces, such as INV-001 and INV001. Numbers like 2026-1-11 and 2026-11-1 also land here, so a person looks | escalate |
 | P3 | No near duplicate of the same kind: same supplier and number (ignoring case, spaces and punctuation) with a different total at any date, or same supplier, order and total with a different number, dated within 30 days | investigate |
@@ -94,6 +94,10 @@ Why these rules:
 - E7: an invented reason is worse than none, because the reviewer may trust it.
 
 Actions: `approve`, `pay_reduced`, `hold`, `ask_supplier`, `reject_duplicate`, `escalate`.
+
+## Unknown is not zero
+
+A blank box in the form means that we do not know. If the order is blank, no order is saved and P6 fires, so nothing is compared with an order for zero. If what arrived is blank, there is no delivery record: P11 still fires and E3 holds the bill, but the page says that no delivery is recorded, not that too little arrived. An order that is only half filled in is refused. A 0 that someone typed counts as 0.
 
 ## Not a mismatch
 

@@ -54,6 +54,7 @@ MAX_LINES, MAX_FILES = 40, 30
 # Rule -> (heading in the queue, sentence on the case page). The first rule here that fired leads.
 WHY = {
     "P1": ("Bank details changed", "The bank details are not the ones we have on file."),
+    "P1 unknown": ("Bank details not on file", "We have no bank account on file for this supplier, so the one on the bill could not be checked."),
     "P2": ("Sent twice", "This exact invoice is already here."),
     "P20": ("Sent twice", "Almost the same number and the same total as another invoice."),
     "P5": ("Does not add up", "It is in another currency."),
@@ -61,11 +62,13 @@ WHY = {
     "P18": ("Does not add up", "The tax is higher than any normal rate."),
     "P9": ("Does not add up", "It is billed in a different unit from the order."),
     "P6": ("Order number missing or wrong", "We cannot tell which order this is for."),
+    "P6 unknown": ("Order number missing or wrong", "We have no order with this number."),
     "P7": ("Order number missing or wrong", "The order number belongs to another supplier."),
     "P8": ("Not on the order", "It bills something we did not order."),
     "P3": ("Looks like a repeat", "It looks like a bill we already have."),
     "P19": ("Looks like a repeat", "An earlier bill may already cover the same goods."),
     "P11": ("Billed for more than arrived", "It bills for more than arrived."),
+    "P11 unknown": ("No delivery recorded", "No delivery is recorded for some of these goods."),
     "P12": ("Billed for more than arrived", "It bills for more than we ordered."),
     "P14": ("Credit too large", "The credit is larger than what was billed."),
     "P10": ("Price differs from the order", "The price is not the one on the order."),
@@ -236,8 +239,14 @@ def advice_view(advised, invoice, documents):
             "pays": advised["amount"]}
 
 
+def _unknown(finding):
+    """Whether the rule fired because we have no record, not because a record disagrees."""
+    return (finding.rule == "P1" and finding.expected is None or finding.rule == "P11" and not finding.expected
+            or finding.rule == "P6" and finding.actual is not None)
+
+
 def reasons(result):
-    fired = {f.rule for f in result.findings}
+    fired = {f.rule + " unknown" * _unknown(f) for f in result.findings}
     return [why for rule, why in WHY.items() if rule in fired] or [CLEAN]
 
 
@@ -513,18 +522,34 @@ def save_own(conn, form, who):
     vendor, on_file = load.vendor(conn, supplier), str(form.get("bank_on_file", "")).strip()
     if vendor is None:
         vendor = db.insert(conn, "vendors", name=supplier, bank_account=on_file or None)
-    elif on_file and on_file != conn.execute("SELECT bank_account FROM vendors WHERE id = ?",
-                                             (vendor,)).fetchone()[0]:
-        raise ValueError(f"We already know {supplier}, so its bank account on file cannot be changed here.")
+    elif on_file and on_file != (known := conn.execute("SELECT bank_account FROM vendors WHERE id = ?",
+                                                       (vendor,)).fetchone()[0]):
+        if known is None:  # the same trust as for a new supplier, and never a second time
+            conn.execute("UPDATE vendors SET bank_account = ? WHERE id = ?", (on_file, vendor))
+        else:
+            raise ValueError(f"We already know {supplier}, so its bank account on file cannot be changed here.")
     day = need("date", "the invoice date")
-    db.insert(conn, "purchase_orders", number=order, vendor_id=vendor,
-              shipping=load.number(form.get("order_shipping") or "0", "Shipping agreed", place))
+    agreed = str(form.get("order_shipping", "")).strip()
+    # Blank means that we do not know, so it is never saved as 0. Without the order there is no order to save.
+    ours = [value for row in lines for value in row[1:3]]
+    if ordered_here := any(ours):
+        if not all(ours):
+            raise ValueError("Fill in ordered and order price for every item, with 0 if you did not order it. "
+                             "If you do not have the order, leave them all blank.")
+        if not agreed and load.number(form.get("shipping") or "0", "Shipping billed", place):
+            raise ValueError("Shipping agreed is blank, but the bill has shipping. Fill it in, with 0 if none was agreed.")
+        db.insert(conn, "purchase_orders", number=order, vendor_id=vendor,
+                  shipping=load.number(agreed or "0", "Shipping agreed", place))
+    elif agreed or any(row[3] for row in lines):
+        raise ValueError("What arrived and shipping agreed are kept with the order, so fill in the order too, "
+                         "or leave them blank and add a note from the warehouse below.")
     rows, subtotal = [], Decimal(0)
     for item, ordered, order_price, arrived, billed, price in lines:
-        db.insert(conn, "po_lines", po_number=order, item=item, unit="each",
-                  qty=load.number(ordered, f"{item}, ordered", place),
-                  unit_price=load.number(order_price, f"{item}, order price", place))
-        if load.number(arrived, f"{item}, arrived", place):
+        if ordered_here:
+            db.insert(conn, "po_lines", po_number=order, item=item, unit="each",
+                      qty=load.number(ordered, f"{item}, ordered", place),
+                      unit_price=load.number(order_price, f"{item}, order price", place))
+        if arrived and load.number(arrived, f"{item}, arrived", place):
             db.insert(conn, "receipts", po_number=order, item=item,
                       qty=load.number(arrived, item, place), date=day)
         qty, each = load.number(billed, f"{item}, billed", place), load.number(price, f"{item}, billed price", place)
