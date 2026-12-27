@@ -239,9 +239,17 @@ def _price(place, invoice, line, price, files, ours, quotes, claim):
                            "own staff, in a file about this item, dated on or before the invoice"
                            + ("" if place.code == "US" else
                               f". Quote the price with its currency, as in {place.sign}{price}"))
+    # $12.00 with GST in it is not $12.00 plus GST.
+    adds_tax = place.code != "US" and db.amount(invoice["tax"]) > 0
+    if adds_tax and money.taxed(proof[0]["subject"] + "\n" + proof[0]["body"]):
+        return "problem", (f"{line['item']}: our file says {place.tax} is included, and this bill adds it on top, "
+                           "so a person must compare them")
     # A later file may replace the agreement in words code cannot follow, so a person settles it.
     for n, row in files.items():
         text = row["subject"] + " " + row["body"]  # all of it, since we may reply below a quote
+        if (adds_tax and row["channel"] in AGREES and row["date"] >= proof[0]["date"] and names & _words(text)
+                and money.taxed(text)):
+            return "problem", f"{line['item']}: a later file of ours says {place.tax} is included"
         if (row["channel"] in AGREES and n != proof[0]["id"] and row["date"] >= proof[0]["date"]
                 and names & _words(text) and place.amounts(text, unclear=True) - {price}):
             return "problem", f"{line['item']}: a later file of ours gives another amount"

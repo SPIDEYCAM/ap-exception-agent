@@ -282,6 +282,26 @@ def test_a_later_tax_rate_or_weight_is_not_another_price():
         assert (not problems) is fine, later
 
 
+@pytest.mark.parametrize("words, tax, later, fine", [
+    ("each", "18", "", True), ("each plus GST", "18", "", True), ("each, not including GST", "18", "", True),
+    ("each incl GST", "18", "", False), ("each, GST inclusive", "18", "", False), ("each inclusive of all taxes", "18", "", False),
+    ("each incl GST", "0", "", True),  # and the bill adds none
+    ("each", "18", "The widget price I gave you includes GST.", False)])
+def test_a_price_with_gst_in_it_does_not_prove_that_price_plus_gst(words, tax, later, fine):
+    for place in (IN, NZ):
+        shop, bill = shop_in(place, lines=[("widget", "10", "12.00")], tax=tax)
+        said = f"the agreed price of the widget is now {place.sign}12.00 {words}"
+        file = shop.add("documents", vendor_id=shop.vendor, channel="contract", sender="us", date="2026-01-02",
+                        subject="Prices", body=said)
+        if later:
+            shop.add("documents", vendor_id=shop.vendor, channel="internal_email", sender="us", date="2026-01-03",
+                     subject="Widget", body=later)
+        answer = {"action": "approve", "missing": None, "order": None, "accepted": [], "quotes": [(file, said)]}
+        problems = guard.review(shop.conn, bill, answer, evidence.files(shop.conn, bill))[0]
+        assert (not problems) is fine, (place.code, problems)
+        assert fine or "is included" in problems[0]
+
+
 def test_outside_the_us_a_bare_number_proves_nothing_and_the_person_sees_how_it_was_written():
     said = "the agreed price of the widget is now {} each"
     for place, bare, marked in ((NZ, "12.00", "NZ$12.00"), (IN, "12.00", "Rs. 12.00"), (EU, "12,00", "12,00 €")):

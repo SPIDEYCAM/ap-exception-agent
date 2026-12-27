@@ -255,3 +255,13 @@ def plain(text):
     whole, rest = re.sub("[.,]", "", text[:last]), text[last + 1:]
     groups = len(rest) == 3 and whole.strip("0") and len({c for c in text if c in ",."}) == 1
     return whole + rest if groups else f"{whole or 0}.{rest}"
+
+
+INCLUDED = re.compile(r"\b(?:inc(?:l|lusive|ludes?|luding)?\.?\s{1,3}(?:of\s{1,3})?(?:all\s{1,3})?(?:\d\d?\s?%\s{1,3})?(?:GST|VAT|tax(?:es)?)"
+                      r"|(?:GST|VAT|tax(?:es)?)[\s-]{1,3}(?:(?:is|are)\s{1,3})?inc(?:l|\b))", re.IGNORECASE)
+NOT = re.compile(r"\b(?:not|never|without|excl\w*|don.t|doesn.t|isn.t|aren.t)[ \t]{1,3}(?:\w{1,10}[ \t]{1,3})?\Z", re.IGNORECASE)
+
+
+def taxed(text):
+    """Whether it says that tax is in a price, as in "$12.00 incl GST"."""
+    return any(not NOT.search(text[max(0, m.start() - 25):m.start()]) for m in INCLUDED.finditer(text))
