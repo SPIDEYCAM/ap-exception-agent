@@ -9,6 +9,10 @@ import sys
 import threading
 from datetime import date
 
+# The reading process runs this file alone, without the rest of the program.
+if __name__ != "__main__":
+    from desk import money
+
 LARGEST, PAGES, LONGEST, SECONDS = 700_000, 20, 60_000, 15
 READERS = threading.BoundedSemaphore(2)
 PROBLEMS = {3: "This PDF needs a password. Save a copy without one.",
@@ -84,7 +88,7 @@ def fields(found, chat, place):
     said = json.loads(chat([{"role": "system", "content": ASK},
                             {"role": "user", "content": "INVOICE TEXT\n" + found}], schema=SCHEMA)["content"])
     doubts = []
-    if place.foreign(found):
+    if money.foreign(found, place):
         doubts.append(f"It names another currency, and these books are in {place.unit}. "
                       "Do not save it if the bill is not in that")
 
@@ -93,7 +97,7 @@ def fields(found, chat, place):
         if not value:
             doubts.append(f"{label}: not found")
             return ""
-        if kind == "number" and not place.foreign(value):  # "Total due $5.00"
+        if kind == "number" and not money.foreign(value, place):  # "Total due $5.00"
             value = re.sub(r"^[A-Za-z][A-Za-z ]*[: ] ?(?=[^A-Za-z\s])", "", value)
         if _written(value, found, kind == "number"):
             if kind is None:
