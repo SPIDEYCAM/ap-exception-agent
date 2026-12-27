@@ -199,7 +199,8 @@ def test_freight_among_the_items_is_shipping_and_names_stay_as_copied(amount, to
     text = f"Item  Qty  Price  Amount\nWire 90m   2   10.00   {amount}\nFreight   35.00\nTotal   {total}"
     lines = [{"item": "Wire", "quantity": "2", "price": "10.00"},
              {"item": "Freight", "quantity": "1", "price": "35.00"}]
-    values, got, _ = pdf.fields(text, says(shipping="", total=total, lines=lines), US)
+    values, got, doubts = pdf.fields(text, says(shipping="", total=total, lines=lines), US)
+    assert any("Freight was listed as an item" in d for d in doubts)
     assert [one["item"] for one in got] == ["Wire"] and values["shipping"] == "35.00"
 
 

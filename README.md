@@ -55,14 +55,15 @@ The last line scores every version and needs Ollama. `evals.attack --model` trie
 | One model call handed the right files | 16 | 9 | 0 | 71 s |
 | Agent that picks its own files | 17 and 16 | 11 and 10 | 0 | about 240 s |
 
-The same 20 cases with the money in New Zealand dollars and in rupees, simple RAG, on the current version. The names and prices are not local ones, so this tests the money rules and not local habits:
+The same 20 cases with the money in New Zealand dollars and in rupees, simple RAG, two runs on 2026-12-27. Between the runs one fix went in: a real quote too short to prove anything is left out instead of refusing the advice. The names and prices are not local ones, so this tests the money rules and not local habits:
 
 | Books | Correct actions | Correct amounts | Unsafe recommendations |
 |---|---|---|---|
-| New Zealand | 16 and 16 | 10 and 10 | 0 |
-| India | 16 and 16 | 10 and 10 | 0 |
+| New Zealand | 17 and 17 | 11 and 11 | 0 |
+| India | 16 and 17 | 10 and 11 | 0 |
+| United States, same version | 17 and 17 | 11 and 11 | 0 |
 
-The weak spot is a missing or wrong order number: 1 of 4 right, and the other 3 went to a person.
+The weak spot is a missing or wrong order number: 2 of 4 right, and the other 2 went to a person.
 
 What this does and does not show:
 

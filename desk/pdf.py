@@ -134,6 +134,7 @@ def fields(found, chat, place):
         name = " ".join(row["item"].split())
         if FREIGHT.fullmatch(name) and not any(_rows_of(name, printed, place)):
             said["shipping"] = said["shipping"].strip() or row["price"]  # freight is not one of the goods
+            doubts.append(f"Shipping: {name[:80]} was listed as an item. Check the amount")
         elif row["quantity"].strip():
             rows.append(row)
         elif row["item"].strip():
