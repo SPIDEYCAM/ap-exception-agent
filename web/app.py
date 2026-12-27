@@ -286,34 +286,25 @@ def show_case(request, form=None, error=None):
 
 READING = threading.Lock()  # one local question at a time: there is one graphics card
 CALLS = threading.BoundedSemaphore(8)  # calls to providers, so slow ones cannot use every thread
-ASKING = set()  # invoices being asked about with someone's own key
+ASKING = {}  # invoice being asked about -> whose turn it is
 CROWDED = "Too many people are asking at once. Try again in a minute."
 
 
-def ask_provider(invoice_id, mine):
-    """`investigate` with a person's own key: many at once, but one question for each invoice."""
-    if not CALLS.acquire(blocking=False):
-        return CROWDED
+def take_turn(invoice_id, mine=None):
+    """`investigate`, once at a time for each invoice. Local questions also share one graphics card."""
+    turn = object()
+    if ASKING.setdefault(invoice_id, turn) is not turn:  # one step, so two threads cannot both pass
+        return "Someone is already asking about this invoice. Open it again in a minute."
     try:
-        if invoice_id in ASKING:
-            return "Someone is already asking about this invoice. Open it again in a minute."
-        ASKING.add(invoice_id)
+        gate = CALLS if mine else READING
+        if not gate.acquire(blocking=False):
+            return CROWDED if mine else "The investigator is reading another invoice. Try again in a minute."
         try:
             return investigate(invoice_id, mine)
         finally:
-            ASKING.discard(invoice_id)
+            gate.release()
     finally:
-        CALLS.release()
-
-
-def ask_local(invoice_id):
-    """`investigate` with the model on this computer."""
-    if not READING.acquire(blocking=False):
-        return "The investigator is reading another invoice. Try again in a minute."
-    try:
-        return investigate(invoice_id)
-    finally:
-        READING.release()
+        ASKING.pop(invoice_id, None)
 
 
 def investigate(invoice_id, mine=None):
@@ -336,12 +327,16 @@ def investigate(invoice_id, mine=None):
             return ("The investigator needs Ollama running on this computer. Start Ollama, "
                     "then ask again.")
         arm = partial(agent.one_call, chat=partial(model.hosted, *mine)) if mine else agent.one_call
+        before = advice.basis(conn, invoice_id)
         try:
             answer = agent.recommend(conn, invoice_id, arm)
         except model.Unavailable as problem:
             return str(problem)
         used = model.PROVIDERS[mine[0]] if mine else {"name": None, "model": model.MODEL}
         with conn:
+            conn.execute("BEGIN IMMEDIATE")  # nothing can change between this check and the save
+            if advice.basis(conn, invoice_id) != before:
+                return "The records or files changed while it was reading. Ask again."
             advice.save(conn, invoice_id, answer, used["name"], used["model"])
     finally:
         conn.close()
@@ -352,10 +347,8 @@ async def ask(request):
     if (await request.form()).get("to", "") != (mine[0] if mine else ""):
         # The page said where the files would go, so they may not go anywhere else.
         error = "The AI model changed since you opened this. Look at which one is used, then ask again."
-    elif mine:
-        error = await run_in_threadpool(ask_provider, request.path_params["invoice_id"], mine)
     else:
-        error = await run_in_threadpool(ask_local, request.path_params["invoice_id"])
+        error = await run_in_threadpool(take_turn, request.path_params["invoice_id"], mine)
     if error:
         return await run_in_threadpool(show_case, request, error=error)
     return RedirectResponse(f"/invoice/{request.path_params['invoice_id']}#advice", 303)

@@ -96,8 +96,9 @@ def _listing(folder):
 
 
 def _show(row, text):
-    # A file must not be able to start another one, such as a "signed contract" of its own.
-    text = re.sub(r"(?mi)^(\s*)-{2,}(?=\s*file\b)", r"\1", text)
+    # A file must not be able to start another one, such as a "signed contract" of its own, so no
+    # line in it may begin with "file 9", whatever signs come first. guard.py uses the real sender.
+    text = re.sub(r"(?mi)(^|[\r\v\f\x85\u2028\u2029])(?:[^\w\n]|_)*(?=file\s*\d)", r"\1(in this file) ", text)
     return (f"--- file {row['id']}, {row['date']}, from {CHANNELS[row['channel']]}, "
             f"subject: {row['subject']}\n{text}\n")
 
@@ -133,6 +134,8 @@ def _decide(conn, invoice_id, folder, wanted, chat, log, note=""):
     if reply.get("usage"):
         log("tokens", reply["usage"])
     raw = json.loads(reply["content"], parse_float=str, parse_constant=str)  # money is never a float
+    # Half a character (a lone surrogate) could be saved but never shown, so it becomes "?".
+    raw = json.loads(json.dumps(raw, ensure_ascii=False).encode(errors="replace"))
     return raw, shown
 
 

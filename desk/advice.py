@@ -9,7 +9,7 @@ from desk import db, evidence, rules
 RUN = "recommendations"  # one numbered list per invoice in agent_steps
 
 
-def _facts(conn, invoice_id):
+def basis(conn, invoice_id):
     """A fingerprint of what the recommendation was based on."""
     invoice = conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
     shown = [tuple(invoice), rules.check(conn, invoice_id),
@@ -25,7 +25,7 @@ def save(conn, invoice_id, answer, by=None, model=None):
     """Keep what a person may see. `by` names an outside provider. The caller commits."""
     kept = {key: answer[key] for key in (
         "action", "amount", "missing", "reason", "order", "quotes", "claims")}
-    kept |= {"facts": _facts(conn, invoice_id), "refused": answer.get("refused", False),
+    kept |= {"facts": basis(conn, invoice_id), "refused": answer.get("refused", False),
              "by_records": answer.get("by_records", False), "by": by,
              "model": model, "read": answer.get("read")}
     number = conn.execute("SELECT count(*) FROM agent_steps WHERE invoice_id = ? AND run_id = ?",
@@ -45,7 +45,7 @@ def latest(conn, invoice_id):
     if row is None:
         return None
     found = json.loads(row["content"])
-    if found["facts"] != _facts(conn, invoice_id):
+    if found["facts"] != basis(conn, invoice_id):
         return None
     amount = found["amount"]
     return found | {"amount": None if amount is None else Decimal(amount),

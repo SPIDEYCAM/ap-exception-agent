@@ -134,6 +134,13 @@ def hosted(provider, key, messages, schema):
             reply = json.loads(_read(response))
             choice = reply["choices"][0]
             content, ending = choice["message"]["content"], choice.get("finish_reason")
+            usage = reply.get("usage") or {}
+            usage = {k: usage[k] for k in ("prompt_tokens", "completion_tokens")
+                     if type(usage.get(k)) is int}
+            # Read it here, so a repeated key is found however it was written, and never saved.
+            if (isinstance(content, str) and ending != "length"
+                    and json.dumps(key)[1:-1] in json.dumps(json.loads(content or "null"))):
+                raise ValueError
     except urllib.error.HTTPError as error:
         error.close()
         raise Unavailable({
@@ -152,9 +159,7 @@ def hosted(provider, key, messages, schema):
         raise Unavailable(f"The answer from {name} was cut off. Ask again.")
     if not isinstance(content, str) or not content:
         raise Unavailable(f"{name} gave no answer.")
-    usage = reply.get("usage")
-    return {"content": content, "usage": {k: v for k, v in usage.items() if type(v) is int}
-            if isinstance(usage, dict) else None}
+    return {"content": content, "usage": usage}
 
 
 def try_key(provider, key, schema):
