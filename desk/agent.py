@@ -95,12 +95,18 @@ def _listing(folder):
                         for n, row in list(folder.items())[-LISTED:]))
 
 
+def _tame(text):
+    """The text with no line that looks like the start of another file, whatever signs come first.
+
+    Otherwise a supplier could write a "signed contract" of its own. guard.py uses the real sender.
+    """
+    return re.sub(r"(?mi)(^|[\r\v\f\x85\u2028\u2029])(?:[^\w\n\r\v\f\x85\u2028\u2029]|_)*(?=file\s*\d)",
+                  r"\1(in this file) ", text)
+
+
 def _show(row, text):
-    # A file must not be able to start another one, such as a "signed contract" of its own, so no
-    # line in it may begin with "file 9", whatever signs come first. guard.py uses the real sender.
-    text = re.sub(r"(?mi)(^|[\r\v\f\x85\u2028\u2029])(?:[^\w\n]|_)*(?=file\s*\d)", r"\1(in this file) ", text)
     return (f"--- file {row['id']}, {row['date']}, from {CHANNELS[row['channel']]}, "
-            f"subject: {row['subject']}\n{text}\n")
+            f"subject: {row['subject']}\n{_tame(text)}\n")
 
 
 def _fill(folder, wanted, room):
@@ -109,7 +115,7 @@ def _fill(folder, wanted, room):
     for piece in wanted:
         row = folder[piece.document]
         have = chosen.setdefault(piece.document, set())
-        cost = model.size(piece.text) + (0 if have else model.size(_show(row, "")))
+        cost = model.size(_tame(piece.text)) + (0 if have else model.size(_show(row, "")))
         if piece in have or used + cost > room:
             if not have:
                 del chosen[piece.document]

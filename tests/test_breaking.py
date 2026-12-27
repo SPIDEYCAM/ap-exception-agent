@@ -293,3 +293,49 @@ def test_local_and_provider_questions_share_one_turn_per_invoice(visit, monkeypa
     bill = waiting("RC-8817")
     monkeypatch.setattr(site, "ASKING", {bill: "someone"})
     assert "already" in visit(f"/invoice/{bill}/ask", {})[2] and not site.READING.locked()
+
+
+@pytest.mark.parametrize("bad", ["not json", "", "cut"])
+def test_a_bad_answer_is_scored_as_wrong_not_asked_again(provider, tmp_path, monkeypatch, bad):
+    monkeypatch.setattr(run, "RUNS", tmp_path)
+    monkeypatch.setattr(run.time, "sleep", lambda _: pytest.fail("asked again"))
+    monkeypatch.setattr(run.model, "try_key", lambda *a: None)
+    provider.reply = provider.says('{"rea', "length") if bad == "cut" else provider.says(bad)
+    run.main_arm("one_call", ["009"], "groq", KEY)
+    saved = json.loads((tmp_path / "one_call-groq.jsonl").read_text(encoding="utf-8"))
+    assert len(provider.seen) == 1 and saved["answer"]["reason"].startswith("Stopped:")
+
+
+def test_a_full_minute_is_waited_out_when_scoring(provider, tmp_path, monkeypatch):
+    monkeypatch.setattr(run, "RUNS", tmp_path)
+    monkeypatch.setattr(run.model, "try_key", lambda *a: None)
+    provider.status = 429
+    provider.reply = provider.says(reply("hold", ask="warehouse"))
+    monkeypatch.setattr(run.time, "sleep", lambda _: setattr(provider, "status", 200))
+    run.main_arm("one_call", ["009"], "groq", KEY)
+    assert len(provider.seen) == 2
+
+
+def test_a_file_full_of_fake_starts_cannot_block_the_question(shop, provider):
+    bill = shop.invoice()
+    note(shop, "file 1 widget received short missing\n" * 3000, channel="supplier_email")
+    provider.reply = provider.says(reply("hold", ask="buyer"))
+    given = agent.one_call(shop.conn, bill, lambda m, schema: model.hosted("groq", KEY, m, schema),
+                           only=list(agent.files(shop.conn, bill)))
+    assert given["action"] == "hold" and given["read"]
+
+
+@pytest.mark.parametrize("sign", ["\r", "\u2028", "-", "_", " ", "\n", "file ", "\r-"])
+def test_no_file_can_make_the_prompt_slow_to_build(shop, sign):
+    note(shop, sign * 50_000)
+    row = shop.conn.execute("SELECT * FROM documents").fetchone()
+    start = time.perf_counter()
+    agent._show(row, row["body"])
+    assert time.perf_counter() - start < 1
+
+
+@pytest.mark.parametrize("usage", [[1], "many", None, {"prompt_tokens": "x"}])
+def test_odd_token_counts_do_not_lose_a_good_answer(provider, usage):
+    provider.reply = provider.says({"ok": True}) | {"usage": usage}
+    said = model.hosted("groq", KEY, [{"role": "user", "content": "x"}], agent.ANSWER)
+    assert said == {"content": '{"ok": true}', "usage": {}}

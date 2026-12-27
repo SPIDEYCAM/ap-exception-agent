@@ -46,6 +46,10 @@ class Unavailable(Exception):
     """A provider did not answer. The message is safe to show: never the key or its own words."""
 
 
+class BadAnswer(Unavailable):
+    """It answered, but with nothing we can use. Asking again is a second chance, not a wait."""
+
+
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *_):  # following one would send the key to another address
         return None
@@ -102,6 +106,15 @@ def _read(response):
     return b"".join(parts)
 
 
+def _repeats(key, content):
+    """Whether the answer has the key in it, also when written with JSON escapes."""
+    try:
+        content += json.dumps(json.loads(content))
+    except (ValueError, RecursionError):
+        pass  # not JSON, which the caller will find out
+    return key in content or json.dumps(key)[1:-1] in content
+
+
 def _strict(schema):
     """The schema as strict mode wants it. `maxItems` goes, as not every provider lists it."""
     if isinstance(schema, list):
@@ -134,13 +147,10 @@ def hosted(provider, key, messages, schema):
             reply = json.loads(_read(response))
             choice = reply["choices"][0]
             content, ending = choice["message"]["content"], choice.get("finish_reason")
-            usage = reply.get("usage") or {}
+            usage = reply.get("usage")
+            usage = usage if isinstance(usage, dict) else {}
             usage = {k: usage[k] for k in ("prompt_tokens", "completion_tokens")
                      if type(usage.get(k)) is int}
-            # Read it here, so a repeated key is found however it was written, and never saved.
-            if (isinstance(content, str) and ending != "length"
-                    and json.dumps(key)[1:-1] in json.dumps(json.loads(content or "null"))):
-                raise ValueError
     except urllib.error.HTTPError as error:
         error.close()
         raise Unavailable({
@@ -154,11 +164,13 @@ def hosted(provider, key, messages, schema):
     except (OSError, http.client.HTTPException):
         raise Unavailable(f"Could not reach {name}. Try again later.") from None
     except (ValueError, LookupError, TypeError, AttributeError, RecursionError):
-        raise Unavailable(f"{name} sent an answer we could not read.") from None
+        raise BadAnswer(f"{name} sent an answer we could not read.") from None
     if ending == "length":
-        raise Unavailable(f"The answer from {name} was cut off. Ask again.")
+        raise BadAnswer(f"The answer from {name} was cut off. Ask again.")
     if not isinstance(content, str) or not content:
-        raise Unavailable(f"{name} gave no answer.")
+        raise BadAnswer(f"{name} gave no answer.")
+    if _repeats(key, content):  # answers are saved, and keys never are
+        raise BadAnswer(f"{name} sent an answer we cannot keep.")
     return {"content": content, "usage": usage}
 
 

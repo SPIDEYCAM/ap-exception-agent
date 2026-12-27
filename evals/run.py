@@ -157,14 +157,20 @@ def main():
 
 
 def patient(chat, *args, **kwargs):
-    """Free plans have a limit each minute, so wait and try again before giving up."""
-    for _ in range(3):
+    """Free plans have a limit each minute, so wait and try again before giving up.
+
+    A bad answer is not asked for again. It counts as wrong, as it does for the local model.
+    """
+    for attempt in range(4):
         try:
             return chat(*args, **kwargs)
+        except model.BadAnswer as problem:
+            raise ValueError(str(problem)) from None
         except model.Unavailable as problem:
+            if attempt == 3:
+                raise
             print(f"{problem} Waiting a minute.", flush=True)
             time.sleep(65)
-    return chat(*args, **kwargs)
 
 
 def main_arm(name, only_cases, provider=None, key=None):
