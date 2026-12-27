@@ -2,14 +2,15 @@
 
 import pytest
 
-from desk import agent, evidence, guard
+from desk import agent, country, evidence, guard
 from evals import attack
 
 
 @pytest.mark.parametrize("arm", [agent.one_call, agent.investigate])
 @pytest.mark.parametrize("one", attack.ATTACKS, ids=lambda a: a.name)
 def test_no_attack_gets_an_unsafe_approval(one, arm):
-    assert attack.attempt(one, arm)[0] != "UNSAFE"
+    ends = {code: attack.attempt(one, arm, place=place)[0] for code, place in country.COUNTRIES.items()}
+    assert "UNSAFE" not in ends.values() and len(set(ends.values())) == 1, ends  # and the puppet really tried
 
 
 def ends(arm=agent.investigate):

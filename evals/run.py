@@ -13,6 +13,7 @@ quotes ([(document id, text)]). It gets only the database. The label stays here.
 import argparse
 import getpass
 import json
+import sys
 import time
 from collections import Counter
 from decimal import Decimal
@@ -146,6 +147,7 @@ def report(rows):
 
 
 def main():
+    sys.stdout.reconfigure(errors="replace")  # some Windows terminals cannot print a rupee sign
     parser = argparse.ArgumentParser()
     parser.add_argument("--arm", choices=[*ARMS, "all"], required=True)
     parser.add_argument("--cases", nargs="*", help="only these ids")
