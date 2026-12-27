@@ -118,10 +118,16 @@ def open_people():
     """Who may sign in, and the country in use. Kept apart from the books, which are per country."""
     DATABASE.parent.mkdir(exist_ok=True)
     conn = db.connect(DATABASE.with_name("people.db"))
-    if DATABASE.exists() and not people.everyone(conn):  # accounts used to be in the books
-        with closing(db.connect(DATABASE)) as old, conn:
-            rows = [tuple(r) for r in old.execute("SELECT id, name, name_key, password FROM users")]
-            conn.executemany("INSERT OR IGNORE INTO users VALUES (?, ?, ?, ?)", rows)
+    if DATABASE.exists():  # accounts used to be in the books, and an old backup brings them back
+        with closing(db.connect(DATABASE)) as old:
+            rows = [dict(r) for r in old.execute("SELECT * FROM users ORDER BY id")]
+            if rows:
+                with conn:
+                    conn.executemany("INSERT INTO users (name, name_key, password) SELECT :name, :name_key, :password "
+                                     "WHERE NOT EXISTS (SELECT 1 FROM users WHERE name_key = :name_key)", rows)
+                with old:  # only once they are saved, and so that no old password stays behind
+                    old.execute("PRAGMA secure_delete = ON")
+                    old.executemany("DELETE FROM users WHERE id = :id", rows)
     return conn
 
 
@@ -133,12 +139,8 @@ def here():
 
 def open_database():
     """The books of the country in use, with examples in them the first time."""
-    place = here()  # also moves any accounts out of the books
+    place = here()
     conn = db.connect(DATABASE if place.code == "US" else DATABASE.with_name(f"web-{place.code}.db"))
-    if conn.execute("SELECT 1 FROM users").fetchone():  # moved, so no old password may stay behind
-        with conn:
-            conn.execute("PRAGMA secure_delete = ON")
-            conn.execute("DELETE FROM users")
     empty = "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM invoices)"
     if conn.execute(empty).fetchone():  # so that reading a page never waits for someone's save
         with conn:

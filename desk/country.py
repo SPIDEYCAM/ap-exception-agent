@@ -8,10 +8,26 @@ import re
 from dataclasses import dataclass
 from decimal import Decimal
 
-# Marks that say which currency an amount is in, longest first.
-BEFORE = r"(?:US|NZ|AU|CA|HK|A|C|S)?\$|[€£¥₹]|\b(?i:USD|NZD|AUD|CAD|EUR|GBP|INR|CHF|JPY|Rs\.?)"
-AFTER = (r"[€£¥₹$](?!\s?\d)|(?i:USD|NZD|AUD|CAD|EUR|GBP|INR|CHF|JPY|euros?|rupees?|dollars?|pounds?)\b")
-SCALE = r"[kKmM]\b|\s?(?i:thousand|million|lakhs?|lacs?|crores?)\b"  # ₹2 lakh is not 2
+# What says which currency an amount is in.
+PEOPLE = (r"(?:US|U\.S\.|American|NZ|New Zealand|Australian|Canadian|Singapore|Hong Kong|Fijian|Taiwan"
+          r"|Pakistani|Sri Lankan|Nepalese|Nepali|Mauritian|Indian)\s")
+MARK = (r"(?:(?<![A-Za-z])[A-Za-z]{1,3})?\$|[€£¥₹₽₩₺₫₱₪฿₴₦]"
+        r"|(?<![A-Za-z])(?:(?i:USD|NZD|AUD|CAD|EUR|GBP|INR|CHF|JPY|SFr\.?|Rs\.?|zł|kr)"
+        r"|SGD|HKD|FJD|CNY|RMB|KRW|TWD|THB|MYR|IDR|PHP|VND|PKR|LKR|BDT|NPR|AED|SAR|QAR|KWD|ILS|TRY|ZAR|NGN|KES"
+        r"|EGP|MXN|BRL|ARS|CLP|COP|PEN|SEK|NOK|DKK|ISK|PLN|CZK|HUF|RON|BGN|RUB|UAH"
+        rf"|(?i:(?:{PEOPLE})?(?:dollars?|rupees?)|euros?|sterling))(?![A-Za-z])")
+GAP = r"[\s()\[\]:]{0,3}"
+MARKS_BEFORE = re.compile(rf"(?:(?:{MARK}){GAP})+$")
+MARKS_AFTER = re.compile(rf"(?:[ \u00a0\u202f]?(?:{MARK}|[(\[](?:{MARK})[)\]]))+")  # on the same line
+MARK = re.compile(MARK)
+# Capitals next to a price may be a currency we do not list. Pounds may be a weight.
+CODE = r"(?!(?:NET|PER|FOB|EXW|CIF|DAP|DDP|GST|VAT|TAX|AND|FOR|THE)\b)[A-Z]{3}"
+CODE_BEFORE, CODE_AFTER = re.compile(rf"\b{CODE} ?$"), re.compile(rf" ?(?:{CODE}|(?i:pounds?))\b")
+SCALE = re.compile(r"[\s-]?(?i:thousand|million|billion|lakhs?|lacs?|crores?|cr|mn|bn)\b|[kKmM]\b|\s?L\b")
+SPLIT = re.compile(r"\d[\u00a0\u202f]$|[$€₹]\s?\d{1,3} $")
+TOUCHES_BEFORE = re.compile(r"[^\s()\[\]:\d,/-][\s()\[\]:]{0,3}$")
+TOUCHES_AFTER = re.compile(r"[\s()\[\]:]{0,3}[^\s()\[\]:\d,./-]")
+THOUSANDS = re.compile(r"[ \u00a0\u202f]\d{3}(?!\d)")  # 1 234.50, where it is not how we write it
 COMMAS = r"(\d+|[1-9]\d{0,2}(,\d{3})+)(\.\d+)?|\.\d+"  # 1,234.50
 
 
@@ -45,19 +61,34 @@ class Country:
         prove nothing, but a later file with one may still change an agreement.
         """
         found = set()
-        for m in re.finditer(rf"(?:(?P<before>{BEFORE})\s?(?P<a>{self.written})|(?<![\w.,/-])(?P<b>{self.written})"
-                             rf"(?P<after>\s?(?:{AFTER}))?)(?P<scale>{SCALE})?", text):
-            mark, number = (m["before"] or m["after"] or "").strip(), m["a"] or m["b"]
-            if not mark and (not re.search(r"[.,]\d\d$" if self.code == "EU" else r"\.\d\d$", number)
-                             or re.match(r"[\w/-]|[.,]\d", text[m.end("b"):])):
+        for m in re.finditer(rf"(?<!\d)(?<!\d[.,])(?:{self.written})", text):
+            number, left, right = m[0], text[max(0, m.start() - 40):m.start()], text[m.end():m.end() + 40]
+            # Most numbers touch no mark. Seeing that first keeps a long file quick.
+            before = MARKS_BEFORE.search(left) if TOUCHES_BEFORE.search(left) else None
+            after = MARKS_AFTER.match(right) if TOUCHES_AFTER.match(right) else None
+            decimals = re.search(r"[.,]\d\d$" if self.code == "EU" else r"\.\d\d$", number)
+            if number.endswith(",") or after and re.match(r"\s?\d", right[after.end():]) and not decimals:
+                after = None  # it belongs to the next words: "12 EUR 13,50", "trays of 24, US dollars"
+            near = (before[0] if before else "") + " " + (after[0] if after else "")
+            strange = self.foreign(near)
+            marked = strange or after or before and re.search(rf"(?:{self.signs})\s?$", left, re.IGNORECASE)
+            if not marked and (not decimals or left[-1:].isalnum() or left[-1:] in tuple("_.,/-")
+                               or re.match(r"[\w/-]|[.,]\d", right)):
                 continue  # a count, a date or a code
-            if mark and (m["scale"] or not re.fullmatch(self.signs, mark, re.IGNORECASE)) or " " in number:
+            rest = right[after.end():] if after else right
+            if (strange or SCALE.match(rest) or " " in number or len(number) > 30
+                    or decimals and (CODE_BEFORE.search(left) and not before or CODE_AFTER.match(rest))
+                    or before and THOUSANDS.match(right) or SPLIT.search(left)):
                 if unclear:
-                    found.add(m[0].strip())
+                    found.add(" ".join(f"{near} {number}".split()))
             else:
                 number = re.sub(r"\s", "", number)
                 found.add(Decimal(_plain(number) if self.code == "EU" else number.replace(",", "")))
         return found
+
+    def foreign(self, text):
+        """Whether the text names another currency."""
+        return any(not re.fullmatch(self.signs, m[0], re.IGNORECASE) for m in MARK.finditer(text))
 
     def show(self, value):
         """The amount as people there write it: two decimals, or more if it really has them."""
@@ -83,7 +114,7 @@ def _plain(text):
 COUNTRIES = {c.code: c for c in (
     # The highest combined US sales tax is far below 15%.
     Country("US", "United States", "USD", "$", "dollars", "Sales tax", Decimal("0.15"),
-            Decimal(5000), Decimal(10), Decimal("0.01"), r"(?:US)?\$|USD|dollars?"),
+            Decimal(5000), Decimal(10), Decimal("0.01"), r"(?:USD?)?\$|USD|(?:(?:US|U\.S\.|American)\s)?dollars?"),
     # Hungary has the highest standard rate, 27% (europa.eu, checked 2026-12-27).
     Country("EU", "Europe (euro)", "EUR", "€", "euros", "VAT", Decimal("0.28"),
             Decimal(5000), Decimal(10), Decimal("0.01"), "€|EUR|euros?",
@@ -91,14 +122,14 @@ COUNTRIES = {c.code: c for c in (
             r"(?!0*[1-9]\d*[.,]\d{3}$)(?:\d+(?:[.,]\d+)?|[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?|[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?)",
             # Spaces can group thousands, as in 1 212,50. A plain space is unclear, since "12 500,00"
             # may be 12 of something at 500,00.
-            r"\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:,\d+)?(?!\d)|\d+(?:[.,]\d+)*"),
+            r"\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?(?![.,]?\d)|\d+(?:[.,]\d+)*"),
     # The top slab is 40%. Totals are often rounded to a whole rupee.
     Country("IN", "India", "INR", "₹", "rupees", "GST", Decimal("0.41"),
-            Decimal(400_000), Decimal(800), Decimal("0.50"), r"₹|Rs\.?|INR|rupees?",
+            Decimal(400_000), Decimal(800), Decimal("0.50"), r"₹|Rs\.?|INR|(?:Indian\s)?rupees?",
             r"(\d+|[1-9]\d{0,2}(,\d{3})+|[1-9]\d?(,\d\d)*,\d{3})(\.\d+)?|\.\d+"),
     # GST is 15% (ird.govt.nz), and rounding each line can take it a cent above.
     Country("NZ", "New Zealand", "NZD", "NZ$", "dollars", "GST", Decimal("0.16"),
-            Decimal(8000), Decimal(15), Decimal("0.01"), r"(?:NZ)?\$|NZD|dollars?"),
+            Decimal(8000), Decimal(15), Decimal("0.01"), r"(?:NZD?)?\$|NZD|(?:(?:NZ|New Zealand)\s)?dollars?"),
 )}
 
 

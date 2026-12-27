@@ -189,10 +189,12 @@ def _price(place, invoice, line, price, files, ours, quotes, claim):
     proof = next(((row, text) for row, text in quotes
                   if row["channel"] in AGREES and row["date"] <= invoice["date"]
                   and price in place.amounts(text)
+                  and not place.foreign(row["subject"] + " " + row["body"])  # its prices may all be in that one
                   and names & _words(row["subject"] + " " + ours[row["id"]])), None)
     if proof is None:
         return "problem", (f"{line['item']}: {place.sign}{price} needs a quote with that price from a contract or our "
-                           "own staff, in a file about this item, dated on or before the invoice")
+                           "own staff, in a file about this item, dated on or before the invoice "
+                           "and naming no other currency")
     # A later file may replace the agreement in words code cannot follow, so a person settles it.
     for n, row in files.items():
         text = row["subject"] + " " + row["body"]  # all of it, since we may reply below a quote

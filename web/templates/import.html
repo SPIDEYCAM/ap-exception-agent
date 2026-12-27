@@ -8,7 +8,7 @@
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 {% if added %}<p role="status"><strong>Added {{ added }}.</strong></p>{% endif %}
 <form method="post" action="/import" class="own">
-  <input type="hidden" name="books" value="{{ place.code }}">
+  <input type="hidden" name="books" value="{{ typed.books if typed else place.code }}">
   <fieldset><legend>The file</legend>
     <div>
     {% for id, label in KINDS.items() %}

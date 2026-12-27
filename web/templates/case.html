@@ -134,7 +134,7 @@
     <input type="hidden" name="seen" value="{{ seen }}">
     <p class="small">You decide as {{ request.state.who }}.</p>
     {% if first %}<p><strong>First approval by {{ first.decided_by }}{% if first.amount != invoice.total %}, for {{ first.amount|cash(invoice.currency) }}{% endif %}.</strong> A second person must approve the same amount to make it final.</p>
-    {% elif large %}<p class="small">{{ place.second|cash(place.currency) }} or more: your approval counts as the first, and a second person must approve it too.</p>{% endif %}
+    {% elif large %}<p class="small">{% if invoice.currency != place.currency %}This bill is in another currency{% else %}{{ place.second|cash(place.currency) }} or more{% endif %}: your approval counts as the first, and a second person must approve it too.</p>{% endif %}
     <label>Reason <textarea name="note" rows="3" maxlength="1000">{{ typed.note or "" }}</textarea></label>
     <div class="buttons">
       <button name="decision" value="approve">Approve{% if advice and advice.pays is not none and advice.pays|string != invoice.total %} {{ advice.pays|cash(invoice.currency) }}{% endif %}</button>

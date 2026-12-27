@@ -9,7 +9,7 @@
 </section>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <form method="post" action="/check" class="own">
-  <input type="hidden" name="books" value="{{ place.code }}">
+  <input type="hidden" name="books" value="{{ typed.books if typed else place.code }}">
   <fieldset><legend>The invoice</legend>
     <div class="fields">
       <label>Supplier <input name="supplier" required maxlength="200" value="{{ val('supplier') }}"></label>

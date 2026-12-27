@@ -216,6 +216,8 @@ def test_an_old_tab_cannot_write_or_ask_in_another_countrys_books(door, monkeypa
         for books in ("IN", ""):
             status, _, page = door(path, form | {"books": books}, cookie)
             assert status == 400 and "country changed" in page, path
+            if path != "/invoice/1/ask":  # sending the page that came back must not get past it
+                assert f'name="books" value="{books}"' in page
     for path in ("/check", "/import"):
         assert 'name="books" value="US"' in door(path, cookie=cookie)[2]
     assert 'name="books" value="US"' in door(f"/invoice/{waiting('RC-8817')}", cookie=cookie)[2]
@@ -230,3 +232,29 @@ def test_a_moved_account_leaves_no_old_password_behind(door):
     cookie = enter(door)[1].split(";")[0]
     door("/", cookie=cookie)
     assert stored not in site.DATABASE.read_bytes()
+
+
+def test_an_old_backup_adds_its_people_and_changes_nobody(door):
+    enter(door)
+    conn = db.connect(site.DATABASE)
+    people.add(conn, "Ann", "another password")
+    people.add(conn, "Cy", WORD)
+    conn.commit()
+    conn.close()
+    site.open_database().close()
+    with site.closing(site.open_people()) as conn:
+        assert people.everyone(conn)[0] == "Ann" and set(people.everyone(conn)) == {"Ann", "Cy"}
+        assert people.find(conn, "Ann", WORD) and people.find(conn, "Cy", WORD)
+        assert not people.find(conn, "Ann", "another password")
+
+
+def test_a_small_foreign_bill_says_why_it_needs_two_people(door):
+    cookie = enter(door)[1].split(";")[0]
+    door("/", cookie=cookie)
+    bill = waiting("LS-0562")
+    conn = db.connect(site.DATABASE)
+    conn.execute("UPDATE invoices SET currency = 'EUR' WHERE id = ?", (bill,))
+    conn.commit()
+    conn.close()
+    page = door(f"/invoice/{bill}", cookie=cookie)[2]
+    assert "This bill is in another currency: your approval counts as the first" in page
