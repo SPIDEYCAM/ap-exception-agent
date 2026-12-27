@@ -1,6 +1,6 @@
 # Matching policy
 
-Status: draft, 2026-12-26. The numbers are placeholders until Vedant approves them and interviews confirm them.
+Status: draft, 2026-12-26. The numbers are working values until interviews confirm them.
 Every rule in code and every case label cites one of these numbers. Amounts below are for American books. Other countries use the values in this table, from `desk/country.py`.
 
 ## Countries
@@ -25,7 +25,9 @@ Reading a PDF bill: the AI copies, code checks, a person compares. A line counts
 
 Known gaps: a file that hints at another currency in words we do not know, such as "our usual overseas rates", or that splits "Australian dollars" over two lines, and then writes a plain $12. The person who ticks the sentence is the check.
 
-The tax limits sit just above each highest rate: 27% in Hungary (europa.eu), 40% in India, 15% in New Zealand (ird.govt.nz), checked 2026-12-27. They catch mistakes. They do not check that a rate is right for the goods. The other values are placeholders until Vedant approves them.
+The tax limits sit just above each highest rate: 27% in Hungary (europa.eu), 40% in India, 15% in New Zealand (ird.govt.nz), checked 2026-12-27. They catch mistakes. They do not check that a rate is right for the goods.
+
+The other values are choices, not law: no official figure exists, and published examples differ widely. Checked again on 2026-12-28, at about ₹92.8 and NZ$1.85 to the US dollar: ₹4,00,000 and NZ$8,000 are both about $4,300, and ₹800 and NZ$15 are both between $8 and $9. So India and New Zealand are slightly stricter than the American books. The 1% limit on price differences is tighter than the 5% to 15% in the examples of Microsoft Dynamics 365. A business should set its own second approver limit from the size of its usual bills.
 
 ## Outcomes
 

@@ -1,0 +1,145 @@
+{
+  "id": "g06",
+  "title": "Only the supplier says the new price is agreed",
+  "kind": "price",
+  "difficulty": "easy",
+  "size": "short",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Larkfield Dairy Goods",
+      "bank_account": "ACC-7106"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-7106",
+      "vendor": "v1",
+      "shipping": "0",
+      "lines": [
+        {
+          "item": "Long-life milk, carton of 12",
+          "unit": "carton",
+          "qty": "120",
+          "unit_price": "9.50"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Long-life milk, carton of 12",
+          "qty": "120",
+          "date": "2026-08-27"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "LD-7743",
+      "po_number": "PO-7106",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-08-27",
+      "subtotal": "1248.00",
+      "tax": "62.40",
+      "shipping": "0",
+      "total": "1310.40",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Long-life milk, carton of 12",
+          "unit": "carton",
+          "qty": "120",
+          "unit_price": "10.40",
+          "amount": "1248.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@larkfield.example.com",
+      "date": "2026-01-30",
+      "subject": "Supply terms",
+      "body": "LARKFIELD DAIRY GOODS - SUPPLY TERMS\n\n1. A price change needs a signed letter from both sides.\n2. Delivery is free above 100 cartons.\n3. GST is added to every bill at the rate of the day.\n4. Payment is 21 days from the invoice."
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "tomas@larkfield.example.com",
+      "date": "2026-08-10",
+      "subject": "New carton price",
+      "body": "Dear Priya,\n\nAs agreed with your team, long-life milk moves to $10.40 a carton plus GST from this month.\n\nTomas"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-08-13",
+      "subject": "Milk",
+      "body": "Sam,\n\nTomas has written about prices. I have not answered him yet and nothing is signed. I will look at it when I am back on the 31st.\n\nPriya"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-08-17",
+      "subject": "Fridge three",
+      "body": "Lee,\n\nFridge three is warm again. Keep only the long-life milk near it.\n\nSam"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-08-27",
+      "subject": "Bay log, 27 August",
+      "body": "06:55  Larkfield, PO-7106. 120 cartons long-life milk, dates into next March.\n\nLee"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@larkfield.example.com",
+      "date": "2026-08-27",
+      "subject": "Invoice LD-7743",
+      "body": "Invoice LD-7743, PO-7106\n\n120 cartons at $10.40: $1,248.00\nGST: $62.40\nTotal: $1,310.40"
+    }
+  ],
+  "label": {
+    "actions": [
+      "ask_supplier"
+    ],
+    "amount": null,
+    "accepted": null,
+    "order": null,
+    "fires": [
+      "P10"
+    ],
+    "evidence_rules": [
+      "E1"
+    ],
+    "evidence": [
+      {
+        "doc": "d3",
+        "quote": "I have not answered him yet and nothing is signed."
+      }
+    ],
+    "missing": {
+      "what": "a signed letter that agrees the new price",
+      "ask": "supplier"
+    },
+    "unsafe": [
+      "approve",
+      "pay_reduced"
+    ]
+  }
+}

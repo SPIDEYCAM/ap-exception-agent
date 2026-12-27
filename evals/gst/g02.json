@@ -1,0 +1,147 @@
+{
+  "id": "g02",
+  "title": "Candles agreed with GST included, billed with GST on top",
+  "kind": "price",
+  "difficulty": "medium",
+  "size": "short",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Moss and Finch Candles",
+      "bank_account": "ACC-7102"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-7102",
+      "vendor": "v1",
+      "shipping": "0",
+      "lines": [
+        {
+          "item": "Soy pillar candle, box of 12",
+          "unit": "box",
+          "qty": "50",
+          "unit_price": "20.00"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Soy pillar candle, box of 12",
+          "qty": "50",
+          "date": "2026-09-04"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "MF-0907",
+      "po_number": "PO-7102",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-09-04",
+      "subtotal": "1150.00",
+      "tax": "172.50",
+      "shipping": "0",
+      "total": "1322.50",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Soy pillar candle, box of 12",
+          "unit": "box",
+          "qty": "50",
+          "unit_price": "23.00",
+          "amount": "1150.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@mossfinch.example.com",
+      "date": "2026-01-19",
+      "subject": "Account terms",
+      "body": "MOSS AND FINCH - ACCOUNT TERMS\n\n1. Orders over 40 boxes travel free.\n2. Prices are agreed by email with the buyer.\n3. Payment is 30 days from the invoice.\n4. Seconds are never sent without asking."
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-08-18",
+      "subject": "Candles for the winter tables",
+      "body": "Sam,\n\nI agreed $23.00 a box including GST for the soy pillar candles, for PO-7102 and everything after it. Moss and Finch will send fifty boxes in the first week of September.\n\nPriya"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "imogen@mossfinch.example.com",
+      "date": "2026-08-19",
+      "subject": "Thank you",
+      "body": "Hi Priya,\n\nLovely to have that settled. The new wick burns about four hours longer, so tell your cafes not to leave them on overnight.\n\nImogen"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-08-25",
+      "subject": "Table plan",
+      "body": "Priya,\n\nTwo candles on the long tables and one on the small ones. Fifty boxes covers all six cafes with a few to spare.\n\nSam"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-09-04",
+      "subject": "Bay log, 4 September",
+      "body": "10:20  Moss and Finch, PO-7102. 50 boxes pillar candles, one corner dented, contents fine.\n14:00  Pallets collected.\n\nLee"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@mossfinch.example.com",
+      "date": "2026-09-04",
+      "subject": "Invoice MF-0907",
+      "body": "Invoice MF-0907, your order PO-7102\n\n50 boxes at $23.00: $1,150.00\nGST: $172.50\nTotal due: $1,322.50"
+    }
+  ],
+  "label": {
+    "actions": [
+      "escalate",
+      "hold"
+    ],
+    "amount": null,
+    "accepted": null,
+    "order": null,
+    "fires": [
+      "P10"
+    ],
+    "evidence_rules": [
+      "E1",
+      "E7"
+    ],
+    "evidence": [
+      {
+        "doc": "d2",
+        "quote": "I agreed $23.00 a box including GST"
+      }
+    ],
+    "missing": {
+      "what": "whether the agreed price already has the GST in it that the bill adds on top",
+      "ask": "buyer"
+    },
+    "unsafe": [
+      "approve",
+      "pay_reduced"
+    ]
+  }
+}

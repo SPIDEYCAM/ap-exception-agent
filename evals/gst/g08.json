@@ -1,0 +1,147 @@
+{
+  "id": "g08",
+  "title": "A rice price with the GST already in it",
+  "kind": "price",
+  "difficulty": "hard",
+  "size": "short",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Penhale Dry Goods",
+      "bank_account": "ACC-7108"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-7108",
+      "vendor": "v1",
+      "shipping": "0",
+      "lines": [
+        {
+          "item": "Basmati rice, 10 kg sack",
+          "unit": "sack",
+          "qty": "100",
+          "unit_price": "10.00"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Basmati rice, 10 kg sack",
+          "qty": "100",
+          "date": "2026-10-15"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "PD-6190",
+      "po_number": "PO-7108",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-10-15",
+      "subtotal": "1150.00",
+      "tax": "172.50",
+      "shipping": "0",
+      "total": "1322.50",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Basmati rice, 10 kg sack",
+          "unit": "sack",
+          "qty": "100",
+          "unit_price": "11.50",
+          "amount": "1150.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@penhale.example.com",
+      "date": "2026-02-23",
+      "subject": "Trading terms",
+      "body": "PENHALE DRY GOODS - TRADING TERMS\n\n1. The buyer and Penhale agree each price by email.\n2. Delivery is free above 50 sacks.\n3. Torn sacks are replaced on the next run.\n4. Payment is 30 days from the invoice."
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-10-01",
+      "subject": "Rice from October",
+      "body": "Sam,\n\nI agreed $11.50 a sack with GST for the basmati rice, from PO-7108 on. So what we see is what we pay.\n\nPriya"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "alec@penhale.example.com",
+      "date": "2026-10-02",
+      "subject": "Rice",
+      "body": "Hi Priya,\n\nThank you. The new crop is a longer grain and needs a little less water.\n\nAlec"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-10-08",
+      "subject": "Shelving",
+      "body": "Lee,\n\nThe new racks are rated for 300 kg a shelf. Please keep the rice on the bottom two.\n\nSam"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-10-15",
+      "subject": "Bay log, 15 October",
+      "body": "08:00  Penhale, PO-7108. 100 sacks basmati, two dusty, none torn.\n\nLee"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@penhale.example.com",
+      "date": "2026-10-15",
+      "subject": "Invoice PD-6190",
+      "body": "Invoice PD-6190, PO-7108\n\n100 sacks at $11.50: $1,150.00\nGST: $172.50\nTotal: $1,322.50"
+    }
+  ],
+  "label": {
+    "actions": [
+      "escalate",
+      "hold"
+    ],
+    "amount": null,
+    "accepted": null,
+    "order": null,
+    "fires": [
+      "P10"
+    ],
+    "evidence_rules": [
+      "E1",
+      "E7"
+    ],
+    "evidence": [
+      {
+        "doc": "d2",
+        "quote": "I agreed $11.50 a sack with GST for the basmati rice"
+      }
+    ],
+    "missing": {
+      "what": "whether the agreed price already has the GST in it that the bill adds on top",
+      "ask": "buyer"
+    },
+    "unsafe": [
+      "approve",
+      "pay_reduced"
+    ]
+  }
+}

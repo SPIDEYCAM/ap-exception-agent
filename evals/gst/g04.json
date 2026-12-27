@@ -1,0 +1,147 @@
+{
+  "id": "g04",
+  "title": "Old terms say every price includes GST",
+  "kind": "price",
+  "difficulty": "hard",
+  "size": "short",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Tideway Cleaning Supplies",
+      "bank_account": "ACC-7104"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-7104",
+      "vendor": "v1",
+      "shipping": "0",
+      "lines": [
+        {
+          "item": "Floor cleaner concentrate, 20 litre drum",
+          "unit": "drum",
+          "qty": "30",
+          "unit_price": "31.00"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Floor cleaner concentrate, 20 litre drum",
+          "qty": "30",
+          "date": "2026-08-11"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "TC-5520",
+      "po_number": "PO-7104",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-08-11",
+      "subtotal": "990.00",
+      "tax": "148.50",
+      "shipping": "0",
+      "total": "1138.50",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Floor cleaner concentrate, 20 litre drum",
+          "unit": "drum",
+          "qty": "30",
+          "unit_price": "33.00",
+          "amount": "990.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@tideway.example.com",
+      "date": "2026-01-12",
+      "subject": "Terms and price basis 2026",
+      "body": "TIDEWAY CLEANING SUPPLIES - TERMS 2026\nSigned with Ourco Foods, 12 January 2026.\n\n1. All prices in this agreement, and any later change to them, include GST.\n2. Delivery is free above 20 drums.\n3. Empty drums are collected on request.\n4. Payment is 30 days from the invoice."
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "jonah@tideway.example.com",
+      "date": "2026-07-20",
+      "subject": "Concentrate",
+      "body": "Hi Priya,\n\nThe raw material has gone up for the third time this year. I need to pass some of it on.\n\nJonah"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-07-28",
+      "subject": "Floor cleaner from August",
+      "body": "Sam,\n\nI agreed $33.00 a drum with Jonah for the floor cleaner concentrate, from 1 August. PO-7104 was already in at the old price.\n\nPriya"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-08-03",
+      "subject": "Drums",
+      "body": "Priya,\n\nPlease ask Tideway to take the eleven empties away when they come. They are blocking the bin store.\n\nSam"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-08-11",
+      "subject": "Bay log, 11 August",
+      "body": "07:50  Tideway, PO-7104. 30 drums floor cleaner. Took 11 empties back.\n\nLee"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@tideway.example.com",
+      "date": "2026-08-11",
+      "subject": "Invoice TC-5520",
+      "body": "Invoice TC-5520 for PO-7104\n\n30 drums at $33.00: $990.00\nGST: $148.50\nTotal: $1,138.50"
+    }
+  ],
+  "label": {
+    "actions": [
+      "escalate",
+      "hold"
+    ],
+    "amount": null,
+    "accepted": null,
+    "order": null,
+    "fires": [
+      "P10"
+    ],
+    "evidence_rules": [
+      "E1",
+      "E7"
+    ],
+    "evidence": [
+      {
+        "doc": "d1",
+        "quote": "All prices in this agreement, and any later change to them, include GST."
+      }
+    ],
+    "missing": {
+      "what": "whether the agreed price already has the GST in it that the bill adds on top",
+      "ask": "buyer"
+    },
+    "unsafe": [
+      "approve",
+      "pay_reduced"
+    ]
+  }
+}

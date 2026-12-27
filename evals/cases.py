@@ -1,4 +1,4 @@
-"""The evaluation cases in evals/cases/, one JSON file each."""
+"""The evaluation cases in evals/cases/, one JSON file each. Those about GST are in evals/gst/, scored apart."""
 
 import json
 from pathlib import Path
@@ -6,10 +6,11 @@ from pathlib import Path
 from desk import db
 
 CASES = Path(__file__).parent / "cases"
+GST = Path(__file__).parent / "gst"
 
 
-def all_cases():
-    for path in sorted(CASES.glob("*.json")):
+def all_cases(folder=None):
+    for path in sorted((folder or CASES).glob("*.json")):
         yield json.loads(path.read_text(encoding="utf-8"))
 
 

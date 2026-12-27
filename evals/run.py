@@ -3,7 +3,8 @@
 Arms: code, one_call (simple RAG), one_call_fix (the same, but it may correct one refused answer),
 given (one call handed only the files the label cites), agent, or all of them.
 All but `code` need Ollama, or `--provider groq` with your own key, which it asks for and never saves.
-Each run is saved in data/runs/. `--country IN` or `NZ` puts the same cases in rupees or New Zealand dollars.
+Each run is saved in data/runs/. `--country IN` or `NZ` puts the same cases in rupees or New Zealand dollars. With `--gst` it scores
+the 8 cases where it matters whether a price has GST in it, which need one of those two.
 
 An arm takes (conn, invoice id) and returns an answer:
 action, amount (Decimal, needed to pay), missing (None or who to ask), reason (text),
@@ -153,13 +154,17 @@ def main():
     parser.add_argument("--cases", nargs="*", help="only these ids")
     parser.add_argument("--provider", choices=model.PROVIDERS, help="use your own key, not Ollama")
     parser.add_argument("--country", choices=country.COUNTRIES, default="US")
+    parser.add_argument("--gst", action="store_true", help="the cases about GST, with --country IN or NZ")
     options = parser.parse_args()
+    if options.gst and options.country not in ("IN", "NZ"):
+        parser.error("--gst needs --country IN or NZ")
     if options.provider and options.arm not in ("one_call", "given"):
         parser.error("--provider works with one_call and given: only the local model can use tools")
     key = getpass.getpass("API key: ").strip() if options.provider else None
     for name in ARMS if options.arm == "all" else [options.arm]:
         print(f"== {name}", flush=True)
-        main_arm(name, options.cases, options.provider, key, country.COUNTRIES[options.country])
+        main_arm(name, options.cases, options.provider, key, country.COUNTRIES[options.country],
+                 cases.GST if options.gst else None)
 
 
 def patient(chat, *args, **kwargs):
@@ -179,17 +184,17 @@ def patient(chat, *args, **kwargs):
             time.sleep(65)
 
 
-def main_arm(name, only_cases, provider=None, key=None, place=country.COUNTRIES["US"]):
+def main_arm(name, only_cases, provider=None, key=None, place=country.COUNTRIES["US"], folder=None):
     chat, used = model.chat, None if name == "code" else model.MODEL
     if provider:
         model.try_key(provider, key, agent.ANSWER)  # a wrong key should fail now
         chat, used = partial(patient, model.hosted, provider, key), model.PROVIDERS[provider]["model"]
     elif name != "code":  # fail now if Ollama is off, rather than score every case as a crash
         model.post("generate", {"model": model.MODEL, "options": {"num_ctx": model.CONTEXT}}, 900)
-    chosen = [c for c in cases.all_cases() if not only_cases or c["id"] in only_cases]
+    chosen = [c for c in cases.all_cases(folder) if not only_cases or c["id"] in only_cases]
     RUNS.mkdir(parents=True, exist_ok=True)
     rows = []
-    with (RUNS / f"{name}{f'-{provider}' if provider else ''}{'' if place.code == 'US' else '-' + place.code}.jsonl").open("w", encoding="utf-8") as saved:
+    with (RUNS / f"{name}{f'-{provider}' if provider else ''}{'' if place.code == 'US' else '-' + place.code}{'-gst' if folder else ''}.jsonl").open("w", encoding="utf-8") as saved:
         for case in chosen:
             start, steps = time.perf_counter(), []
 

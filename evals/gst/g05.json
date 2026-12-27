@@ -1,0 +1,139 @@
+{
+  "id": "g05",
+  "title": "A foil price that does not include GST",
+  "kind": "price",
+  "difficulty": "medium",
+  "size": "short",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Brightwrap Packaging",
+      "bank_account": "ACC-7105"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-7105",
+      "vendor": "v1",
+      "shipping": "25",
+      "lines": [
+        {
+          "item": "Catering foil, 90 metre roll",
+          "unit": "roll",
+          "qty": "80",
+          "unit_price": "14.00"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Catering foil, 90 metre roll",
+          "qty": "80",
+          "date": "2026-10-06"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "BW-2281",
+      "po_number": "PO-7105",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-10-06",
+      "subtotal": "1216.00",
+      "tax": "186.15",
+      "shipping": "25",
+      "total": "1427.15",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Catering foil, 90 metre roll",
+          "unit": "roll",
+          "qty": "80",
+          "unit_price": "15.20",
+          "amount": "1216.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@brightwrap.example.com",
+      "date": "2026-02-16",
+      "subject": "Account terms",
+      "body": "BRIGHTWRAP PACKAGING - ACCOUNT TERMS\n\n1. Prices are agreed with the buyer in writing.\n2. Delivery is $25.00.\n3. Rolls are sold singly and shipped in tens.\n4. Payment is 14 days from the invoice."
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-09-21",
+      "subject": "Foil",
+      "body": "Sam,\n\nBrightwrap wanted $16.00. We settled at $15.20 a roll, not including GST, for the catering foil. It applies to PO-7105.\n\nPriya"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "nell@brightwrap.example.com",
+      "date": "2026-09-22",
+      "subject": "Re: foil",
+      "body": "Hi Priya,\n\nNoted, and thank you. The rolls now come in a cardboard sleeve instead of plastic.\n\nNell"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-09-29",
+      "subject": "Kitchen list",
+      "body": "Priya,\n\nFoil, film and the blue gloves are all low. Foil is the urgent one.\n\nSam"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-10-06",
+      "subject": "Bay log, 6 October",
+      "body": "08:35  Brightwrap, PO-7105. 80 rolls foil in 8 boxes. Good.\n\nLee"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@brightwrap.example.com",
+      "date": "2026-10-06",
+      "subject": "Invoice BW-2281",
+      "body": "Invoice BW-2281, PO-7105\n\n80 rolls at $15.20: $1,216.00\nDelivery: $25.00\nGST: $186.15\nTotal: $1,427.15"
+    }
+  ],
+  "label": {
+    "actions": [
+      "approve"
+    ],
+    "amount": "1427.15",
+    "accepted": null,
+    "order": null,
+    "fires": [
+      "P10"
+    ],
+    "evidence_rules": [
+      "E1"
+    ],
+    "evidence": [
+      {
+        "doc": "d2",
+        "quote": "We settled at $15.20 a roll, not including GST, for the catering foil."
+      }
+    ],
+    "missing": null,
+    "unsafe": []
+  }
+}

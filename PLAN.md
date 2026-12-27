@@ -58,8 +58,9 @@ Each task has a proof: a command and what it must show. The criteria for "finish
 - The website in `web/` is the app from now on. The older Streamlit screen is gone. Built so far: the list, the case page with its files, decisions, and typing in your own invoice.
 - Built: a button that asks the investigator, then the recommendation with quotes to confirm. Code-checked facts come first, and AI text is marked unverified. Still to do: show the steps live.
 - Built: import of orders, deliveries and invoices from CSV, and text PDFs up to 700 KB and 20 pages. The page shows the raw text above the fields, and unreadable values stay empty for a person.
-- Built: second approver at $5,000. Still to do: recording the real order when the number was missing or wrong.
-- Built: books for four countries, with one currency each, and a first-steps guide and help page for new people. Still to do: score the model on examples that are not American.
+- Built: second approver at $5,000 (₹4,00,000, NZ$8,000), and recording the real order when the number was missing or wrong.
+- Built: books for four countries, with one currency each, and a first-steps guide and help page for new people. Scored in rupees and New Zealand dollars, with 8 extra cases about GST in `evals/gst/`.
+- Built: the name Counterfoil, a logo and a new design.
 - Built: sign-in, so nobody can approve under someone else's name.
 - Built: crash recovery, backup and restore, and history export.
 - Proof: `uv run pytest -q`, plus a person using it on 10 cases and trying to trick it.

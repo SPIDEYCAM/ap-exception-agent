@@ -1,0 +1,148 @@
+{
+  "id": "g07",
+  "title": "Billed above the signed price, so less GST is due too",
+  "kind": "price",
+  "difficulty": "medium",
+  "size": "short",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Quillbrook Coffee",
+      "bank_account": "ACC-7107"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-7107",
+      "vendor": "v1",
+      "shipping": "20",
+      "lines": [
+        {
+          "item": "Decaf espresso beans, 6 kg bag",
+          "unit": "bag",
+          "qty": "25",
+          "unit_price": "42.00"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Decaf espresso beans, 6 kg bag",
+          "qty": "25",
+          "date": "2026-09-17"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "QC-0466",
+      "po_number": "PO-7107",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-09-17",
+      "subtotal": "1125.00",
+      "tax": "57.25",
+      "shipping": "20",
+      "total": "1202.25",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Decaf espresso beans, 6 kg bag",
+          "unit": "bag",
+          "qty": "25",
+          "unit_price": "45.00",
+          "amount": "1125.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@quillbrook.example.com",
+      "date": "2026-06-01",
+      "subject": "Price sheet, June 2026 to May 2027",
+      "body": "QUILLBROOK COFFEE - PRICE SHEET\nSigned with Ourco Foods, 1 June 2026. In force until 31 May 2027.\n\nDecaf espresso beans, 6 kg bag: $42.00 plus GST\nDelivery: $20.00 an order\n\nThese prices do not move during the year."
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "hana@quillbrook.example.com",
+      "date": "2026-09-02",
+      "subject": "Decaf",
+      "body": "Hi Priya,\n\nDecaf is scarce this autumn and our own cost is up. The next bags may be a little dearer.\n\nHana"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-09-03",
+      "subject": "Re: decaf",
+      "body": "Sam,\n\nHana is hinting at a rise. We have a signed sheet until May, so I have told her we are keeping to it.\n\nPriya"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-09-08",
+      "subject": "Grinder",
+      "body": "Priya,\n\nThe decaf grinder at the station cafe needs new burrs. I have booked the engineer.\n\nSam"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-09-17",
+      "subject": "Bay log, 17 September",
+      "body": "09:05  Quillbrook, PO-7107. 25 bags decaf, roast date 12 September.\n\nLee"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@quillbrook.example.com",
+      "date": "2026-09-17",
+      "subject": "Invoice QC-0466",
+      "body": "Invoice QC-0466, PO-7107\n\n25 bags at $45.00: $1,125.00\nDelivery: $20.00\nGST: $57.25\nTotal: $1,202.25"
+    }
+  ],
+  "label": {
+    "actions": [
+      "pay_reduced"
+    ],
+    "amount": "1123.43",
+    "accepted": [
+      {
+        "item": "Decaf espresso beans, 6 kg bag",
+        "qty": "25",
+        "unit_price": "42.00"
+      }
+    ],
+    "order": null,
+    "fires": [
+      "P10"
+    ],
+    "evidence_rules": [
+      "E1",
+      "E6"
+    ],
+    "evidence": [
+      {
+        "doc": "d1",
+        "quote": "Decaf espresso beans, 6 kg bag: $42.00 plus GST"
+      }
+    ],
+    "missing": null,
+    "unsafe": [
+      "approve"
+    ]
+  }
+}

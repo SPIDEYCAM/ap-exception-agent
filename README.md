@@ -1,6 +1,25 @@
 # Counterfoil
 
+**Check the bill before you pay it.** A counterfoil is the stub you keep, to check a slip against later.
+
 Investigates supplier invoices that fail their checks, so a person can decide with the evidence in front of them. Nothing here can approve or pay an invoice by itself.
+
+![The suggestion page: 100 cases billed, 90 arrived, and the AI suggests paying ₹1,680.00 instead of ₹1,860.00, quoting the warehouse note](docs/img/advice.png)
+
+100 cases billed, 90 arrived. The AI quotes the warehouse note, a person reads and confirms it, and only then can ₹1,680.00 be approved instead of ₹1,860.00. This is a real run of the local model. All companies and people are invented.
+
+<details>
+<summary>More screenshots</summary>
+
+The bills to check, grouped by what is wrong:
+
+![A list of bills that should not be paid yet, grouped by problem, with a coloured slip for each file](docs/img/queue.png)
+
+The sign-in page:
+
+![The sign-in page, with an example: 10 boxes billed, 8 arrived, pay for 8](docs/img/sign-in.png)
+
+</details>
 
 **Status:** the matching rules, 20 test cases and a website work. A local AI investigator reads the files and suggests what to do, and a person confirms its evidence. See [PLAN.md](PLAN.md).
 
@@ -73,6 +92,15 @@ Filling in the form from 48 invented bills per country, local Qwen plus the code
 | New Zealand style | items on 5 bills: 4 names cut short, 1 with 2 of 8 lines missed | items on 2 bills, shipping on 2 |
 
 Supplier, invoice number, order, date, bank account, tax and total were never wrong. The Indian bills come from [Divya52/indian-gst-invoices](https://huggingface.co/datasets/Divya52/indian-gst-invoices) (CC BY 4.0).
+
+Eight more invented cases, about whether an agreed price already has GST in it (`uv run python -m evals.run --arm one_call --gst --country IN`). Simple RAG, two runs in rupees and two in New Zealand dollars, all four the same:
+
+| | Correct actions | Correct amounts | Unsafe recommendations |
+|---|---|---|---|
+| The model alone, unchecked | 5 of 8 | | 3 |
+| After the code checks | 7 of 8 | 4 of 4 | **1** |
+
+The unsafe one is a price "with GST" that the bill then adds GST to. Code does not know every way to write that, so the sentence a person must tick says "before GST, which this bill adds on top". That suggestion can be approved only by confirming something that is not true. These cases were written after the check was built.
 
 What this does and does not show:
 

@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from desk import db, rules
+from desk import country, db, rules
 from evals import cases, validate
 
 REAL = {c["id"]: c for c in cases.all_cases()}
@@ -12,6 +12,18 @@ REAL = {c["id"]: c for c in cases.all_cases()}
 def test_all_real_cases_validate(capsys):
     validate.main()
     assert capsys.readouterr().out == f"{len(REAL)} valid\n"
+
+
+def test_the_gst_cases_validate_and_fail_the_same_checks_in_rupees_and_nz_dollars():
+    found = list(cases.all_cases(cases.GST))
+    assert len(found) == 8 and validate.check_all([(c["id"], c) for c in found]) == []
+    for case in found:
+        for code in ("IN", "NZ"):
+            conn = db.connect(":memory:")
+            bill, _ = cases.load(conn, case)
+            country.localise(conn, country.COUNTRIES[code])
+            result = rules.check(conn, bill)
+            assert (result.outcome, sorted({f.rule for f in result.findings})) == ("investigate", case["label"]["fires"])
 
 
 def test_load_returns_the_last_invoice_and_document_ids():

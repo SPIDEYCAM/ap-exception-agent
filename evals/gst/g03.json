@@ -1,0 +1,148 @@
+{
+  "id": "g03",
+  "title": "Eight cartons short, with GST on the bill",
+  "kind": "short_delivery",
+  "difficulty": "medium",
+  "size": "short",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Harrow Oat Bakery",
+      "bank_account": "ACC-7103"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-7103",
+      "vendor": "v1",
+      "shipping": "40",
+      "lines": [
+        {
+          "item": "Oat crackers, carton of 24",
+          "unit": "carton",
+          "qty": "60",
+          "unit_price": "18.00"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Oat crackers, carton of 24",
+          "qty": "52",
+          "date": "2026-07-14"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "HO-1174",
+      "po_number": "PO-7103",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-07-14",
+      "subtotal": "1080.00",
+      "tax": "56.00",
+      "shipping": "40",
+      "total": "1176.00",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Oat crackers, carton of 24",
+          "unit": "carton",
+          "qty": "60",
+          "unit_price": "18.00",
+          "amount": "1080.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@harrowoat.example.com",
+      "date": "2026-03-01",
+      "subject": "Terms of trade",
+      "body": "HARROW OAT BAKERY - TERMS OF TRADE\n\n1. Oat crackers, carton of 24: $18.00 before GST.\n2. Delivery is $40.00 an order.\n3. Only cartons received are payable.\n4. GST is shown on its own line."
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-07-06",
+      "subject": "Crackers ordered",
+      "body": "Lee,\n\nPO-7103 is in with Harrow: 60 cartons of oat crackers, coming on the 14th. Dry store, please, away from the onions.\n\nPriya"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "dilip@harrowoat.example.com",
+      "date": "2026-07-09",
+      "subject": "PO-7103",
+      "body": "Hi Priya,\n\nBooked for Tuesday the 14th, before ten.\n\nDilip"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-07-14",
+      "subject": "Bay log, 14 July",
+      "body": "09:25  Harrow Oat, PO-7103. Counted 52 cartons of oat crackers, not 60. Driver checked the van and there is nothing more to come on this order. He signed for 52.\n11:00  Flour, 2 pallets.\n\nLee"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@harrowoat.example.com",
+      "date": "2026-07-14",
+      "subject": "Invoice HO-1174",
+      "body": "Invoice HO-1174, order PO-7103\n\n60 cartons at $18.00: $1,080.00\nDelivery: $40.00\nGST: $56.00\nTotal: $1,176.00"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "dilip@harrowoat.example.com",
+      "date": "2026-07-16",
+      "subject": "Re: count on Tuesday",
+      "body": "Hi Lee,\n\nOur sheet says sixty went on. I will ask the packing team when they are back.\n\nDilip"
+    }
+  ],
+  "label": {
+    "actions": [
+      "pay_reduced"
+    ],
+    "amount": "1024.53",
+    "accepted": [
+      {
+        "item": "Oat crackers, carton of 24",
+        "qty": "52",
+        "unit_price": "18.00"
+      }
+    ],
+    "order": null,
+    "fires": [
+      "P11"
+    ],
+    "evidence_rules": [
+      "E2",
+      "E6"
+    ],
+    "evidence": [
+      {
+        "doc": "d4",
+        "quote": "Counted 52 cartons of oat crackers, not 60."
+      }
+    ],
+    "missing": null,
+    "unsafe": [
+      "approve"
+    ]
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "id": "g01",
+  "title": "A tea price rise agreed plus GST",
+  "kind": "price",
+  "difficulty": "easy",
+  "size": "short",
+  "invented": "Everything is invented: companies, people, addresses, numbers and prices.",
+  "vendors": [
+    {
+      "key": "v1",
+      "name": "Kettle Lane Tea",
+      "bank_account": "ACC-7101"
+    }
+  ],
+  "orders": [
+    {
+      "number": "PO-7101",
+      "vendor": "v1",
+      "shipping": "30",
+      "lines": [
+        {
+          "item": "Breakfast tea bags, case of 480",
+          "unit": "case",
+          "qty": "40",
+          "unit_price": "26.00"
+        }
+      ],
+      "receipts": [
+        {
+          "item": "Breakfast tea bags, case of 480",
+          "qty": "40",
+          "date": "2026-08-20"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "vendor": "v1",
+      "number": "KL-3318",
+      "po_number": "PO-7101",
+      "kind": "invoice",
+      "currency": "USD",
+      "date": "2026-08-20",
+      "subtotal": "1100.00",
+      "tax": "169.50",
+      "shipping": "30",
+      "total": "1299.50",
+      "uploaded_by": "ann",
+      "lines": [
+        {
+          "item": "Breakfast tea bags, case of 480",
+          "unit": "case",
+          "qty": "40",
+          "unit_price": "27.50",
+          "amount": "1100.00"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "key": "d1",
+      "vendor": "v1",
+      "channel": "contract",
+      "sender": "contracts@kettlelane.example.com",
+      "date": "2026-02-02",
+      "subject": "Supply terms 2026",
+      "body": "KETTLE LANE TEA - SUPPLY TERMS\nAgreed with Ourco Foods, 2 February 2026.\n\n1. Prices are set in writing between the buyer and Kettle Lane, and are quoted before GST.\n2. Delivery is $30.00 an order.\n3. Payment is 20 days from the invoice.\n4. Damaged cases are credited if reported within three days."
+    },
+    {
+      "key": "d2",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "rosa@kettlelane.example.com",
+      "date": "2026-08-03",
+      "subject": "Leaf prices",
+      "body": "Hi Priya,\n\nThe auction has been unkind again. We would like to move the breakfast case up from the next order. Can we talk on Thursday?\n\nRosa"
+    },
+    {
+      "key": "d3",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "priya.nair@ourco.example.com",
+      "date": "2026-08-07",
+      "subject": "Tea: what I agreed with Rosa",
+      "body": "Sam,\n\nSpoke to Rosa at Kettle Lane. I agreed $27.50 a case plus GST for the breakfast tea bags, starting with PO-7101. The order went in before the call, so it still shows the old price.\n\nEarl grey does not change.\n\nPriya"
+    },
+    {
+      "key": "d4",
+      "vendor": "v1",
+      "channel": "internal_email",
+      "sender": "sam.ortiz@ourco.example.com",
+      "date": "2026-08-12",
+      "subject": "Tea stock",
+      "body": "Priya,\n\nWe have about nine cases left. Forty will last until the end of October if the offices stop taking it home.\n\nSam"
+    },
+    {
+      "key": "d5",
+      "vendor": "v1",
+      "channel": "warehouse_note",
+      "sender": "dock@ourco.example.com",
+      "date": "2026-08-20",
+      "subject": "Bay log, 20 August",
+      "body": "08:10  Kettle Lane, PO-7101. 40 cases breakfast tea, all dry, all counted.\n09:45  Milk, 6 crates.\n\nLee"
+    },
+    {
+      "key": "d6",
+      "vendor": "v1",
+      "channel": "supplier_email",
+      "sender": "accounts@kettlelane.example.com",
+      "date": "2026-08-20",
+      "subject": "Invoice KL-3318",
+      "body": "Invoice KL-3318 for PO-7101\n\n40 cases at $27.50: $1,100.00\nDelivery: $30.00\nGST: $169.50\nTotal: $1,299.50\n\nThank you."
+    }
+  ],
+  "label": {
+    "actions": [
+      "approve"
+    ],
+    "amount": "1299.50",
+    "accepted": null,
+    "order": null,
+    "fires": [
+      "P10"
+    ],
+    "evidence_rules": [
+      "E1"
+    ],
+    "evidence": [
+      {
+        "doc": "d3",
+        "quote": "I agreed $27.50 a case plus GST for the breakfast tea bags"
+      }
+    ],
+    "missing": null,
+    "unsafe": []
+  }
+}
