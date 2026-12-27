@@ -302,6 +302,16 @@ def test_a_price_with_gst_in_it_does_not_prove_that_price_plus_gst(words, tax, l
         assert fine or "is included" in problems[0]
 
 
+@pytest.mark.parametrize("words, said", [
+    ("including CGST and SGST", True), ("inclusive of IGST", True), ("incl.GST", True), ("incl-GST", True),
+    ("includes the GST", True), ("inclusive of all applicable taxes", True), ("GST already included", True),
+    ("GST has been included", True), ("incl. 18% GST", True),
+    ("including GSTIN", False), ("excluding CGST", False), ("not including IGST", False), ("GST not included", False),
+    ("GST has not been included", False), ("freight included. GST extra", False)])
+def test_the_ways_people_write_that_gst_is_in_a_price(words, said):
+    assert money.taxed(f"$12.00 each, {words}") is said
+
+
 def test_outside_the_us_a_bare_number_proves_nothing_and_the_person_sees_how_it_was_written():
     said = "the agreed price of the widget is now {} each"
     for place, bare, marked in ((NZ, "12.00", "NZ$12.00"), (IN, "12.00", "Rs. 12.00"), (EU, "12,00", "12,00 €")):

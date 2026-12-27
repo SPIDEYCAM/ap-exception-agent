@@ -257,8 +257,9 @@ def plain(text):
     return whole + rest if groups else f"{whole or 0}.{rest}"
 
 
-INCLUDED = re.compile(r"\b(?:inc(?:l|lusive|ludes?|luding)?\.?\s{1,3}(?:of\s{1,3})?(?:all\s{1,3})?(?:\d\d?\s?%\s{1,3})?(?:GST|VAT|tax(?:es)?)"
-                      r"|(?:GST|VAT|tax(?:es)?)[\s-]{1,3}(?:(?:is|are)\s{1,3})?inc(?:l|\b))", re.IGNORECASE)
+_TAX = r"(?:(?:[CSI]|UT)?GST|VAT|tax(?:es)?)(?![A-Za-z])"
+INCLUDED = re.compile(r"\binc(?:l|lusive|ludes?|luding)?\.?[\s-]{0,3}(?:of\s{1,3})?(?:(?:all|the|applicable)\s{1,3}){0,3}(?:\d\d?\s?%\s{1,3})?" + _TAX
+                      + r"|\b" + _TAX + r"[\s-]{1,3}(?:(?:is|are|has|have|been|already)\s{1,3}){0,3}inc(?:l|\b)", re.IGNORECASE)
 NOT = re.compile(r"\b(?:not|never|without|excl\w*|don.t|doesn.t|isn.t|aren.t)[ \t]{1,3}(?:\w{1,10}[ \t]{1,3})?\Z", re.IGNORECASE)
 
 
