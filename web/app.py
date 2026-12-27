@@ -557,7 +557,7 @@ def save_own(conn, form, who):
     if len({db.tidy(row[0]) for row in lines}) < len(lines):
         raise ValueError("Each item can be on one line only.")
     vendor, on_file = load.vendor(conn, supplier), str(form.get("bank_on_file", "")).strip()
-    known, theirs = rules.find_order(conn, order), vendor
+    known = rules.find_order(conn, order)
     if vendor is None:
         vendor = db.insert(conn, "vendors", name=supplier, bank_account=on_file or None)
     elif on_file and on_file != conn.execute("SELECT bank_account FROM vendors WHERE id = ?",
@@ -569,13 +569,13 @@ def save_own(conn, form, who):
     ours = [value for row in lines for value in row[1:3]]
     if known:  # the bill is checked against the order we have
         if agreed or any(ours) or any(row[3] for row in lines):
-            if known["vendor_id"] != theirs:
+            if known["vendor_id"] != vendor:
                 raise ValueError(f"Order {order} is with another supplier, so check the number. If the bill really says that, "
                                  "leave ordered, order price, arrived and shipping agreed blank, and it will be flagged.")
             raise ValueError(f"We already have order {order}. Keep that number, and leave ordered, order price, arrived and "
                              "shipping agreed blank: the bill is checked against that order. If more has arrived since, "
                              "import the delivery. A wrong order can be corrected on the page of a bill that uses it, "
-                             "until one of them is decided.")
+                             "until one of them is approved.")
         ordered_here = False
     elif near := conn.execute("SELECT number FROM purchase_orders WHERE number_key = ?", (db.normal(order),)).fetchone():
         raise ValueError(f"We have an order {near[0]}. If the bill means that one, type it the same way.")
@@ -603,7 +603,7 @@ def save_own(conn, form, who):
         amount = (qty * each).quantize(Decimal("0.01"), ROUND_HALF_UP)
         subtotal += amount
         # The form does not ask for a unit, so it is the one of the order, never a made-up "each" beside it.
-        line = known and rules._find_line(conn, known, item)
+        line = known and known["vendor_id"] == vendor and rules._find_line(conn, known, item)
         rows.append({"item": item, "unit": line["unit"] if line else "each", "qty": qty, "unit_price": each,
                      "amount": amount})
     tax, shipping = (load.number(form.get(name) or "0", label, place) for name, label in (

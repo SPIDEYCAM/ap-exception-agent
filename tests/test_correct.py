@@ -94,9 +94,9 @@ def test_a_decided_or_already_used_order_is_left_alone(visit, fix):  # noqa: F81
                         date="2026-12-02", subtotal="4.00", tax="0", shipping="0", total="4.00", uploaded_by="ann")
         db.insert(conn, "invoice_lines", invoice_id=two, item="Candle", unit="each", qty="1", unit_price="4.00", amount="4.00")
     assert approve(visit, "TW-1", "bo")[0] == 303
-    for number in ("TW-1", "TW-2"):
+    for number, why in (("TW-1", "This bill was decided already"), ("TW-2", "A bill on this order was approved already")):
         status, _, page = fix(number, RIGHT)
-        assert status == 400 and "decided" in page
+        assert status == 400 and why in page
     assert log() == []
 
 

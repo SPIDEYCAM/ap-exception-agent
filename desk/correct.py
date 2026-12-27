@@ -61,7 +61,7 @@ def order(conn, invoice, who, typed, shipping, reason, place):
     number = found["number"] if found else invoice["po_number"]
     if conn.execute("SELECT 1 FROM invoices i JOIN decisions d ON d.invoice_id = i.id WHERE d.decision = 'approve' "
                     "AND (i.po_key = ? OR d.order_number = ?)", (invoice["po_key"], number)).fetchone():
-        raise ValueError("A bill on this order was decided already, so the order can no longer be corrected.")
+        raise ValueError("A bill on this order was approved already, so the order can no longer be corrected.")
     known, agreed = rows(conn, invoice)
     if typed.keys() != known.keys():
         raise ValueError("Fill in every item of the order, and no others.")

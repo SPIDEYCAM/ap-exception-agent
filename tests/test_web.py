@@ -209,13 +209,21 @@ def test_a_bill_on_a_known_order_takes_the_unit_of_the_order(visit):
         "price": [line["unit_price"], ""], "shipping": "0", "tax": "0", "total": line["unit_price"]})[1]
     text = visit(headers[b"location"].decode())[2]
     assert "different unit" not in text and "No matching order line" not in text
+    assert f"Ordered by the {line['unit']}" in text
+    assert "count in the same unit" in visit("/check")[2]
 
 
 def test_another_suppliers_order_is_named_as_such(visit):
     visit("/")
     text = visit("/check", OWN | {"order": "PO-7810"})[2]
     assert "another supplier" in text and "Import" not in re.search(r'role="alert">(.*?)</p>', text)[1]
-    status, headers, _ = visit("/check", OWN | NOT_OURS | {"order": "PO-7810"})
+    conn = db.connect(site.DATABASE)
+    line = conn.execute("SELECT item, unit FROM po_lines WHERE po_number = 'PO-7810' AND unit <> 'each'").fetchone()
+    status, headers, _ = visit("/check", OWN | NOT_OURS | {"order": "PO-7810", "item": [line["item"], ""]})
+    # Not even the unit of their order may reach this supplier's bill, which the model reads.
+    assert conn.execute("SELECT DISTINCT unit FROM invoice_lines WHERE invoice_id = ?",
+                        (headers[b"location"].decode().split("/")[-1],)).fetchone()[0] == "each"
+    conn.close()
     assert status == 303 and "belongs to another supplier" in visit(headers[b"location"].decode())[2]
 
 

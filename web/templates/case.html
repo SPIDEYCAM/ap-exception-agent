@@ -41,6 +41,7 @@
       {{ bar("Arrived", line.arrived if line.receipts else none, line.scale, "arrived", note=("in %d deliveries" % line.receipts|length) if line.receipts|length > 1 else "") }}
       {{ bar("Billed", line.billed, line.scale, "over" if line.over else "billed", before=line.before, note=("%s before, %s now"|format(line.before|count, line.billed|count)) if line.before else "") }}
     </div>
+    {% if line.unit != "each" %}<p class="price">Ordered by the {{ line.unit }}. Check that the bill counts the same way.</p>{% endif %}
     {% if line.credited %}<p class="price">{{ line.credited|count }} of those were credited back.</p>{% endif %}
     {% elif line.order_price is none %}
     <p class="price">{{ line.billed|count }} billed. No matching order line to compare with.</p>
