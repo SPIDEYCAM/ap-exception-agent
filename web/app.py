@@ -718,6 +718,10 @@ def missing(request, _):
 
 
 def busy(request, error):
+    if "not a database" in str(error) or "malformed" in str(error):
+        return PlainTextResponse("A data file is damaged, so nothing can be shown or saved. To put back the newest "
+                                 "copy, stop the program and run: uv run python -m desk.backup --restore FILE, with a "
+                                 "file from data/backups.", 500)
     if "locked" not in str(error):
         raise error
     return PlainTextResponse("The database is busy. Nothing was saved. Go back and try again.", 503)
@@ -797,4 +801,4 @@ app = Starlette(
     middleware=[Middleware(Guard),
                 Middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"]),
                 Middleware(SignedIn)],
-    exception_handlers={404: missing, sqlite3.OperationalError: busy})
+    exception_handlers={404: missing, sqlite3.DatabaseError: busy})

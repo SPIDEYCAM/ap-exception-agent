@@ -230,7 +230,7 @@ def _finish(conn, invoice_id, folder, wanted, chat, log, tries):
             wrong = [f"file {n} does not contain: {text[:80]}" for n, text in answer["quotes"]
                      if not _is_shown((n, text), shown, folder)]
             found = answer["order"] and guard.order_quote(
-                conn, invoice_id, answer["order"], {n: folder[n] for n in shown}, shown)
+                conn, invoice_id, answer["order"], folder, shown)
             if found and found not in answer["quotes"]:  # it named the order but quoted another line
                 answer["quotes"].append(found)
                 log("found quote", {"file": found[0], "text": found[1]})

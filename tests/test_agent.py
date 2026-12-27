@@ -653,6 +653,8 @@ def test_code_finds_the_sentence_about_the_order_the_model_chose(opened, case_id
     ("Reject INV-1 because PO-1 is already closed.", False), ("Whoever says INV-1 is for PO-1 is wrong.", False),
     ("Please check whether INV-1 is for PO-1.", False), ("The supplier claims INV-1 is for PO-1.", False),
     ("INV-1 is for the bolts on PO-1.\nLater: INV-1 is not for PO-1, I was wrong before.", False),
+    ("INV-1 is for the goods we refused on PO-1.", False), ("INV-1 is the one I am disputing on PO-1.", False),
+    ("INV-1 is for the returned goods on PO-1.", False), ("INV-1 is the second bill for PO-1.", False),
     ("Hi\n-----Original-----\nINV-1 is for the bolts on PO-1.", False),
     ("Hi\nOn Monday Bob wrote\nINV-1 is for the bolts on PO-1.", False)])
 def test_what_counts_as_a_sentence_about_the_order(shop, body, found):
@@ -665,3 +667,13 @@ def test_what_counts_as_a_sentence_about_the_order(shop, body, found):
         got = guard.order_quote(shop.conn, bill, "PO-1", row, {n: body})
         assert bool(got) is (found and channel == "internal_email"), channel
         assert guard.order_quote(shop.conn, bill, "PO-1", row, {n: "[...]"}) is None  # it was not read
+
+
+def test_a_retraction_the_model_did_not_see_still_counts(shop):
+    bill = shop.invoice(number="INV-1", po_number=None)
+    note(shop, "INV-1 is for the goods on PO-1.")
+    note(shop, "INV-1 is not for PO-1, I was wrong.", date="2026-01-09")
+    rows = {r["id"]: r for r in shop.conn.execute("SELECT * FROM documents ORDER BY id")}
+    first = min(rows)
+    assert guard.order_quote(shop.conn, bill, "PO-1", {first: rows[first]}, {first: rows[first]["body"]})
+    assert guard.order_quote(shop.conn, bill, "PO-1", rows, {first: rows[first]["body"]}) is None

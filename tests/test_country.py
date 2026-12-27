@@ -218,11 +218,13 @@ def proves(place, said, body=None):
     "Currency: sgd", "All amounts in US $.", "All prices US dollars.", "Prices in AUD.", "Currency = CAD",
     "The other tray is US$9.00.", "Prices are in $US.", "Freight is $US40.00.", "Prices in US funds.", "All rates US.",
     "Prices are in Australian currency.", "Prices in Aust dollars.", "US price list, amounts below.",
-    "Freight is $A40."])
+    "Freight is $A40.",
+    "Prices in A$.", "Prices in $A.", "All prices in us dollars.", "Prices in us$.", "all prices in aus dollars.",
+    "ALL PRICES IN US FUNDS.", "US PRICES BELOW.", "ALL RATES US."])
 def test_a_plain_price_is_no_proof_in_a_file_priced_in_another_currency(top):
     said = "the agreed price of the widget is now {}12.00 each"
     for place, sign in ((NZ, "$"), (US, "$"), (US, "")):
-        if place is US and ("US" in top or not sign):
+        if place is US and ("us" in top.lower().split() or "us" in top.lower() and "aus" not in top.lower() or not sign):
             continue
         assert not proves(place, said.format(sign), f"{top} From now {said.format(sign)}"), (place.code, sign)
 
@@ -231,10 +233,13 @@ def test_a_plain_price_is_no_proof_in_a_file_priced_in_another_currency(top):
     "Drawing in CAD.", "Send CAD files.", "Made of sterling silver.", "Our euro pallets.", "Please TRY it.",
     "PEN and widget.", "Prices are for euro pallets.", "Each weighs 20 pounds.", "PEN 12 is blue.", "ALL goods.",
     "10 ft ladder.", "Pipe is 6 ft long.", "12 AWG cable.", "TMT bars 12 mm.", "5 RM of paper.", "SVC charge applies.",
-    "MDL 45.", "Our US office asked.", "It cost us 12.", "Meet at 10 in Canada."])
+    "MDL 45.", "Our US office asked.", "It cost us 12.", "CONTACT US FOR PRICES.", "WE CAN HOLD THE PRICE.",
+    "PAID BY TT.", "Prices are per CAN.", "4L CAN $15.00.", "Meet at 10 in Canada."])
 def test_ordinary_words_do_not_block_an_agreement(aside):
     said = "the agreed price of the widget is now {}12.00 each"
     for place, sign in ((US, "$"), (NZ, "$"), (NZ, "NZ$"), (IN, "Rs. "), (IN, "₹")):
+        if place is IN and "$" in aside:
+            continue
         assert proves(place, said.format(sign), f"{aside} From now {said.format(sign)}"), (place.code, sign)
 
 
@@ -247,7 +252,7 @@ def test_a_price_beside_a_foreign_word_is_no_proof(place, said):
     assert not proves(place, f"The agreed price of the widget is now {said} each")
 
 
-@pytest.mark.parametrize("top", ["Prices in Nepali currency.", "All figures in lakhs.", "Amounts in thousands."])
+@pytest.mark.parametrize("top", ["Prices in Nepali currency.", "Amounts in Pak rupees.", "All figures in lakhs.", "Amounts in thousands."])
 def test_an_indian_file_in_other_rupees_or_in_lakhs_proves_nothing(top):
     said = "the agreed price of the widget is now Rs. 12.00 each"
     assert not proves(IN, said, f"{top} From now {said}")
@@ -260,6 +265,19 @@ def test_an_indian_file_in_other_rupees_or_in_lakhs_proves_nothing(top):
     (IN, "Rs 12.00 per pc"), (IN, "₹ 12.00 + GST 18%"), (IN, "Rupees 12"), (IN, "12 rupees"), (IN, "Rs.12.00 only")])
 def test_ordinary_local_ways_to_write_a_price_are_proof(place, said):
     assert proves(place, f"The agreed price of the widget is now {said} each")
+
+
+def test_a_later_tax_rate_or_weight_is_not_another_price():
+    for later, fine in (("Widget GST is 18.00%.", True), ("Widget: 50.00 kg came.", True), ("Widget is 13.00.", False)):
+        shop, bill = shop_in(IN, lines=[("widget", "10", "12.00")])
+        said = "the agreed price of the widget is now ₹12.00 each"
+        file = shop.add("documents", vendor_id=shop.vendor, channel="contract", sender="us", date="2026-01-02",
+                        subject="Prices", body=said)
+        shop.add("documents", vendor_id=shop.vendor, channel="internal_email", sender="us", date="2026-01-03",
+                 subject="Widget", body=later)
+        answer = {"action": "approve", "missing": None, "order": None, "accepted": [], "quotes": [(file, said)]}
+        problems = guard.review(shop.conn, bill, answer, evidence.files(shop.conn, bill))[0]
+        assert (not problems) is fine, later
 
 
 def test_outside_the_us_a_bare_number_proves_nothing_and_the_person_sees_how_it_was_written():

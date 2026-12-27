@@ -7,6 +7,7 @@ Only American books also accept a bare 12.00, since the published scores rest on
 import re
 from dataclasses import dataclass
 from decimal import Decimal
+from itertools import pairwise
 
 
 def _words(text):
@@ -28,11 +29,11 @@ DIRHAM DIRHAMS RIYAL RIYALS RIAL RIALS DINAR DINARS KRONER KRONOR KRONA KRONE KO
 LIRA BAHT RINGGIT RUPIAH RAND TAKA RUBLE RUBLES ROUBLE ROUBLES SHEKEL SHEKELS NAIRA SHILLING SHILLINGS DONG
 RS NRS SLRS""")
 # Whose dollars or rupees. Short ones count only in capitals, as "it cost us $12" is not American.
-DOLLARS = _words("""US USA AMERICA AMERICAN NZ ZEALAND KIWI AU AUS AUST AUSTRALIAN AUSTRALIA AUSSIE CA CDN CAN CANADIAN
+DOLLARS = _words("""US USA AMERICA AMERICAN NZ ZEALAND KIWI AU AUS AUST AUSTRALIAN AUSTRALIA AUSSIE CA CDN CANADIAN
 CANADA SG SINGAPORE SINGAPOREAN HK KONG TW NT TAIWAN TAIWANESE FJ FIJI FIJIAN SAMOA SAMOAN TONGA TONGAN SOLOMON
-JAMAICAN BAHAMIAN BARBADIAN BDS BZ BELIZE TT TRINIDAD EC CARIBBEAN GUYANESE LIBERIAN NAMIBIAN BRUNEI CAYMAN
+JAMAICAN BAHAMIAN BARBADIAN BDS BELIZE TRINIDAD CARIBBEAN GUYANESE LIBERIAN NAMIBIAN BRUNEI CAYMAN
 BERMUDIAN BERMUDA MX MEXICAN""")
-RUPEES = _words("""INDIA INDIAN PAKISTANI PAKISTAN LANKAN LANKA NEPALESE NEPALI NEPAL BHUTAN BHUTANESE MAURITIAN
+RUPEES = _words("""INDIA INDIAN PAKISTANI PAKISTAN PAK LANKAN LANKA NEPALESE NEPALI NEPAL BHUTAN BHUTANESE MAURITIAN
 MAURITIUS SEYCHELLES SEYCHELLOIS""")
 PLACES = DOLLARS | RUPEES
 
@@ -163,6 +164,8 @@ def read(text, place):
         if not marks and (not decimals or left[-1:].isalnum() or left[-1:] in tuple("_.,/-")
                           or re.match(r"[\w/-]|[.,]\d", right)):
             continue  # a count, a date or a code
+        if not marks and place.code != "US" and MEASURE.match(right):
+            continue  # 18.00%, 50.00 kg
         written = (re.search(r"(?:\S{1,12} )?\S{0,12}$", left)[0] + number + right[:follows.end(by) if after and by else 2 if after else 0]).strip()
         code = not marks and any(re.fullmatch(r"[A-Z]{3}", w) and w not in PLAIN for w in
                                  [follows["one"] or "", (left.split() or [""])[-1]])
@@ -187,6 +190,10 @@ PLAIN = _words("NET PER FOB EXW CIF DAP DDP GST VAT TAX AND FOR THE ALL NOW INC"
 PRICED = re.compile(r"\b(?:prices?|priced|pricing|amounts?|currency|currencies|funds|rates?|totals?|figures|values?|costs?"
                     r"|quoted|invoiced|billed|charged|payable|paid|pay|freight|dollars?|rupees?|rs)\b"
                     r"|[$]|\d[.,]\d\d\b", re.IGNORECASE)
+GLUED = re.compile(r"(?<![A-Za-z])([A-Za-z]{1,3})[$]|[$]([A-Z]{1,3}|(?i:us|au|aus|aust|cdn))(?![A-Za-z])")  # A$, $US
+SAYS_MONEY = _words("DOLLAR DOLLARS FUNDS CURRENCY PRICE PRICES PRICING RATE RATES RUPEE RUPEES")
+MEASURE = re.compile(r"\s?(?:%|(?:per\s?cent|percent|kgs?|gms?|g|mg|mm|cm|m|km|ft|ltrs?|l|ml|pcs|nos|tonnes?|tons?|hrs?"
+                     r"|hours?|days?|degrees?)\b)", re.IGNORECASE)
 SCALED = re.compile(r"\bin\s(?:thousands?|millions?|lakhs?|lacs?|crores?|'?000s?)\b", re.IGNORECASE)
 
 
@@ -208,8 +215,19 @@ def foreign(text, place):
         words = re.findall(rf"{LETTERS}(?:{LETTERS}|\.(?={LETTERS}))*", line)
         if any(_tidy(w) in TRADED - own.sure and _capitals(w) for w in words):
             return True
-        if PRICED.search(line) and any(_tidy(w) in own.others and _whose(w, own) == "foreign" for w in words):
+        if own.sign == "$" and any(_tidy(a or b) not in own.sure for a, b in GLUED.findall(line)):
             return True
+        if any(_tidy(w) in own.others - own.sure and _tidy(unit) in own.plain - {"RS"}
+               for w, unit in pairwise(words)):
+            return True  # "us dollars", in small letters too
+        if not PRICED.search(line):
+            continue
+        shouted = line.isupper()
+        for w, after in pairwise([*words, ""]):
+            if shouted and len(w) <= 3 and after and after not in SAYS_MONEY:
+                continue  # CONTACT US FOR PRICES
+            if _tidy(w) in own.others and _whose(w, own) == "foreign":
+                return True
     for m in ABOUT.finditer(text):
         words = m["what"].replace("-", " ").split()
         for n, word in enumerate(words):

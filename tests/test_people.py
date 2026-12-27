@@ -264,6 +264,12 @@ def test_busy_books_never_offer_someone_elses_first_account(door, monkeypatch):
         assert people.find(conn, "Ann", WORD)
 
 
+def test_damaged_books_with_no_accounts_yet_say_what_to_do(door):
+    site.DATABASE.write_bytes(b"not a database at all" * 500)
+    status, _, page = door("/sign-in")
+    assert status == 500 and "desk.backup --restore" in page and "Create" not in page
+
+
 def test_someone_with_american_books_can_go_back_to_them(door):
     cookie = enter(door, country="US")[1].split(";")[0]
     door("/", cookie=cookie)

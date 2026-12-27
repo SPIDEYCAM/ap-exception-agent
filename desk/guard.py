@@ -165,10 +165,10 @@ def _paying(conn, invoice_id, answer, files):
 
 
 def order_quote(conn, invoice_id, order, files, shown):
-    """The sentence of our own that says this invoice is for this order, from what the model was shown.
+    """The sentence of our own that says this invoice is for this order, and that the model was shown.
 
-    Only the plain form counts: "<invoice> is for the bolts I ordered on <order>." If our side writes
-    of both numbers in any other way, it may be saying the opposite, so nothing is put forward.
+    Only the plain form counts: "<invoice> is for the bolts I ordered on <order>." If any file of our
+    side writes of both numbers in another way, shown or not, it may be saying the opposite, so nothing is put forward.
     `review` still checks it, and a person confirms it.
     """
     number = conn.execute("SELECT number FROM invoices WHERE id = ?", (invoice_id,)).fetchone()[0]
@@ -178,7 +178,8 @@ def order_quote(conn, invoice_id, order, files, shown):
     says_so = re.compile(rf"(?:invoice |bill )?{re.escape(number)} (?:is|was) (?:for|the)\b(?P<rest>[^,;:?()]*) "
                          rf"{re.escape(real['number'])}[.!]?", re.IGNORECASE)
     doubt = re.compile(r"n['’]t\b|\b(?:not|never|no|nor|neither|cannot|unless|if|maybe|might|may|than|wrong|instead|except"
-                       r"|cancel\w*|closed|mistake|reject\w*|duplicate\w*|copy|twice|again|already)\b", re.IGNORECASE)
+                       r"|cancel\w*|closed|mistake|reject\w*|duplicate\w*|copy|twice|again|already|second|third|other|refus\w*|return\w*|disput\w*|quer\w*|claim\w*|damag\w*"
+                       r"|hold|held|credit\w*|overcharg\w*|short)\b", re.IGNORECASE)
     found = None
     for n, row in sorted(files.items(), key=lambda item: item[1]["date"]):
         if row["channel"] not in AGREES:
@@ -188,9 +189,10 @@ def order_quote(conn, invoice_id, order, files, shown):
             if not (_names(said, number) and _names(said, real["number"])):
                 continue
             plain = says_so.fullmatch(said)
-            if not plain or doubt.search(plain["rest"]) or said not in shown.get(n, ""):
+            if not plain or doubt.search(plain["rest"]):
                 return None
-            found = n, said
+            if said in shown.get(n, ""):
+                found = n, said
     return found
 
 
