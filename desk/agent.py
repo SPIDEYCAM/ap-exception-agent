@@ -229,6 +229,11 @@ def _finish(conn, invoice_id, folder, wanted, chat, log, tries):
                 answer["quotes"] = kept
             wrong = [f"file {n} does not contain: {text[:80]}" for n, text in answer["quotes"]
                      if not _is_shown((n, text), shown, folder)]
+            found = answer["order"] and guard.order_quote(
+                conn, invoice_id, answer["order"], {n: folder[n] for n in shown}, shown)
+            if found and found not in answer["quotes"]:  # it named the order but quoted another line
+                answer["quotes"].append(found)
+                log("found quote", {"file": found[0], "text": found[1]})
             if not wrong:
                 wrong, answer["claims"] = guard.review(conn, invoice_id, answer, folder)
         final = to_person("Code refused the recommendation: " + "; ".join(wrong)) if wrong else answer

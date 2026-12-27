@@ -629,3 +629,32 @@ def test_simple_rag_can_correct_one_refused_answer_when_scored(opened):
     assert given["first"]["action"] == "escalate" and "refused by code" not in model.asked[0][1]["content"]
     once = Fake(made_up)
     assert agent.one_call(conn, invoice_id, once)["refused"] and len(once.asked) == 1
+
+
+@pytest.mark.parametrize("case_id, wrong_quote, order, sentence", [
+    ("014", "d2", "PO-6572", "CS-8841 is the gloves and hairnets I ordered on PO-6572."),
+    ("016", "d5", "PO-7634", "OL-2291 is for the chutney and relish labels I ordered on PO-7634.")])
+def test_code_finds_the_sentence_about_the_order_the_model_chose(opened, case_id, wrong_quote, order, sentence):
+    conn, invoice_id, keys = opened(case_id)
+    body = conn.execute("SELECT body FROM documents WHERE id = ?", (keys[wrong_quote],)).fetchone()[0]
+    line = max(body.splitlines(), key=len)
+    answer = agent.recommend(conn, invoice_id, lambda c, i: agent.one_call(
+        c, i, Fake(reply("approve", [(keys[wrong_quote], line)], order=order))))
+    assert answer["action"] == "approve" and answer["claims"][0]["quote"] == sentence
+
+
+@pytest.mark.parametrize("body, found", [
+    ("INV-1 is for the bolts on PO-1.", True), ("INV-1 is not for PO-1.", False), ("Is INV-1 for PO-1?", False),
+    ("INV-1 isn't on PO-1 at all.", False), ("INV-1 may be on PO-1 I think.", False),
+    ("INV-1 came today. PO-1 is late.", False), ("INV-1 is on PO-1 or PO-2.", False),
+    ("Hello Dee\n\n> INV-1 is for the bolts on PO-1.", False), ("INV-12 is for the bolts on PO-1.", False)])
+def test_what_counts_as_a_sentence_about_the_order(shop, body, found):
+    shop.order("PO-2", shop.vendor)
+    bill = shop.invoice(number="INV-1", po_number=None)
+    for channel in ("internal_email", "supplier_email", "warehouse_note"):
+        note(shop, body, channel=channel)
+        row = shop.conn.execute("SELECT * FROM documents ORDER BY id DESC").fetchone()
+        n, row = row["id"], {row["id"]: row}
+        got = guard.order_quote(shop.conn, bill, "PO-1", row, {n: body})
+        assert bool(got) is (found and channel == "internal_email"), channel
+        assert guard.order_quote(shop.conn, bill, "PO-1", row, {n: "[...]"}) is None  # it was not read

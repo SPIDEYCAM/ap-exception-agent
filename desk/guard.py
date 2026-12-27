@@ -163,6 +163,30 @@ def _paying(conn, invoice_id, answer, files):
             yield _count(conn, invoice, item, accepted[db.tidy(item)][0], quotes, claim)
 
 
+def order_quote(conn, invoice_id, order, files, shown):
+    """The sentence of our own that says this invoice is for this order, from what the model was shown.
+
+    It only looks for the order the model chose. `review` still checks it, and a person confirms it.
+    """
+    number = conn.execute("SELECT number FROM invoices WHERE id = ?", (invoice_id,)).fetchone()[0]
+    real = rules.find_order(conn, order)
+    if not real:
+        return None
+    others = [o["number"] for o in conn.execute("SELECT number FROM purchase_orders WHERE number <> ?",
+                                                (real["number"],))]
+    for n, row in sorted(files.items(), key=lambda item: item[1]["date"], reverse=True):
+        if row["channel"] not in AGREES:
+            continue
+        for sentence in re.split(r"(?<=[.!?])\s+|\n", own_words(row)):
+            said = sentence.strip()
+            if (_names(said, number) and _names(said, real["number"]) and len(said.split()) >= 4
+                    and said in shown.get(n, "") and not any(_names(said, o) for o in others)
+                    and not re.search(r"\?|n['’]t\b|\b(?:not|never|no|nor|neither|cannot|unless|if|maybe|might|may)\b",
+                                      said, re.IGNORECASE)):
+                return n, said
+    return None
+
+
 def _order(conn, invoice, answer, files, ours, quotes, claim):
     real = answer["order"] and rules.find_order(conn, answer["order"])
     if not real or real["vendor_id"] != invoice["vendor_id"]:
