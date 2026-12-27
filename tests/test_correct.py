@@ -49,7 +49,7 @@ def test_typed_zeros_can_be_corrected_and_the_page_says_who_did_it(visit, fix): 
     was, now = json.loads(row["was"]), json.loads(row["now"])
     assert was["Candle"] == ["0", "0", "0"] and now["Candle"] == ["10", "4.50", "10"]
     page = visit(f"/invoice/{waiting('TW-1')}")[2]
-    assert "Corrected by cat" in page and "I typed zeros" in page
+    assert "Order PO-1 corrected by cat" in page and "I typed zeros" in page
 
 
 def test_whoever_corrects_cannot_approve_what_it_affects(visit, fix):  # noqa: F811
@@ -158,6 +158,58 @@ def test_the_first_approver_cannot_correct_and_leave_the_approval_standing(visit
     with closing(db.connect(site.DATABASE)) as conn:
         assert not conn.execute("SELECT 1 FROM decisions WHERE invoice_id = ? AND decision = 'approve'",
                                 (waiting("TW-1"),)).fetchone()  # cat is now the first, and bo is barred
+
+
+def test_a_correction_through_one_bill_reaches_every_bill_of_that_supplier(visit, fix):  # noqa: F811
+    """PO-9 is unknown when TW-1 comes, so TW-2 looks like a repeat of it. Filling in PO-9 clears TW-2 as well."""
+    visit("/check", OWN | UNKNOWN | {"order": "PO-9"})
+    visit("/check", OWN | {"number": "TW-2", "order": "PO-2", "arrived": ["10", ""], "price": ["4.00", ""], "total": "45.00"})
+    assert "P19" in fired("TW-2")
+    fix("TW-1", RIGHT, "cat")
+    assert fired("TW-2") == set()
+    assert "Order PO-9 corrected by cat" in visit(f"/invoice/{waiting('TW-2')}")[2]
+    assert approve(visit, "TW-2", "cat")[0] == 400 and approve(visit, "TW-2", "bo")[0] == 303
+
+
+def test_advice_and_a_first_approval_fall_with_a_correction_through_another_bill(visit, fix):  # noqa: F811
+    """The first bill names no order. The advice found PO-1 for it, and then PO-1 changes through another bill."""
+    visit("/check", OWN | {"arrived": ["10", ""], "price": ["4.00", ""], "total": "45.00"})
+    with closing(db.connect(site.DATABASE)) as conn, conn:
+        vendor = conn.execute("SELECT vendor_id FROM invoices WHERE number = 'TW-1'").fetchone()[0]
+        big = db.insert(conn, "invoices", vendor_id=vendor, number="TW-9", po_number=None, kind="invoice", currency="USD",
+                        date="2026-12-02", subtotal="6000", tax="0", shipping="0", total="6000", uploaded_by="ann")
+        db.insert(conn, "invoice_lines", invoice_id=big, item="Candle", unit="each", qty="1500", unit_price="4", amount="6000")
+        site.advice.save(conn, big, {"action": "approve", "amount": "6000", "missing": None, "reason": "r", "order": "PO-1",
+                                     "quotes": [], "claims": []})
+    assert approve(visit, "TW-9", "bo")[0] == 303
+    fix("TW-1", RIGHT | {"order_price": ["1.00"]}, "bo")
+    with closing(db.connect(site.DATABASE)) as conn:
+        assert site.advice.latest(conn, big) is None and site.first_approval(conn, big) is None
+    assert approve(visit, "TW-9", "bo")[0] == 400
+
+
+def test_an_item_that_is_not_on_the_order_can_stay_that_way(visit, fix):  # noqa: F811
+    visit("/check", ZEROS)
+    with closing(db.connect(site.DATABASE)) as conn, conn:
+        db.insert(conn, "invoice_lines", invoice_id=waiting("TW-1"), item="Wick", unit="each", qty="1", unit_price="1", amount="1")
+    two = {"item": ["Candle", "Wick"], "ordered": ["10", ""], "order_price": ["4.50", ""], "arrived": ["10", ""]}
+    assert fix("TW-1", RIGHT | two)[0] == 303 and "P8" in fired("TW-1")
+    assert fix("TW-1", RIGHT | two | {"arrived": ["10", "1"]})[0] == 400  # it arrived, but was it ordered?
+    assert fix("TW-1", RIGHT | two | {"ordered": ["10"]})[0] == 400
+
+
+def test_an_approval_from_before_the_correction_is_not_called_impossible(visit, fix):  # noqa: F811
+    for number, order in (("TW-1", "PO-1"), ("TW-2", "PO-2")):
+        visit("/check", OWN | {"number": number, "order": order, "arrived": ["10", ""], "price": ["4.00", ""], "total": "45.00"})
+    approve(visit, "TW-1", "cat")
+    fix("TW-2", {"bank_on_file": "ACC-1", "reason": "contract"}, "cat")
+    assert "cannot approve" not in visit(f"/invoice/{waiting('TW-1')}")[2]
+
+
+def test_an_unknown_order_left_blank_is_not_saved(visit, fix):  # noqa: F811
+    visit("/check", OWN | UNKNOWN)
+    blank = {"ordered": [""], "order_price": [""], "arrived": [""], "order_shipping": "0"}
+    assert fix("TW-1", RIGHT | blank)[0] == 400 and fired("TW-1") == {"P6"}
 
 
 def test_the_log_cannot_be_changed(visit, fix):  # noqa: F811

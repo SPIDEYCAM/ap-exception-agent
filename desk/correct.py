@@ -1,7 +1,8 @@
 """Correct what we have on record about an order, or add a bank account that was not known.
 
-Every change is logged with who and why. Whoever makes one cannot approve a bill it affects
-(`barred`), or a wrong bill could be made to match and then paid by one person. The model never calls this.
+Every change is logged with who and why. Whoever makes one cannot approve any bill of that supplier (`barred`),
+or a wrong bill could be made to match and then paid by one person. It is every bill, and not only those on that order,
+because the checks and the advice also look across orders. The model never calls this.
 """
 
 import json
@@ -10,17 +11,14 @@ from desk import db, load, rules
 
 
 def history(conn, invoice):
-    """The corrections that can affect this invoice, oldest first."""
+    """The corrections of this supplier's records, oldest first."""
     return [dict(row) | {"was": json.loads(row["was"]), "now": json.loads(row["now"])} for row in conn.execute(
-        "SELECT * FROM corrections WHERE vendor_id = ? AND (order_key IS NULL OR order_key = ?) ORDER BY id",
-        (invoice["vendor_id"], invoice["po_key"]))]
+        "SELECT * FROM corrections WHERE vendor_id = ? ORDER BY id", (invoice["vendor_id"],))]
 
 
-def barred(conn, invoice, who, order=None):
-    """Whether this person changed a record that the invoice, or the real order found for it, rests on."""
-    return any(db.tidy(row["corrected_by"]) == db.tidy(who) for row in conn.execute(
-        "SELECT corrected_by FROM corrections WHERE vendor_id = ? AND (order_key IS NULL OR order_key IN (?, ?))",
-        (invoice["vendor_id"], invoice["po_key"], db.normal(order))))
+def barred(conn, invoice, who):
+    """Whether this person ever changed a record of this supplier."""
+    return any(db.tidy(row["corrected_by"]) == db.tidy(who) for row in history(conn, invoice))
 
 
 def rows(conn, invoice):
@@ -67,6 +65,11 @@ def order(conn, invoice, who, typed, shipping, reason, place):
     known, agreed = rows(conn, invoice)
     if typed.keys() != known.keys():
         raise ValueError("Fill in every item of the order, and no others.")
+    # An item that is on the bill but not on the order may stay so. It is never saved as 0 ordered.
+    typed = {item: values for item, values in typed.items() if any(v.strip() for v in values) or any(known[item])}
+    known = {item: known[item] for item in typed}
+    if not typed:
+        raise ValueError("Fill in ordered and order price for at least one item.")
     new = {item: [str(load.number(ordered, f"{item}, ordered", place)), str(load.number(price, f"{item}, order price", place)),
                   str(load.number(arrived, f"{item}, arrived", place)) if arrived.strip() else ""]
            for item, (ordered, price, arrived) in typed.items()}

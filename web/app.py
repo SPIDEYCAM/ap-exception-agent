@@ -422,7 +422,10 @@ def save_fix(request, form):
                 correct.bank(conn, page["invoice"], who, str(form["bank_on_file"]), reason)
             else:
                 names = ("item", "ordered", "order_price", "arrived")
-                typed = {item: values for item, *values in zip(*(map(str, form.getlist(n)) for n in names), strict=True)}
+                columns = [list(map(str, form.getlist(name))) for name in names]
+                if len(set(map(len, columns))) != 1 or len(set(columns[0])) != len(columns[0]):
+                    raise ValueError("Part of the form is missing. Open the bill again.")
+                typed = {item: values for item, *values in zip(*columns, strict=True)}
                 correct.order(conn, page["invoice"], who, typed, str(form.get("order_shipping", "")), reason, page["place"])
     except ValueError as problem:
         return show_case(request, error=str(problem), fixing=form)

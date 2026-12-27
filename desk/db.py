@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS agent_steps (
 CREATE TABLE IF NOT EXISTS corrections (  -- of our own records, see correct.py
     id INTEGER PRIMARY KEY,
     vendor_id INTEGER NOT NULL REFERENCES vendors,
-    order_number TEXT, order_key TEXT,  -- empty for a bank account, which affects every bill of the supplier
+    order_number TEXT,  -- empty for a bank account
     corrected_by TEXT NOT NULL, reason TEXT NOT NULL,
     was TEXT NOT NULL CHECK (json_valid(was)), now TEXT NOT NULL CHECK (json_valid(now)),
     at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
@@ -98,7 +98,7 @@ for _table, _same_row in APPEND_ONLY.items():
                    f"BEFORE {_event} ON {_table} {_when} "
                    f"BEGIN SELECT RAISE(ABORT, '{_table} is append-only'); END;\n")
 
-KEYS = {"corrections": {"order_key": "order_number"}, "purchase_orders": {"number_key": "number"},
+KEYS = {"purchase_orders": {"number_key": "number"},
         "invoices": {"number_key": "number", "po_key": "po_number"}}
 
 AMOUNTS = {"qty", "unit_price", "amount", "subtotal", "tax", "shipping", "total",

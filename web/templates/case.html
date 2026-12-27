@@ -55,13 +55,13 @@
   {% endfor %}
   <p class="extra">Shipping {{ invoice.shipping|cash(invoice.currency) }}{% if order %}, order allows {{ order.shipping|cash(place.currency) }}{% endif %}. {{ place.tax }} {{ invoice.tax|cash(invoice.currency) }}.</p>
   {% for c in fixed %}
-  <p class="extra"><strong>{{ "Corrected" if c.order_number else "Bank account added" }} by {{ c.corrected_by }}</strong> on {{ c.at }} UTC: {{ c.reason }}{% if c.order_number %}{% for name, now in c.now.items() if now != c.was[name] %}. {{ name }}: {{ _said(c.was.get(name)) }} became {{ _said(now) }}{% endfor %}{% endif %}. They cannot approve this bill.</p>
+  <p class="extra"><strong>{{ "Order " ~ c.order_number ~ " corrected" if c.order_number else "Bank account added" }} by {{ c.corrected_by }}</strong> on {{ c.at }} UTC: {{ c.reason }}{% if c.order_number %}{% for name, now in c.now.items() if now != c.was[name] %}. {{ name }}: {{ _said(c.was.get(name)) }} became {{ _said(now) }}{% endfor %}{% endif %}.{% if not invoice.final %} They can no longer approve bills from this supplier.{% endif %}</p>
   {% endfor %}
   {% if not invoice.final %}
   <details class="checks" id="correct"{% if fixing %} open{% endif %}>
     <summary>Correct our records</summary>
     {% if fixing %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-    <p class="small">Only for what we have on record. The bill itself cannot be changed. It is saved with your name, and you can then no longer approve a bill it affects.</p>
+    <p class="small">Only for what we have on record. The bill itself cannot be changed. It is saved with your name, and you can then no longer approve bills from this supplier.</p>
     {% if no_bank %}
     <form method="post" action="/invoice/{{ invoice.id }}/correct" class="own">
       <input type="hidden" name="books" value="{{ place.code }}"><input type="hidden" name="seen" value="{{ seen }}">
@@ -94,7 +94,7 @@
         <label>Shipping agreed <input name="order_shipping" required inputmode="decimal" value="{{ fixing.order_shipping if fixing and 'order_shipping' in fixing else fix[1] }}"></label>
         <label>Reason <input name="reason" required maxlength="500" value="{{ fixing.reason if fixing and 'item' in fixing else '' }}"></label>
       </div>
-      <p class="small">Leave arrived blank if you do not know. Type 0 only if nothing came.</p>
+      <p class="small">Leave arrived blank if you do not know. Type 0 only if nothing came. Leave all three blank for an item that is not on the order.</p>
       <button class="quiet">Save the correction</button></fieldset>
     </form>
     {% endif %}
