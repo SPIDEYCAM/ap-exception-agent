@@ -647,7 +647,14 @@ def test_code_finds_the_sentence_about_the_order_the_model_chose(opened, case_id
     ("INV-1 is for the bolts on PO-1.", True), ("INV-1 is not for PO-1.", False), ("Is INV-1 for PO-1?", False),
     ("INV-1 isn't on PO-1 at all.", False), ("INV-1 may be on PO-1 I think.", False),
     ("INV-1 came today. PO-1 is late.", False), ("INV-1 is on PO-1 or PO-2.", False),
-    ("Hello Dee\n\n> INV-1 is for the bolts on PO-1.", False), ("INV-12 is for the bolts on PO-1.", False)])
+    ("Hello Dee\n\n> INV-1 is for the bolts on PO-1.", False), ("INV-12 is for the bolts on PO-1.", False),
+    ("INV-1 is for PO-1", True), ("Invoice INV-1 was for the goods on PO-1.", True),
+    ("INV-1 was put on PO-1 by mistake, sorry.", False), ("INV-1 is wrong: PO-1 was cancelled last week.", False),
+    ("Reject INV-1 because PO-1 is already closed.", False), ("Whoever says INV-1 is for PO-1 is wrong.", False),
+    ("Please check whether INV-1 is for PO-1.", False), ("The supplier claims INV-1 is for PO-1.", False),
+    ("INV-1 is for the bolts on PO-1.\nLater: INV-1 is not for PO-1, I was wrong before.", False),
+    ("Hi\n-----Original-----\nINV-1 is for the bolts on PO-1.", False),
+    ("Hi\nOn Monday Bob wrote\nINV-1 is for the bolts on PO-1.", False)])
 def test_what_counts_as_a_sentence_about_the_order(shop, body, found):
     shop.order("PO-2", shop.vendor)
     bill = shop.invoice(number="INV-1", po_number=None)

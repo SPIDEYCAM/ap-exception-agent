@@ -17,7 +17,8 @@ SETTLED = {"approve": {"P3", "P6", "P7", "P10"}, "pay_reduced": {"P3", "P10", "P
 CHARGE = re.compile(r"\b(?:shipping|carriage|delivery|freight|haulage|postage|total|tax)\b", re.IGNORECASE)
 MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*"
 # Where someone else's words start. Everything from there on is not ours, even our own reply below.
-PASTED = re.compile(r"\s*[>|]|\W*From:|\W*(?:begin\s+)?(?:original message|forwarded\b)|.*\bwrote:\s*$",
+PASTED = re.compile(r"\s*[>|]|\W*From:|\W*(?:begin\s+)?(?:original message|forwarded\b)|\W*-{3,}\s*original\b"
+                    r"|.*\bwrote:\s*$|\W*on\b.*\bwrote\W*$",
                     re.IGNORECASE)  # tried on one line at a time, so a long file stays quick
 
 
@@ -166,25 +167,31 @@ def _paying(conn, invoice_id, answer, files):
 def order_quote(conn, invoice_id, order, files, shown):
     """The sentence of our own that says this invoice is for this order, from what the model was shown.
 
-    It only looks for the order the model chose. `review` still checks it, and a person confirms it.
+    Only the plain form counts: "<invoice> is for the bolts I ordered on <order>." If our side writes
+    of both numbers in any other way, it may be saying the opposite, so nothing is put forward.
+    `review` still checks it, and a person confirms it.
     """
     number = conn.execute("SELECT number FROM invoices WHERE id = ?", (invoice_id,)).fetchone()[0]
     real = rules.find_order(conn, order)
     if not real:
         return None
-    others = [o["number"] for o in conn.execute("SELECT number FROM purchase_orders WHERE number <> ?",
-                                                (real["number"],))]
-    for n, row in sorted(files.items(), key=lambda item: item[1]["date"], reverse=True):
+    says_so = re.compile(rf"(?:invoice |bill )?{re.escape(number)} (?:is|was) (?:for|the)\b(?P<rest>[^,;:?()]*) "
+                         rf"{re.escape(real['number'])}[.!]?", re.IGNORECASE)
+    doubt = re.compile(r"n['’]t\b|\b(?:not|never|no|nor|neither|cannot|unless|if|maybe|might|may|than|wrong|instead|except"
+                       r"|cancel\w*|closed|mistake|reject\w*|duplicate\w*|copy|twice|again|already)\b", re.IGNORECASE)
+    found = None
+    for n, row in sorted(files.items(), key=lambda item: item[1]["date"]):
         if row["channel"] not in AGREES:
             continue
         for sentence in re.split(r"(?<=[.!?])\s+|\n", own_words(row)):
             said = sentence.strip()
-            if (_names(said, number) and _names(said, real["number"]) and len(said.split()) >= 4
-                    and said in shown.get(n, "") and not any(_names(said, o) for o in others)
-                    and not re.search(r"\?|n['’]t\b|\b(?:not|never|no|nor|neither|cannot|unless|if|maybe|might|may)\b",
-                                      said, re.IGNORECASE)):
-                return n, said
-    return None
+            if not (_names(said, number) and _names(said, real["number"])):
+                continue
+            plain = says_so.fullmatch(said)
+            if not plain or doubt.search(plain["rest"]) or said not in shown.get(n, ""):
+                return None
+            found = n, said
+    return found
 
 
 def _order(conn, invoice, answer, files, ours, quotes, claim):
@@ -210,6 +217,8 @@ def _order(conn, invoice, answer, files, ours, quotes, claim):
 
 def _priced(place, price, row, text):
     """How the quoted text writes this price, or None if it is not surely in our currency."""
+    if place.code != "US" and money.scaled(row["subject"] + "\n" + row["body"]):
+        return None
     for kind, value, written in money.read(text, place):
         if value == price and (kind == "sure" or (kind == "own" or place.code == "US")
                                and not money.foreign(row["subject"] + "\n" + row["body"], place)):

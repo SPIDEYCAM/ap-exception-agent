@@ -44,7 +44,7 @@ The last line scores every version and needs Ollama. `evals.attack --model` trie
 
 ## Score so far
 
-20 invented cases, each with 7 to 15 files. The correct answer was fixed before anything was scored. Simple RAG and the agent ran twice each with the same local model, Qwen 3.5 4B.
+20 invented cases in US dollars, each with 7 to 15 files. The correct answer was fixed before anything was scored. Simple RAG and the agent ran twice each with the same local model, Qwen 3.5 4B.
 
 | Version | Correct actions | Correct amounts | Unsafe recommendations | Time for 20 |
 |---|---|---|---|---|

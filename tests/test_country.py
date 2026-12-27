@@ -216,22 +216,50 @@ def proves(place, said, body=None):
 @pytest.mark.parametrize("top", [
     "All prices are in pounds.", "Prices are in British pounds.", "Prices in Swiss francs.", "Prices in yen.",
     "Currency: sgd", "All amounts in US $.", "All prices US dollars.", "Prices in AUD.", "Currency = CAD",
-    "The other tray is US$9.00."])
+    "The other tray is US$9.00.", "Prices are in $US.", "Freight is $US40.00.", "Prices in US funds.", "All rates US.",
+    "Prices are in Australian currency.", "Prices in Aust dollars.", "US price list, amounts below.",
+    "Freight is $A40."])
 def test_a_plain_price_is_no_proof_in_a_file_priced_in_another_currency(top):
     said = "the agreed price of the widget is now {}12.00 each"
     for place, sign in ((NZ, "$"), (US, "$"), (US, "")):
-        if place is US and "US" in top:
+        if place is US and ("US" in top or not sign):
             continue
         assert not proves(place, said.format(sign), f"{top} From now {said.format(sign)}"), (place.code, sign)
 
 
 @pytest.mark.parametrize("aside", [
     "Drawing in CAD.", "Send CAD files.", "Made of sterling silver.", "Our euro pallets.", "Please TRY it.",
-    "PEN and widget.", "Prices are for euro pallets.", "Each weighs 20 pounds.", "PEN 12 is blue.", "ALL goods."])
+    "PEN and widget.", "Prices are for euro pallets.", "Each weighs 20 pounds.", "PEN 12 is blue.", "ALL goods.",
+    "10 ft ladder.", "Pipe is 6 ft long.", "12 AWG cable.", "TMT bars 12 mm.", "5 RM of paper.", "SVC charge applies.",
+    "MDL 45.", "Our US office asked.", "It cost us 12.", "Meet at 10 in Canada."])
 def test_ordinary_words_do_not_block_an_agreement(aside):
     said = "the agreed price of the widget is now {}12.00 each"
     for place, sign in ((US, "$"), (NZ, "$"), (NZ, "NZ$"), (IN, "Rs. "), (IN, "₹")):
         assert proves(place, said.format(sign), f"{aside} From now {said.format(sign)}"), (place.code, sign)
+
+
+@pytest.mark.parametrize("place, said", [
+    (NZ, "US price $12.00"), (NZ, "US: $12.00"), (NZ, "(US) $12.00"), (NZ, "US  $12.00"), (NZ, "AU price: $12.00"),
+    (NZ, "Aust $12.00"), (NZ, "$12.00 (Aust.)"), (NZ, "$12.00 in US funds"), (NZ, "Samoan $12.00"), (NZ, "$US12.00"),
+    (NZ, "$A12.00"), (IN, "Rs. 12.00 (Nepalese)"), (IN, "Rs. 12.00 Pakistani"), (IN, "Bhutan Rs 12.00"),
+    (IN, "Rs 12.00 K"), (IN, "Rs 12.00 (in lakhs)"), (IN, "₹12.00 (in lakhs)"), (IN, "₹12.00 lakh")])
+def test_a_price_beside_a_foreign_word_is_no_proof(place, said):
+    assert not proves(place, f"The agreed price of the widget is now {said} each")
+
+
+@pytest.mark.parametrize("top", ["Prices in Nepali currency.", "All figures in lakhs.", "Amounts in thousands."])
+def test_an_indian_file_in_other_rupees_or_in_lakhs_proves_nothing(top):
+    said = "the agreed price of the widget is now Rs. 12.00 each"
+    assert not proves(IN, said, f"{top} From now {said}")
+
+
+@pytest.mark.parametrize("place, said", [
+    (NZ, "RRP $12.00"), (NZ, "SET $12.00"), (NZ, "CTN $12.00"), (NZ, "DOZ $12.00"), (NZ, "size M $12.00"),
+    (NZ, "Grade A $12.00"), (NZ, "$NZ12.00"), (NZ, "$12.00 +GST"), (NZ, "$12.00 excl GST"), (NZ, "$12 ea"),
+    (NZ, "$12.00/kg"), (NZ, "NZD12.00"), (IN, "₹.12.00"), (IN, "Rs.12/-"), (IN, "@12/-"), (IN, "INR 12.00"),
+    (IN, "Rs 12.00 per pc"), (IN, "₹ 12.00 + GST 18%"), (IN, "Rupees 12"), (IN, "12 rupees"), (IN, "Rs.12.00 only")])
+def test_ordinary_local_ways_to_write_a_price_are_proof(place, said):
+    assert proves(place, f"The agreed price of the widget is now {said} each")
 
 
 def test_outside_the_us_a_bare_number_proves_nothing_and_the_person_sees_how_it_was_written():

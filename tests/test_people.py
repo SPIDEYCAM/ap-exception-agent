@@ -241,6 +241,36 @@ def test_damaged_american_books_do_not_lock_everyone_out(door):
     assert door("/", cookie=cookie)[0] == 200 and door("/sign-in")[0] == 200
 
 
+def test_busy_books_never_offer_someone_elses_first_account(door, monkeypatch):
+    conn = db.connect(site.DATABASE)
+    people.add(conn, "Ann", WORD)
+    conn.commit()
+    conn.execute("BEGIN EXCLUSIVE")
+    real = db.connect
+
+    def hurried(path):
+        opened = real(path)
+        opened.execute("PRAGMA busy_timeout = 50")
+        return opened
+
+    monkeypatch.setattr(site.db, "connect", hurried)
+    status, _, page = door("/sign-in")
+    assert status == 503 and "Create" not in page
+    assert door("/sign-in", {"name": "Ann", "password": "a stranger's word", "country": "NZ"})[0] == 503
+    conn.rollback()
+    conn.close()
+    assert "Create" not in door("/sign-in")[2] and enter(door)[0] == 303
+    with site.closing(site.open_people()) as conn:
+        assert people.find(conn, "Ann", WORD)
+
+
+def test_someone_with_american_books_can_go_back_to_them(door):
+    cookie = enter(door, country="US")[1].split(";")[0]
+    door("/", cookie=cookie)
+    door("/people", {"country": "NZ"}, cookie)
+    assert re.findall(r'<option value="(\w+)"', door("/people", cookie=cookie)[2]) == ["US", "IN", "NZ"]
+
+
 def test_the_us_and_europe_are_paused_for_new_people(door):
     page = door("/sign-in")[2]
     assert re.findall(r'<option value="(\w+)"', page) == ["IN", "NZ"]

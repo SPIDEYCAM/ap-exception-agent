@@ -114,9 +114,13 @@ templates.env.filters |= {"cash": cash, "count": count, "day": day}
 templates.env.globals |= {"CHANNELS": CHANNELS}
 
 
+def books_of(place):
+    return DATABASE if place.code == "US" else DATABASE.with_name(f"web-{place.code}.db")
+
+
 def offered(place=None):
-    """The countries to choose from. The US and Europe are paused, so only their own users see them."""
-    return {c.code: c for c in country.COUNTRIES.values() if c.code in ("IN", "NZ") or c == place}
+    """The countries to choose from. The US and Europe are paused, so only who has books there sees them."""
+    return {c.code: c for c in country.COUNTRIES.values() if c.code in ("IN", "NZ") or c == place or books_of(c).exists()}
 
 
 def move_people(conn):
@@ -139,7 +143,11 @@ def open_people():
         try:
             move_people(conn)
         except sqlite3.DatabaseError:
-            pass  # damaged or busy books must not keep everyone out: the books' own page says so
+            # Damaged or busy books must not keep everyone out. But with no accounts here yet, there may
+            # be some in there, and nobody may take the first account in their place.
+            if not people.everyone(conn):
+                conn.close()
+                raise
     return conn
 
 
@@ -152,7 +160,7 @@ def here():
 def open_database():
     """The books of the country in use, with examples in them the first time."""
     place = here()
-    conn = db.connect(DATABASE if place.code == "US" else DATABASE.with_name(f"web-{place.code}.db"))
+    conn = db.connect(books_of(place))
     empty = "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM invoices)"
     if conn.execute(empty).fetchone():  # so that reading a page never waits for someone's save
         with conn:

@@ -20,19 +20,21 @@ GYD HKD HNL HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD 
 MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG
 QAR RMB RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY TTD
 TWD TZS UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XOF XPF YER ZAR ZMW ZWL""")
-WORDY = _words("ALL BAM BOB CAD COP CUP GEL LAK MAD MOP NAD PEN PHP RON SAR SOS TOP TRY")
-# Units of money that are hardly ever another word beside a number.
+# Codes nobody uses for anything else. The rest are often goods (AWG cable, TMT bars, CAD files).
+TRADED = _words("AUD CHF CNY EUR FJD GBP HKD IDR INR JPY KRW LKR MXN MYR NOK NPR NZD PKR SEK SGD THB TWD USD VND ZAR")
+WORDY = ISO - TRADED
 UNITS = _words("""DOLLAR DOLLARS RUPEE RUPEES EURO EUROS YEN YUAN RENMINBI FRANC FRANCS PESO PESOS STERLING QUID
 DIRHAM DIRHAMS RIYAL RIYALS RIAL RIALS DINAR DINARS KRONER KRONOR KRONA KRONE KORUNA ZLOTY ZLOTYS FORINT FORINTS
 LIRA BAHT RINGGIT RUPIAH RAND TAKA RUBLE RUBLES ROUBLE ROUBLES SHEKEL SHEKELS NAIRA SHILLING SHILLINGS DONG
-RS NRS SLRS FR SFR RM DHS DH KR ZŁ KČ FT TK""")
+RS NRS SLRS""")
 # Whose dollars or rupees. Short ones count only in capitals, as "it cost us $12" is not American.
-PLACES = _words("""US USA AMERICAN NZ ZEALAND KIWI AU AUS AUSTRALIAN AUSTRALIA AUSSIE CA CDN CAN CANADIAN CANADA SG
-SINGAPORE SINGAPOREAN HK KONG TW NT TAIWAN TAIWANESE FJ FIJI FIJIAN JAMAICAN BAHAMIAN BARBADIAN BDS BZ BELIZE TT
-TRINIDAD EC CARIBBEAN GUYANESE LIBERIAN NAMIBIAN BRUNEI CAYMAN BERMUDIAN BERMUDA MX MEXICAN
-INDIAN PAKISTANI PAKISTAN LANKAN LANKA NEPALESE NEPALI NEPAL MAURITIAN MAURITIUS SEYCHELLES""")
-PLAIN = _words("""AT FOR NET PER NOW IS TO OF ALL THE BE AND BY WAS GST VAT TAX INC EX EXW FOB CIF DAP DDP PO NO IN ON
-OR DUE EA QTY REF KG PCS SKU NEW OLD ARE ITS TIN BOX""")
+DOLLARS = _words("""US USA AMERICA AMERICAN NZ ZEALAND KIWI AU AUS AUST AUSTRALIAN AUSTRALIA AUSSIE CA CDN CAN CANADIAN
+CANADA SG SINGAPORE SINGAPOREAN HK KONG TW NT TAIWAN TAIWANESE FJ FIJI FIJIAN SAMOA SAMOAN TONGA TONGAN SOLOMON
+JAMAICAN BAHAMIAN BARBADIAN BDS BZ BELIZE TT TRINIDAD EC CARIBBEAN GUYANESE LIBERIAN NAMIBIAN BRUNEI CAYMAN
+BERMUDIAN BERMUDA MX MEXICAN""")
+RUPEES = _words("""INDIA INDIAN PAKISTANI PAKISTAN LANKAN LANKA NEPALESE NEPALI NEPAL BHUTAN BHUTANESE MAURITIAN
+MAURITIUS SEYCHELLES SEYCHELLOIS""")
+PLACES = DOLLARS | RUPEES
 
 
 @dataclass(frozen=True)
@@ -40,12 +42,13 @@ class Own:
     sign: str
     sure: frozenset  # these can only mean our currency
     plain: frozenset  # these may also mean someone else's
+    others: frozenset = frozenset()  # who else uses the same sign
 
 
 OWN = {
-    "USD": Own("$", frozenset({"USD", "US", "USA", "AMERICAN"}), frozenset({"DOLLAR", "DOLLARS"})),
-    "NZD": Own("$", frozenset({"NZD", "NZ", "ZEALAND", "KIWI"}), frozenset({"DOLLAR", "DOLLARS"})),
-    "INR": Own("₹", frozenset({"INR", "INDIAN"}), frozenset({"RS", "RUPEE", "RUPEES"})),
+    "USD": Own("$", frozenset({"USD", "US", "USA", "AMERICAN"}), frozenset({"DOLLAR", "DOLLARS"}), DOLLARS),
+    "NZD": Own("$", frozenset({"NZD", "NZ", "ZEALAND", "KIWI"}), frozenset({"DOLLAR", "DOLLARS"}), DOLLARS),
+    "INR": Own("₹", frozenset({"INR", "INDIA", "INDIAN"}), frozenset({"RS", "RUPEE", "RUPEES"}), RUPEES),
     "EUR": Own("€", frozenset({"EUR", "EURO", "EUROS"}), frozenset()),
 }
 
@@ -56,7 +59,7 @@ LEFT = re.compile(rf"[\s()\[\]:]{{0,3}}(?P<sign>[{SIGNS}])?(?P<gap>[\s-]?)(?P<wo
 RIGHT = re.compile(rf"(?P<gap>[ \u00a0\u202f-]?[(\[]?)(?P<one>{LETTERS}(?:{LETTERS}|\.(?={LETTERS})){{0,13}}\.?)?"
                    rf"(?: ?(?P<sign>[{SIGNS}])(?!\s?\d))?"
                    rf"(?:[ \u00a0-](?P<two>{LETTERS}{{1,14}})(?:[ \u00a0-](?P<three>{LETTERS}{{1,14}}))?)?")
-SCALE = re.compile(r"[\s-]?(?i:thousand|million|billion|lakhs?|lacs?|crores?|cr|mn|bn)\b|[kKmM]\b|\s?L\b")
+SCALE = re.compile(r"[\s-]?\(?(?:in\s)?(?i:thousands?|millions?|billions?|lakhs?|lacs?|crores?|cr|mn|bn)\b|[kKmM]\b|\s?[LK]\b")
 THOUSANDS = re.compile(r"[ \u00a0\u202f]\d{3}(?!\d)")  # 1 234.50, where it is not how we write it
 SPLIT = re.compile(rf"\d[\u00a0\u202f]$|[{SIGNS}]\s?\d{{1,3}} $")
 
@@ -103,8 +106,7 @@ def _left(found, own):
     said = _whose(word, own, glued) or _code(word, own)
     if said in ("sure", "foreign"):
         return said
-    short = 0 < len(_tidy(word)) <= 3 and (glued or _capitals(word)) and _tidy(word) not in PLAIN
-    return "foreign" if short else "own"
+    return "foreign" if glued and 0 < len(_tidy(word)) <= 3 else "own"  # Z$12, but not RRP $12
 
 
 def _right(found, own):
@@ -139,21 +141,29 @@ def read(text, place):
         number, start, end = m[0], m.start(), m.end()
         left, right = text[max(0, start - 40):start], text[end:end + 60]
         decimals = re.search(r"[.,]\d\d$" if comma else r"\.\d\d$", number)
+        if left.endswith("₹."):
+            left = left[:-1]
         back = LEFT.match(left[::-1])
         before = None if left[-1:].isdigit() else _left(back, own)
+        if turned := re.search(rf"\$({LETTERS}{{1,4}})$", left):  # $US12
+            before = _whose(turned[1], own, True) or "foreign"
         if before == "foreign" and not decimals and not back["sign"] and _tidy((back["word"] or "")[::-1]) in WORDY:
             before = None  # "PEN 12" is an item
         if before and not back["sign"] and "\n" in left[-4:]:
             before = None  # a heading above it: "Prices (US dollars)", then "3.1 Jar label"
         follows = RIGHT.match(right)
         after, by = (None, None) if number.endswith(",") else _right(follows, own)
-        if after and not decimals and (re.match(r"\s?\d", right[follows.end(by):]) or "(" in follows["gap"]):
+        if after == "foreign" and not decimals and by == "one" and _tidy(follows["one"]) in WORDY:
+            after = None  # 12 AWG cable
+        if place.code == "IN" and re.match(r"/-(?!\d)", right):
+            after = "own"  # 500/-
+        if after and by and not decimals and (re.match(r"\s?\d", right[follows.end(by):]) or "(" in follows["gap"]):
             after = None  # "12 EUR 13,50" and "in 2026 (US dollars": it belongs to other numbers
         marks = {before, after} - {None, "", False}
         if not marks and (not decimals or left[-1:].isalnum() or left[-1:] in tuple("_.,/-")
                           or re.match(r"[\w/-]|[.,]\d", right)):
             continue  # a count, a date or a code
-        written = (re.search(r"(?:\S{1,12} )?\S{0,12}$", left)[0] + number + right[:follows.end(by) if after else 0]).strip()
+        written = (re.search(r"(?:\S{1,12} )?\S{0,12}$", left)[0] + number + right[:follows.end(by) if after and by else 2 if after else 0]).strip()
         code = not marks and any(re.fullmatch(r"[A-Z]{3}", w) and w not in PLAIN for w in
                                  [follows["one"] or "", (left.split() or [""])[-1]])
         if "foreign" in marks or not marks and _tidy(follows["one"]) in ("POUND", "POUNDS"):
@@ -171,18 +181,34 @@ def read(text, place):
 ABOUT = re.compile(rf"\b(?:prices?|amounts?|currency|rates?|totals?|figures|values?|sums?|quoted|invoiced|billed|charged"
                    rf"|payable|paid|pay)\b(?:[^.\n\d]{{0,30}}?\bin\b|\s(?:is|are)\b|\s?:|\s?=)\s{{0,3}}"
                    rf"(?P<what>(?:{LETTERS}+[ -]?){{1,3}}[{SIGNS}]?)", re.IGNORECASE)
-NAMED = re.compile(rf"\b(?P<whose>{LETTERS}+(?:\.{LETTERS}\.?)?)[ -]?(?P<unit>[$]|(?i:dollars?|rupees?)\b)")
+
+
+PLAIN = _words("NET PER FOB EXW CIF DAP DDP GST VAT TAX AND FOR THE ALL NOW INC")  # beside a bare 12.00
+PRICED = re.compile(r"\b(?:prices?|priced|pricing|amounts?|currency|currencies|funds|rates?|totals?|figures|values?|costs?"
+                    r"|quoted|invoiced|billed|charged|payable|paid|pay|freight|dollars?|rupees?|rs)\b"
+                    r"|[$]|\d[.,]\d\d\b", re.IGNORECASE)
+SCALED = re.compile(r"\bin\s(?:thousands?|millions?|lakhs?|lacs?|crores?|'?000s?)\b", re.IGNORECASE)
+
+
+def scaled(text):
+    """Whether a file gives its figures in lakhs or thousands, so that none of them is what it says."""
+    return SCALED.search(text) is not None
 
 
 def foreign(text, place):
-    """Whether a text prices anything in another currency, so that its plain $12 may not be ours."""
+    """Whether a text prices anything in another currency, so that its plain $12 may not be ours.
+
+    A sentence that talks of money and names a country with the same sign is enough. That also stops
+    a few good ones ("Canadian syrup is now $12"), which then go to a person.
+    """
     own = OWN[place.currency]
     if any(kind == "foreign" for kind, _, _ in read(text, place)):
         return True
-    if any(word not in own.sure and word not in WORDY for word in re.findall(r"\b[A-Z]{3}\b", text) if word in ISO):
-        return True
-    for m in NAMED.finditer(text):
-        if _whose(m["whose"], own) == "foreign" or m["unit"] == "$" and _whose(m["whose"], own, True) == "foreign":
+    for line in re.split(r"\n|(?<=[.!?;])\s", text):
+        words = re.findall(rf"{LETTERS}(?:{LETTERS}|\.(?={LETTERS}))*", line)
+        if any(_tidy(w) in TRADED - own.sure and _capitals(w) for w in words):
+            return True
+        if PRICED.search(line) and any(_tidy(w) in own.others and _whose(w, own) == "foreign" for w in words):
             return True
     for m in ABOUT.finditer(text):
         words = m["what"].replace("-", " ").split()
