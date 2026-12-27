@@ -129,24 +129,24 @@ def fields(found, chat, place):
         doubts.append(f"{label}: we could not be sure of it, so it is empty")
         return ""
 
-    taxes = [keep(tax, "Tax", "money") for tax in said["taxes"][:6] if not re.search(r"^\W*$|%\W*$", tax)] or [keep("", "Tax")]
-    values = {name: taxes[0] if name == "tax" else keep(said[name], name.capitalize(), {
-        "date": "date", "shipping": "money", "total": "money", "bank": "bank"}.get(name)) for name in FIELDS}
     printed, rows = found.splitlines(), []
     for row in said["lines"][:40]:
         name = " ".join(row["item"].split())
         if FREIGHT.fullmatch(name) and not any(_rows_of(name, printed, place)):
             said["shipping"] = said["shipping"].strip() or row["price"]  # freight is not one of the goods
         elif row["quantity"].strip():
-            rows.append(row | {"item": _full(name, found)})
+            rows.append(row)
         elif row["item"].strip():
             doubts.append(f"{row['item'][:80]}: it has no quantity, so it is not in the items")
+    taxes = [keep(tax, "Tax", "money") for tax in said["taxes"][:6] if not re.search(r"^\W*$|%\W*$", tax)] or [keep("", "Tax")]
+    values = {name: taxes[0] if name == "tax" else keep(said[name], name.capitalize(), {
+        "date": "date", "shipping": "money", "total": "money", "bank": "bank"}.get(name)) for name in FIELDS}
     lines, amounts = [], {value for _, value in _numbers(found, place)}
     for n, row in enumerate(rows, 1):
         item = keep(row["item"], f"Item {n}")
-        billed, price, note = _row(row | {"item": item}, found, amounts, place) if item else ("", "", "")
+        billed, price, note = _row(row | {"item": item}, found, place) if item else ("", "", "")
         if item and not billed:
-            doubts.append(f"Item {n}: we found no quantity and price that multiply to an amount on the bill, so they are empty")
+            doubts.append(f"Item {n}: we found no quantity and price that multiply to an amount on its row, so they are empty")
         elif note:
             doubts.append(f"Item {n}: {note}")
         lines.append({"item": item, "billed": billed, "price": price})
@@ -167,30 +167,31 @@ def _cents(value):
     return value.quantize(Decimal("0.01"), ROUND_HALF_UP)
 
 
-QUANTITY, PRICE = (re.compile(rf"\b(?:{words})\b", re.IGNORECASE) for words in ("qty|quantity|nos", "rate|price|cost"))
+QUANTITY, PRICE = (re.compile(rf"\b(?:{words})\b", re.IGNORECASE) for words in ("qty|quantity", "rate|price|cost"))
+NOS = re.compile(r"(?<=\s\s)Nos\b", re.IGNORECASE)  # a column of its own, and not "Sl Nos" or the first one
 
 
-def _rows_of(item, lines, place):
-    """(line number, numbers) where the item stands by itself, or on the next two lines if it wraps."""
+def _quantity_first(line):
+    """Whether these headings put the quantity before the price, or None if they are no headings."""
+    many, each = QUANTITY.search(line) or NOS.search(line), PRICE.search(line)
+    return many.start() < each.start() if many and each else None
+
+
+def _rows_of(item, lines, place, loose=False):
+    """(line number, numbers) where the item stands by itself, or on the next two lines if it wraps.
+    `loose` also takes a name that is only a part of the one on the bill."""
     for at, line in enumerate(lines):
         for m in itertools.islice(re.finditer(re.escape(item), line), 20):
             left, right = line[max(0, m.start() - 20):m.start()], line[m.end():m.end() + 300]
-            if re.search(r"(?:\A|\d[.)]?|\s\s|[|])\s*\Z", left) and re.match(r"\s*\Z|\s\s|\s*[|]|\s+\S*\d", right):
+            if loose or (re.search(r"(?:\A|\d[.)]?|\s\s|[|])\s*\Z", left)
+                         and re.match(r"\s*\Z|\s\s|\s*[|]|\s+\S*\d", right)):
                 for part in (right, *lines[at + 1:at + 3]):
                     if len(numbers := _numbers(part[:300], place)[:12]) > 1:
                         yield at, numbers
                         break
 
 
-def _full(name, found):
-    """The name to the end of its column, if the model left off the last words, such as 90m."""
-    if not name or re.search(re.escape(name) + r"(?:\s\s|\s*\Z|\s\d[\d.,]*(?!\w))", found):
-        return name  # it also stands by itself
-    m = re.search(re.escape(name) + r"((?: \S+){1,6})(?=\s\s|\Z)", found)
-    return name + m[1] if m and all(re.search(r"[A-Za-z]", word) for word in m[1].split()) else name
-
-
-def _row(row, found, amounts, place):
+def _row(row, found, place):
     """(quantity, price, note) of one line, only if they multiply to an amount on its row. A model mixes up
     columns, so its answer must agree with the row, and code never changes it without a note."""
     unit = r"(?<=\d) ?[A-Za-z][A-Za-z.]*\Z"
@@ -199,14 +200,14 @@ def _row(row, found, amounts, place):
     if not all(place.number(one) for one in said):
         return "", "", ""
     lines = found.splitlines()
-    rows = list(itertools.islice(_rows_of(row["item"], lines, place), 20))
+    rows = (list(itertools.islice(_rows_of(row["item"], lines, place), 20))
+            or list(itertools.islice(_rows_of(row["item"], lines, place, True), 20)))
+    if not rows:
+        return "", "", ""
     q, p = (Decimal(place.number(one)) for one in said)
-    if not rows:  # nothing to compare with, and 1 x any amount would always fit
-        fits = q != 1 and _cents(q * p) and _cents(q * p) in amounts and all(_places(o, found, "number") for o in said)
-        return (*said, "") if fits else ("", "", "")
     # The nearest headings above the item. A line with numbers is a row, not headings.
-    order = next((QUANTITY.search(line).start() < PRICE.search(line).start() for line in reversed(lines[:rows[0][0]])
-                  if QUANTITY.search(line) and PRICE.search(line) and not _numbers(line[:300], place)), None)
+    order = next((first for line in reversed(lines[:rows[0][0]]) if (first := _quantity_first(line)) is not None
+                  and not _numbers(line[:300], place)), None)
     pairs = {(one, two, total[1]) for _, numbers in rows for one, two, total in combinations(numbers, 3)
              if one[1] and two[1] and _cents(one[1] * two[1]) == total[1]}
     if order is None:  # no headings: the order of the model, if the row has that pair

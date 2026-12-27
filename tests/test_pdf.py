@@ -168,6 +168,10 @@ def test_a_line_counts_only_when_it_multiplies_out(item, quantity, price, billed
     ("Item  Rate  Qty  Amount\nCandle   4.50   10   45.00", ("4.50", "10"), ("10", "4.50")),  # the model swapped them
     ("Item  Qty  Rate  Amount\nCandle   10   4.50   45.00", ("4.50", "10"), ("10", "4.50")),
     ("The price holds for any quantity.\nItem  Qty  Unit Price\nCandle   10   4.50   45.00", ("10", "4.50"), ("10", "4.50")),
+    ("Sl Nos  Item  Rate  Qty\n1  Candle   4.50   10   45.00", ("10", "4.50"), ("10", "4.50")),
+    ("Sl Nos  Item  Rate  Qty\n1  Candle   4.50   10   45.00", ("4.50", "10"), ("10", "4.50")),
+    ("Item  Rate  Qty\nCandle x 50 blue   4.50   10   45.00", ("4.50", "10"), ("10", "4.50")),  # a name cut short
+    ("Item  Qty  Price\nCandlestick\nTotal 45.00", ("10", "4.50"), ("", "")),
     ("Goods  Nos  Rate  Amount\nCandle   10   4.50   45.00", ("4.50", "10"), ("10", "4.50")),
     ("Candle   4.50   10   45.00", ("10", "4.50"), ("10", "4.50")),  # no headings: only what the model said
     ("Candle   4.50   10   45.00", ("10", "45.00"), ("", "")),
@@ -190,12 +194,13 @@ def test_the_amount_before_tax_is_not_a_total_rounded_to_rupees(taxes):
     assert values["total"] == "" and not any("include tax" in d for d in doubts)
 
 
-def test_freight_among_the_items_is_shipping_and_a_name_is_read_to_its_end():
-    text = "Item  Qty  Price  Amount\nCopper Wire 1.5 sq mm 90m   2   10.00   20.00\nFreight   35.00\nTotal   55.00"
-    lines = [{"item": "Copper Wire 1.5 sq mm", "quantity": "2", "price": "10.00"},
+@pytest.mark.parametrize("amount, total", [("20.00", "55.00"), ("18.00", "53.00")])  # the second has a discount
+def test_freight_among_the_items_is_shipping_and_names_stay_as_copied(amount, total):
+    text = f"Item  Qty  Price  Amount\nWire 90m   2   10.00   {amount}\nFreight   35.00\nTotal   {total}"
+    lines = [{"item": "Wire", "quantity": "2", "price": "10.00"},
              {"item": "Freight", "quantity": "1", "price": "35.00"}]
-    values, got, _ = pdf.fields(text, says(shipping="", total="55.00", lines=lines), US)
-    assert [one["item"] for one in got] == ["Copper Wire 1.5 sq mm 90m"] and values["shipping"] == "35.00"
+    values, got, _ = pdf.fields(text, says(shipping="", total=total, lines=lines), US)
+    assert [one["item"] for one in got] == ["Wire"] and values["shipping"] == "35.00"
 
 
 def test_freight_that_may_be_an_item_is_not_shipping_when_the_lines_are_unclear():
