@@ -694,6 +694,35 @@ async def bring_in(request):
     return await run_in_threadpool(show_import, request, form)
 
 
+REPLAY = {run["id"]: run for run in json.loads((HERE / "replay.json").read_text("utf-8"))}  # see evals/replay.py
+GROUPS = (("unsafe", "Would pay too much", "Only the person who reads the file stands in the way."),
+          ("wrong", "Wrong, but harmless", "It stopped, or asked the wrong question. Nothing wrong would be paid."),
+          ("right", "Right", "The right action, and the right amount where one is due."))
+
+
+def replays(request):
+    runs = list(REPLAY.values())
+    return templates.TemplateResponse(request, "replays.html", {
+        "runs": runs, "GROUPS": GROUPS, "ends": {end: sum(r["end"] == end for r in runs) for end, _, _ in GROUPS}})
+
+
+def replay(request):
+    run = REPLAY.get(request.path_params["case"])
+    if run is None:
+        raise HTTPException(404)
+
+    def words(action, amount=None, ask=None):
+        return headline({"action": action, "amount": amount, "missing": ask}, {"kind": "invoice"} | run)
+    said, final, label = run["said"], run["final"], run["right"]
+    return templates.TemplateResponse(request, "replay.html", {
+        "run": run, "read": [f for f in run["files"] if f["id"] in run["read"]],
+        "left": [f for f in run["files"] if f["id"] not in run["read"]], "channels": {f["id"]: f["channel"] for f in run["files"]},
+        "said": said and words(said["action"], said["amount"], said["ask"]),
+        "final": words(final["action"], final["amount"], final["missing"]),
+        "right": [{"escalate": "Pass it to a person", "hold": "Wait, and ask our own staff"}.get(action) or words(action, label["amount"])
+                  for action in label["actions"]]})
+
+
 def show_help(request):
     return templates.TemplateResponse(request, "help.html", {"place": here()})
 
@@ -936,6 +965,8 @@ app = Starlette(
             Route("/sign-out", sign_out, methods=["POST"]),
             Route("/import", bring_in, methods=["GET", "POST"]),
             Route("/help", show_help),
+            Route("/replay", replays),
+            Route("/replay/{case}", replay),
             Route("/history.csv", history),
             Route("/people", team, methods=["GET", "POST"]),
             Route("/model", choose_model, methods=["GET", "POST"]),

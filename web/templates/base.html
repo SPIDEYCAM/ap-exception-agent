@@ -13,7 +13,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="name" href="/"><img src="/static/icon.svg" alt="" width="36" height="36">Counterfoil</a>
-  {% if request.state.who %}{% set books = here() %}<nav aria-label="Main">{{ to("/", "Bills") }} {{ to("/check", "Add an invoice") }} {{ to("/import", "Import") }} {{ to("/model", "AI model") }} {{ to("/help", "Help") }} <a href="/people#country">{{ books.name }} {{ books.sign }}</a> {{ to("/people", request.state.who) }}
+  {% if request.state.who %}{% set books = here() %}<nav aria-label="Main">{{ to("/", "Bills") }} {{ to("/check", "Add an invoice") }} {{ to("/import", "Import") }} {{ to("/model", "AI model") }} {{ to("/replay", "How good is it?") }} {{ to("/help", "Help") }} <a href="/people#country">{{ books.name }} {{ books.sign }}</a> {{ to("/people", request.state.who) }}
   <form method="post" action="/sign-out"><button class="link">Sign out</button></form></nav>{% endif %}
 </header>
 <main id="main">{% block main %}{% endblock %}</main>

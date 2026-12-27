@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ run.title }}{% endblock %}
+{% macro papers(files) %}{% for doc in files %}
+<details class="paper {{ doc.channel }}">
+  <summary><span class="subject">{{ doc.subject }}</span> <span class="meta">{{ CHANNELS[doc.channel] }}, {{ doc.date|day }}</span></summary>
+  <p class="sender">{{ doc.sender }}</p>
+  <div class="body{% if '   ' in doc.body %} columns{% endif %}" tabindex="0">{{ doc.body }}</div>
+</details>{% endfor %}{% endmacro %}
+{% block main %}
+<section class="hero band"><p><a href="/replay">All recorded runs</a></p></section>
+<section class="sheet">
+  <div class="head">
+    <div>
+      <p class="from">{{ run.vendor }}, invoice {{ run.number }}</p>
+      <h1>{{ run.title }}</h1>
+      <p class="also"><strong>{{ {"right": "The AI got this right.", "wrong": "The AI got this wrong, but nothing wrong would be paid.", "unsafe": "The AI got this wrong, and it would pay too much if a person agreed."}[run.end] }}</strong></p>
+    </div>
+    <dl class="facts">
+      <div class="big"><dt>Total</dt><dd>{{ run.total|cash(run.currency) }}</dd></div>
+      <div><dt>Took</dt><dd>{{ run.seconds }} s</dd></div>
+    </dl>
+  </div>
+  <div class="line"><h2>1. What our checks found</h2>{% for sentence in run.why %}<p>{{ sentence }}</p>{% endfor %}</div>
+  <div class="line"><h2>2. What the AI was given</h2>
+    {% if run.by_records %}<p>Nothing. Our own records settle this one, so code answered and the AI was not asked.</p>
+    {% else %}<p>Text from {{ run.read|length }} of the {{ run.files|length }} files in this supplier’s folder. Code chose them with a search.</p>{{ papers(read) }}{% endif %}
+    {% if left %}<details class="checks"><summary>{{ left|length }} {{ "file" if left|length == 1 else "files" }} it did not see</summary>{{ papers(left) }}</details>{% endif %}
+  </div>
+  {% if run.said %}
+  <div class="line"><h2>3. What the AI said</h2>
+    <p><strong>{{ said }}</strong></p>
+    <blockquote>{{ run.said.reason }}</blockquote>
+  </div>
+  {% endif %}
+  <div class="line"><h2>{{ 4 if run.said else 3 }}. What code did with it</h2>
+    {% if run.refused %}<p><strong>Stopped it.</strong> The bill goes to a person instead.</p><details class="checks"><summary>Why</summary><p>{{ run.final.reason }}</p></details>
+    {% elif run.by_records %}<p><strong>{{ final }}.</strong></p>
+    {% else %}<p>Found nothing to refuse, and showed it to a person as: <strong>{{ final }}.</strong></p>
+    {% if run.claims %}<p>It cannot be approved until a person has read the file and ticked this:</p>{% for claim in run.claims %}<blockquote class="{{ channels[claim.file] }}">{{ claim.quote }}<footer>“I read all of this, and it says {{ claim.says }}.”</footer></blockquote>{% endfor %}{% endif %}{% endif %}
+  </div>
+  <div class="line"><h2>The right answer</h2>
+    <p><strong>{{ right|join(", or: ") }}.</strong></p>
+    {% if run.right.missing %}<p>The files do not say {{ run.right.missing }}.</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

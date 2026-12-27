@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Recorded runs{% endblock %}
+{% block main %}
+<section class="hero">
+  <h1>What the AI gets right, and wrong.</h1>
+  <p>We gave a small AI model {{ runs|length }} invented bills and kept every answer, good or bad. {{ ends.right }} right, {{ ends.wrong }} wrong but harmless, {{ ends.unsafe }} that would have paid too much if a person had agreed.</p>
+</section>
+<p class="small">These are recordings, so no AI runs when you open one. We know the right answer to each, because we wrote the bills.</p>
+{% for end, name, about in GROUPS if ends[end] %}
+<section class="group">
+  <div><h2>{{ name }}&nbsp;<span class="n">{{ ends[end] }}</span></h2><p class="small">{{ about }}</p></div>
+  <ul class="ledger">
+  {% for run in runs if run.end == end %}
+    <li><a href="/replay/{{ run.id }}">
+      <span class="who">{{ run.title }}</span>
+      <span class="ref">{{ run.number }}</span>
+      <span class="files">{% if run.refused %}Stopped by code{% elif run.claims %}A person must confirm{% endif %}</span>
+      <span class="sum">{{ run.total|cash(run.currency) }}</span>
+    </a></li>
+  {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% endblock %}
