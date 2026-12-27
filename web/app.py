@@ -1,8 +1,10 @@
 """The website. Run with: uv run uvicorn web.app:app --port 8600"""
 
+import base64
 import csv
 import hashlib
 import io
+import json
 import re
 import secrets
 import sqlite3
@@ -18,6 +20,7 @@ from urllib.parse import urlsplit
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
 from starlette.convertors import IntegerConvertor, register_url_convertor
+from starlette.datastructures import FormData
 from starlette.exceptions import HTTPException
 from starlette.middleware import Middleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -27,7 +30,19 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 from starlette.templating import Jinja2Templates
 
-from desk import advice, agent, country, db, demo, guard, load, model, people, rules
+from desk import (
+    advice,
+    agent,
+    country,
+    db,
+    demo,
+    guard,
+    load,
+    model,
+    pdf,
+    people,
+    rules,
+)
 from desk.decide import decide, first_approval, large
 from evals import cases
 
@@ -361,19 +376,27 @@ ASKING = {}  # invoice being asked about -> whose turn it is
 CROWDED = "Too many people are asking at once. Try again in a minute."
 
 
+def at_gate(mine, work):
+    """Do the work if a model is free, else raise Unavailable."""
+    gate = CALLS if mine else READING
+    if not gate.acquire(blocking=False):
+        raise model.Unavailable(CROWDED if mine else "The investigator is reading another invoice. "
+                                "Try again in a minute.")
+    try:
+        return work()
+    finally:
+        gate.release()
+
+
 def take_turn(invoice_id, mine=None):
     """`investigate`, once at a time for each invoice. Local questions also share one graphics card."""
     turn = object()
     if ASKING.setdefault(invoice_id, turn) is not turn:  # one step, so two threads cannot both pass
         return "Someone is already asking about this invoice. Open it again in a minute."
     try:
-        gate = CALLS if mine else READING
-        if not gate.acquire(blocking=False):
-            return CROWDED if mine else "The investigator is reading another invoice. Try again in a minute."
-        try:
-            return investigate(invoice_id, mine)
-        finally:
-            gate.release()
+        return at_gate(mine, partial(investigate, invoice_id, mine))
+    except model.Unavailable as problem:
+        return str(problem)
     finally:
         ASKING.pop(invoice_id, None)
 
@@ -428,12 +451,7 @@ async def ask(request):
 
 
 def try_key(provider, key):
-    if not CALLS.acquire(blocking=False):
-        raise model.Unavailable(CROWDED)
-    try:
-        model.try_key(provider, key, agent.ANSWER)
-    finally:
-        CALLS.release()
+    at_gate(True, partial(model.try_key, provider, key, agent.ANSWER))
 
 
 async def choose_model(request):
@@ -489,7 +507,12 @@ def save_own(conn, form, who):
     if conn.execute("SELECT 1 FROM purchase_orders WHERE number_key = ?",
                     (db.normal(order),)).fetchone():
         raise ValueError(f"Order {order} is already here. Use another order number.")
-    vendor = load.vendor(conn, supplier) or db.insert(conn, "vendors", name=supplier)
+    vendor, on_file = load.vendor(conn, supplier), str(form.get("bank_on_file", "")).strip()
+    if vendor is None:
+        vendor = db.insert(conn, "vendors", name=supplier, bank_account=on_file or None)
+    elif on_file and on_file != conn.execute("SELECT bank_account FROM vendors WHERE id = ?",
+                                             (vendor,)).fetchone()[0]:
+        raise ValueError(f"We already know {supplier}, so its bank account on file cannot be changed here.")
     day = need("date", "the invoice date")
     db.insert(conn, "purchase_orders", number=order, vendor_id=vendor,
               shipping=load.number(form.get("order_shipping") or "0", "Shipping agreed", place))
@@ -512,7 +535,8 @@ def save_own(conn, form, who):
         tax=load.number(form.get("tax") or "0", "Tax", place),
         shipping=load.number(form.get("shipping") or "0", "Shipping billed", place),
         total=load.number(need("total", "the total on the invoice"), "Total", place),
-        uploaded_by=who)
+        uploaded_by=who,
+        bank_account=str(form.get("bank", "")).strip() or None)
     for row in rows:
         db.insert(conn, "invoice_lines", invoice_id=invoice_id, **row)
     for channel, written, body in files:
@@ -525,10 +549,58 @@ def save_own(conn, form, who):
     return invoice_id
 
 
+def own_page(request, place, typed=None, error=None, doubts=()):
+    return templates.TemplateResponse(request, "own.html", {
+        "typed": typed, "place": place, "error": error, "doubts": doubts, "online": online(request)},
+        status_code=400 if error else 200)
+
+
 async def own(request):
     if request.method == "GET":
-        return templates.TemplateResponse(request, "own.html", {"typed": None, "place": await run_in_threadpool(here)})
-    return await run_in_threadpool(add_own, request, await request.form())
+        return own_page(request, await run_in_threadpool(here))
+    form = await request.form()
+    return await run_in_threadpool(fill_own if form.get("read") else add_own, request, form)
+
+
+async def read_pdf(request):
+    """The text of a PDF, for a box on the page. Nothing is saved."""
+    try:
+        data = base64.urlsafe_b64decode(str((await request.form()).get("pdf", "")))
+        return PlainTextResponse(await run_in_threadpool(pdf.text, data))
+    except ValueError as problem:
+        return PlainTextResponse(str(problem), 400)
+
+
+def fill_own(request, form):
+    """The same form, with its empty invoice fields copied from the text by a model. Saves nothing."""
+    place, mine, found = here(), own_key(request), str(form.get("pdf_text", "")).strip()
+    chat = partial(model.hosted, *mine) if mine else model.chat
+    try:
+        if form.get("books") != place.code:
+            raise ValueError(MOVED)
+        if form.get("to", "") != (mine[0] if mine else ""):  # it said where the text would go
+            raise ValueError("The AI model changed since you opened this. Look at which one is used, then try again.")
+        if not found:
+            raise ValueError("Choose a PDF, or paste the text of the invoice first.")
+        if model.size(found + pdf.ASK) > (model.CONTEXT - model.HOSTED_REPLY) * model.CHARS:
+            raise ValueError("This invoice is too long to read at once, so type it in.")
+        if not mine and not model.ready():
+            raise ValueError("Filling in needs Ollama running on this computer. You can also type it in.")
+        values, lines, doubts = at_gate(mine, partial(pdf.fields, found, chat, place))
+    except model.Unavailable as problem:
+        return own_page(request, place, form, str(problem))
+    except (OSError, LookupError, TypeError, AttributeError, json.JSONDecodeError):
+        return own_page(request, place, form, "The AI could not read this invoice, so type it in.")
+    except ValueError as problem:
+        return own_page(request, place, form, str(problem))
+    # What the person typed stays. What we ordered and what arrived is never taken from a supplier.
+    filled = [(name, value) for name, value in form.multi_items() if name not in values]
+    filled += [(name, form.get(name) or value) for name, value in values.items()]
+    if not any(form.getlist("item")):
+        ours = ("item", "ordered", "order_price", "arrived", "billed", "price")
+        filled = [(name, value) for name, value in filled if name not in ours]
+        filled += [(name, line.get(name, "")) for line in lines for name in ours]
+    return own_page(request, place, FormData(filled), doubts=doubts or ["Nothing unclear"])
 
 
 def add_own(request, form):
@@ -538,8 +610,7 @@ def add_own(request, form):
             conn.execute("BEGIN IMMEDIATE")
             invoice_id = save_own(conn, form, request.state.who)
     except ValueError as problem:
-        return templates.TemplateResponse(request, "own.html", {
-            "typed": form, "place": country.of(conn), "error": str(problem)}, status_code=400)
+        return own_page(request, country.of(conn), form, str(problem))
     finally:
         conn.close()
     return RedirectResponse(f"/invoice/{invoice_id}", 303)
@@ -728,6 +799,7 @@ def busy(request, error):
 
 
 POLICY = (b"default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; "
+          b"connect-src 'self'; "
           b"form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
 HEADERS = ((b"content-security-policy", POLICY), (b"x-content-type-options", b"nosniff"),
            (b"referrer-policy", b"same-origin"))
@@ -795,6 +867,7 @@ app = Starlette(
             Route("/history.csv", history),
             Route("/people", team, methods=["GET", "POST"]),
             Route("/model", choose_model, methods=["GET", "POST"]),
+            Route("/read-pdf", read_pdf, methods=["POST"]),
             Route("/check", own, methods=["GET", "POST"]),
             Mount("/static", StaticFiles(directory=HERE / "static"))],
     # Local only for now: a page elsewhere cannot reach it under another name.

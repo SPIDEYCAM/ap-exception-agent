@@ -166,6 +166,7 @@ table + button + .fields { margin-top: 24px; }
 .file { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-bottom: 20px; }
 .wide { grid-column: 1 / -1; }
 #pick, #pick + label { margin-top: 20px; }
+.own fieldset > div > button, .doubts { margin: 12px 0; }
 .sign { max-width: 420px; }
 .sign label { margin-bottom: 16px; }
 .send { display: grid; grid-template-columns: 280px auto 1fr; gap: 16px; align-items: end; }
