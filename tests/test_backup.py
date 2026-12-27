@@ -125,10 +125,25 @@ os._exit(9)""", str(live)], cwd=Path(__file__).parent.parent, timeout=60, check=
     assert [r["name"] for r in copy.execute("SELECT name FROM vendors")] == ["Acme"]
 
 
-@pytest.mark.parametrize("note", ["x;=1+1", "x\t@SUM(1)", "x\n +1", " -1"])
+@pytest.mark.parametrize("note", ["x;=1+1", "x\t@SUM(1)", "x\n +1", " -1", 'y;"=1+1;z'])
 def test_no_part_of_an_exported_note_can_start_a_formula(visit, note):  # noqa: F811
     visit("/")
     bill = waiting("LS-0562")
     visit(f"/invoice/{bill}", {"decision": "reject", "note": "a " + note, "seen": look(visit, bill)})
     text = visit("/history.csv")[2]
-    assert not re.search(r"[;\t\n]\s*[=+@-]", text)
+    assert not re.search(r"[;\t\n][\s\"]*[=+@-]", text)
+
+
+def test_a_busy_database_is_not_called_damaged_or_moved(tmp_path, monkeypatch):
+    live, folder = tmp_path / "web.db", tmp_path / "backups"
+    conn = db.connect(live)
+    saved = backup.save(live, folder)
+    monkeypatch.setattr(backup, "WAIT", 0.1)
+    conn.execute("BEGIN EXCLUSIVE")
+    db.insert(conn, "vendors", name="Acme")
+    for act in (lambda: backup.save(live, folder), lambda: backup.restore(saved, live, folder)):
+        with pytest.raises(ValueError, match="busy"):
+            act()
+    conn.commit()
+    assert conn.execute("SELECT count(*) FROM vendors").fetchone()[0] == 1
+    assert list(folder.iterdir()) == [saved]

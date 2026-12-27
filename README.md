@@ -72,4 +72,4 @@ No real company data is included. Sources and licences are in [docs/DATA.md](doc
 
 ## Known limits
 
-It is made to run on your own computer, not on the open internet. The first account can add people, so whoever holds it could invent a second approver. Give it to someone who does not approve bills. There is no PDF import yet. More limits are listed in the policy.
+It is made to run on your own computer, not on the open internet. The first account can add people, so whoever holds it could invent approvers. Give it to someone who does not approve bills. There is no PDF import yet. More limits are listed in the policy.

@@ -66,8 +66,8 @@ def _table(kind, text):
             raise ValueError(f"Row {at}: it has {len(row)} cells, and the first row has {len(names)}.")
         if any(cell.strip() for name, cell in zip(names, row, strict=True) if not name):
             raise ValueError(f"Row {at}: it has a value in a column with no name.")
-        # Files split by semicolons come from places where 1,500 and 1.500 can each mean two things.
-        if split == ";" and any(name in NUMBERS and ("," in cell or re.search(r"\.\d{3}\s*$", cell))
+        # Files split by semicolons or tabs can come from places where 1,500 and 1.500 can each mean two things.
+        if split != "," and any(name in NUMBERS and ("," in cell or re.search(r"\.\d{3}\s*$", cell))
                                 for name, cell in zip(names, row, strict=True)):
             raise ValueError(f"Row {at}: write numbers without a thousands sign, like 1500 or 1500.00.")
         found.append((at, {name: cell.strip() for name, cell in zip(names, row, strict=True)}))

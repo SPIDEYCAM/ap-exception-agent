@@ -533,7 +533,7 @@ def history(request):
         out.writerow([column[0] for column in rows.description])
         # Text that starts like a formula would run when opened, so it gets a quote mark first. Some
         # spreadsheets split on semicolons or tabs, so that counts as a start too.
-        out.writerows([v and re.sub(r"(^|[;\t\r\n])(\s*[=+@-])", r"\1'\2", str(v)) for v in row]
+        out.writerows([v and re.sub(r"(^\s*|[;\t\r\n][\s\"]*)([=+@-])", r"\1'\2", str(v)) for v in row]
                       for row in rows)
     finally:
         conn.close()

@@ -11,18 +11,26 @@ from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 
+WAIT = 5  # seconds for the website to finish a save
 LIVE, FOLDER = Path("data/web.db"), Path("data/backups")
+
+
+class Busy(ValueError):
+    """Healthy, but someone is writing to it."""
 
 
 def _open(path):
     """An existing, undamaged database of ours. Opening it to write lets SQLite undo a killed write."""
     if not Path(path).is_file():
         raise ValueError(f"No database at {path}")
-    conn = sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=rw", uri=True)
+    conn = sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=rw", uri=True, timeout=WAIT)
     try:
         sound = conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master")}
-    except sqlite3.DatabaseError:
+    except sqlite3.DatabaseError as error:
+        if "locked" in str(error):
+            conn.close()
+            raise Busy("The database is busy. Try again in a moment.") from None
         sound, tables = False, set()
     if not sound or not {"invoices", "decisions", "agent_steps"} <= tables:
         conn.close()
@@ -46,7 +54,7 @@ def _set_aside(live, folder):
     folder.mkdir(parents=True, exist_ok=True)
     aside = folder / f"damaged-{datetime.now():%Y%m%d-%H%M%S-%f}.db"
     try:
-        for end in ("-journal", ""):  # a left-over journal would be applied to the restored data
+        for end in ("", "-journal"):  # a left-over journal would be applied to the restored data
             if Path(f"{live}{end}").exists():
                 shutil.move(f"{live}{end}", f"{aside}{end}")
     except PermissionError:
@@ -61,6 +69,8 @@ def restore(path, live=LIVE, folder=FOLDER):
         if live.exists():
             try:
                 before = save(live, folder)
+            except Busy:
+                raise
             except (ValueError, sqlite3.DatabaseError):
                 before = _set_aside(live, folder)
         with closing(sqlite3.connect(live)) as target:

@@ -153,8 +153,9 @@ def test_a_new_supplier_must_be_meant(conn):
         load.load(conn, "orders", ORDERS.replace("PO-7", "PO-8").replace("& Wick", "Wick"), "ann", new=True)
 
 
+@pytest.mark.parametrize("split", [";", "\t"])
 @pytest.mark.parametrize("amount", ["1,500", "1.500"])
-def test_an_unclear_number_in_a_semicolon_file_is_refused(conn, amount):
+def test_an_unclear_number_is_refused_unless_commas_split_the_file(conn, amount, split):
     bring(conn)
     with pytest.raises(ValueError, match="Row 2.*thousand"):
-        load.load(conn, "receipts", f"order;item;quantity;date\nPO-7;Candle;{amount};2026-11-25\n", "ann")
+        load.load(conn, "receipts", f"order;item;quantity;date\nPO-7;Candle;{amount};2026-11-25\n".replace(";", split), "ann")
