@@ -21,12 +21,12 @@ def _facts(conn, invoice_id):
     return hashlib.sha256(repr(shown).encode()).hexdigest()
 
 
-def save(conn, invoice_id, answer):
-    """Keep what a person may see. The caller commits."""
+def save(conn, invoice_id, answer, by=None):
+    """Keep what a person may see. `by` names an outside provider. The caller commits."""
     kept = {key: answer[key] for key in (
         "action", "amount", "missing", "reason", "order", "quotes", "claims")}
     kept |= {"facts": _facts(conn, invoice_id), "refused": answer.get("refused", False),
-             "by_records": answer.get("by_records", False)}
+             "by_records": answer.get("by_records", False), "by": by}
     number = conn.execute("SELECT count(*) FROM agent_steps WHERE invoice_id = ? AND run_id = ?",
                           (invoice_id, RUN)).fetchone()[0]
     db.insert(conn, "agent_steps", invoice_id=invoice_id, run_id=RUN, step=number,

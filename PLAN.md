@@ -50,7 +50,8 @@ Each task has a proof: a command and what it must show. The criteria for "finish
 - The key stays in that browser session's memory. It is never saved, logged, shown in an error or put in a web address. A "forget key" button clears it.
 - Show estimated tokens before a run, cap each run, and say that the user pays their provider.
 - Warn that invoice text goes to that provider. Local mode sends nothing out.
-- Proof: a test searches the database, logs and errors for a fake key and finds nothing.
+- Built: Groq, Google Gemini and OpenAI. All three refuse a fake key as expected. Still to do: one run with a real key.
+- Proof: a test searches the database, logs and errors for a fake key and finds nothing (`uv run pytest -q tests/test_keys.py`).
 
 ## Step 5. Finish the app (Phase 5)
 - The website in `web/` is the app from now on. The Streamlit screen goes once the website does everything it does. Built so far: the list, the case page with its files, decisions, and typing in your own invoice.

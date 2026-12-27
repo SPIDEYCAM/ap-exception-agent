@@ -2,9 +2,12 @@
 
 import hashlib
 import re
+import secrets
 import threading
+import time
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
+from functools import partial
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -72,6 +75,28 @@ def day(value):
     return f"{value.day} {value:%b %Y}"
 
 
+COOKIE, IDLE = "desk_session", 2 * 60 * 60
+KEYS = {}  # session cookie -> [provider, key, last used]. In memory only, never in the database
+
+
+def own_key(request):
+    """This browser's (provider, key), or None. Forgets every key left unused for two hours."""
+    now = time.monotonic()
+    for token in [t for t, (_, _, used) in KEYS.items() if now - used > IDLE]:
+        del KEYS[token]
+    found = KEYS.get(request.cookies.get(COOKIE))
+    if found is None:
+        return None
+    found[2] = now
+    return found[0], found[1]
+
+
+def online(request):
+    """The provider this browser uses, without its key, or None for the model on this computer."""
+    mine = own_key(request)
+    return mine and {"id": mine[0]} | model.PROVIDERS[mine[0]]
+
+
 templates = Jinja2Templates(HERE / "templates")
 templates.env.filters |= {"cash": cash, "count": count, "day": day}
 templates.env.globals |= {"CHANNELS": CHANNELS}
@@ -119,7 +144,7 @@ def advice_view(advised, invoice, documents):
                        "pasted": text not in guard.own_words(bodies[n])})
     return {"headline": headline(advised, invoice), "reason": advised["reason"], "proofs": proofs,
             "failed": advised["refused"], "claims": len(claims),
-            "by_records": advised["by_records"],
+            "by_records": advised["by_records"], "by": advised.get("by"),
             "pays": advised["amount"]}
 
 
@@ -244,6 +269,7 @@ def show_case(request, form=None, error=None):
             except ValueError as problem:
                 error = str(problem)
         return templates.TemplateResponse(request, "case.html", page | {
+            "online": online(request), "limits": (model.CONTEXT - model.REPLY, model.HOSTED_REPLY),
             "error": error, "typed": form or {},
             "confirmed": form.getlist("confirmed") if form else []},
             status_code=400 if error else 200)
@@ -254,8 +280,11 @@ def show_case(request, form=None, error=None):
 READING = threading.Lock()  # one question at a time: there is one graphics card
 
 
-def investigate(invoice_id):
-    """Ask the model and save what it recommends. Returns why it could not, or None."""
+def investigate(invoice_id, mine=None):
+    """Ask the model and save what it recommends. Returns why it could not, or None.
+
+    `mine` is (provider, key) to ask that provider instead of the model on this computer.
+    """
     if not READING.acquire(blocking=False):
         return "The investigator is reading another invoice. Try again in a minute."
     try:
@@ -266,12 +295,17 @@ def investigate(invoice_id):
                 raise HTTPException(404)
             if row["final"] or rules.check(conn, invoice_id).outcome != "investigate":
                 return None
-            if not model.ready():
+            if not mine and not model.ready():
                 return ("The investigator needs Ollama running on this computer. Start Ollama, "
                         "then ask again.")
-            answer = agent.recommend(conn, invoice_id, agent.one_call)
+            arm = partial(agent.one_call, chat=partial(model.hosted, *mine)) if mine else agent.one_call
+            try:
+                answer = agent.recommend(conn, invoice_id, arm)
+            except model.Unavailable as problem:
+                return str(problem)
             with conn:
-                advice.save(conn, invoice_id, answer)
+                advice.save(conn, invoice_id, answer,
+                            model.PROVIDERS[mine[0]]["name"] if mine else None)
         finally:
             conn.close()
     finally:
@@ -279,10 +313,43 @@ def investigate(invoice_id):
 
 
 async def ask(request):
-    error = await run_in_threadpool(investigate, request.path_params["invoice_id"])
+    mine = own_key(request)
+    if (await request.form()).get("to", "") != (mine[0] if mine else ""):
+        # The page said where the files would go, so they may not go anywhere else.
+        error = "The AI model changed since you opened this. Look at which one is used, then ask again."
+    else:
+        error = await run_in_threadpool(investigate, request.path_params["invoice_id"], mine)
     if error:
         return show_case(request, error=error)
     return RedirectResponse(f"/invoice/{request.path_params['invoice_id']}#advice", 303)
+
+
+async def choose_model(request):
+    """Pick a provider and give a key, which is tried once and kept in memory, or forget it."""
+    if request.method == "GET":
+        return templates.TemplateResponse(request, "model.html", {
+            "online": online(request), "providers": model.PROVIDERS, "chosen": None})
+    form = await request.form()
+    back = RedirectResponse("/model", 303)
+    if form.get("forget"):
+        KEYS.pop(request.cookies.get(COOKIE), None)
+        back.delete_cookie(COOKIE, httponly=True, samesite="strict")
+        return back
+    provider, key = form.get("provider"), str(form.get("key", "")).strip()
+    try:
+        if provider not in model.PROVIDERS:
+            raise model.Unavailable("Choose a provider from the list.")
+        await run_in_threadpool(model.try_key, provider, key)
+    except model.Unavailable as problem:
+        return templates.TemplateResponse(request, "model.html", {
+            "online": online(request), "providers": model.PROVIDERS, "chosen": provider,
+            "error": f"{problem} This key was not kept."}, status_code=400)
+    KEYS.pop(request.cookies.get(COOKIE), None)
+    token = secrets.token_urlsafe(32)
+    KEYS[token] = [provider, key, time.monotonic()]
+    # shortcut: no Secure flag, because the site is http on this computer. Add it before hosting.
+    back.set_cookie(COOKIE, token, httponly=True, samesite="strict")
+    return back
 
 
 def save_own(conn, form):
@@ -423,6 +490,7 @@ register_url_convertor("invoice", InvoiceId())
 app = Starlette(
     routes=[Route("/", queue), Route("/invoice/{invoice_id:invoice}", case, methods=["GET", "POST"]),
             Route("/invoice/{invoice_id:invoice}/ask", ask, methods=["POST"]),
+            Route("/model", choose_model, methods=["GET", "POST"]),
             Route("/check", own, methods=["GET", "POST"]),
             Mount("/static", StaticFiles(directory=HERE / "static"))],
     # Local only for now: a page elsewhere cannot reach it under another name.

@@ -15,7 +15,7 @@ from desk import db, guard, model, rules
 from desk.evidence import facts, files, fixed_query, passages, search
 
 STEPS, SECONDS = 10, 120
-CHARS = 2.8  # characters per token. The densest case file measured 3.02
+CHARS = model.CHARS
 CHANNELS = {"contract": "SIGNED CONTRACT", "internal_email": "OUR OWN STAFF",
             "warehouse_note": "OUR WAREHOUSE", "supplier_email": "THE SUPPLIER"}
 
@@ -252,6 +252,8 @@ def recommend(conn, invoice_id, arm):
             "amount": guard.amount(conn, invoice_id, settled, [])}
     try:
         return arm(conn, invoice_id)
+    except model.Unavailable:  # nothing was answered, so the person can ask again
+        raise
     except Exception as error:  # noqa: BLE001, whatever went wrong, a person takes over
         return to_person(f"Stopped: {type(error).__name__}: {error}")
 
