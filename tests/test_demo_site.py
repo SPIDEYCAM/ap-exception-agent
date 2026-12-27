@@ -122,6 +122,13 @@ def test_no_model_and_no_network_is_ever_used(go, monkeypatch):
     assert go(bill(front, "Penhale Dry Goods") + "/ask", {"books": "NZ"}, cookie=cookie)[0] == 303
 
 
+def test_a_long_reason_in_hindi_is_saved(go):
+    _, _, front, cookie = go("/")
+    path = bill(front, "Penhale Dry Goods")
+    form = {"seen": seen(go(path, cookie=cookie)[2]), "decision": "reject", "note": "क" * 1000}
+    assert go(path, form, cookie=cookie)[0] == 303
+
+
 def test_limits(go, monkeypatch):
     _, _, front, cookie = go("/")
     path = bill(front, "Penhale Dry Goods")

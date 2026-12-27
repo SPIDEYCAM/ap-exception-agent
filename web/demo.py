@@ -35,7 +35,7 @@ IDLE = 2 * 60 * 60
 MOST = 150  # visitors at once, each about 0.5 MB on disk
 A_MINUTE = 30  # new visitors, so that nobody can push everyone else out quickly
 POSTS = 100  # by one visitor
-LARGEST = 8_000  # bytes in one form
+LARGEST = 20_000  # bytes in one form: 1,000 Hindi letters take 9,000
 
 
 @dataclass
