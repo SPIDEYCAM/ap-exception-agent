@@ -9,7 +9,7 @@ Investigates supplier invoices that fail their checks, so a person can decide wi
 - 17 matching checks in plain Python: duplicates, price, quantity, partial deliveries, shipping, tax, changed bank details and double billing. The rules are in [docs/POLICY.md](docs/POLICY.md).
 - An append-only history of decisions, enforced by the database.
 - A website that shows each problem beside its files, and checks again before saving a decision. You sign in, so decisions carry your name, and $5,000 or more needs two different people.
-- Books for the United States, the euro countries, India and New Zealand, each with its own currency, number style, tax name and limits. Currencies never mix. The scores below are for the American examples only.
+- Books for India and New Zealand, each with its own currency, number style, tax name and limits. Currencies never mix. The United States and the euro countries work too, but are paused.
 - Your own invoices, typed in or imported from CSV files. Every decision can be downloaded as CSV.
 - 30 attacks through files and records, run against a stand-in model that says whatever the attacker wants: 0 unsafe approvals. Code stopped 28, and 2 are left for a person to refuse.
 - An investigator that runs on your own computer. It searches the supplier's files, recommends an action and quotes its evidence. Code checks each quote and works out each amount. A payment it recommends because of a file can be approved only after a person confirms that file. Someone can still approve without asking it, by giving a written reason.

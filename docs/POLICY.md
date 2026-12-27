@@ -5,7 +5,7 @@ Every rule in code and every case label cites one of these numbers. Amounts belo
 
 ## Countries
 
-One set of books is for one country and one currency.
+One set of books is for one country and one currency. India and New Zealand are the focus now. The United States and Europe are paused: people who already use them can go on, and new people are not offered them.
 
 | | United States | Europe (euro) | India | New Zealand |
 |---|---|---|---|---|
@@ -16,6 +16,10 @@ One set of books is for one country and one currency.
 | Rounding allowed on a total (P4) | 0.01 | 0.01 | 0.50 | 0.01 |
 
 A bill in another currency always goes to a person (P5) and always needs two (P17).
+
+**Which written price counts as proof.** Outside the United States, only one with the country's own mark beside it: NZ$12, $12 or 12 NZD in New Zealand, ₹12, Rs. 12 or 12 INR in India. A bare 12.00 goes to a person. A plain $ or Rs. counts only if nothing in that file prices in another currency, since other countries use those too. The sentence a person ticks shows the price as the file writes it. American books also accept a bare 12.00.
+
+Known gap: a file that hints at another currency in words we do not know, such as "our usual overseas rates", and then writes a plain $12. The person who ticks the sentence is the check.
 
 The tax limits sit just above each highest rate: 27% in Hungary (europa.eu), 40% in India, 15% in New Zealand (ird.govt.nz), checked 2026-12-27. They catch mistakes. They do not check that a rate is right for the goods. The other values are placeholders until Vedant approves them.
 
