@@ -32,7 +32,7 @@ def decide(conn, invoice_id, decision, who, note, seen, advised=None, ticks=(),
 
     `still` is called once nothing else can write, and says whether the whole page is unchanged.
     """
-    who, note, basis = who.strip(), note.strip(), None
+    who, note, basis, order = who.strip(), note.strip(), None, None
     if not who:
         raise ValueError("Enter your name first.")
     with conn:
@@ -51,6 +51,8 @@ def decide(conn, invoice_id, decision, who, note, seen, advised=None, ticks=(),
                     raise ValueError("Read each file the advice rests on, then tick that it says so. "
                                      "If it does not, reject the invoice or pass it on.")
                 amount = advised["amount"]
+                if {"P6", "P7"} & {f.rule for f in now.findings}:
+                    order = advised["order"]  # proven by code, confirmed by the ticks: later bills count it
                 note = " ".join([note, *(f"[Confirmed: {c['says']}, file {c['file']}]"
                                          for c in advised["claims"])]).strip()
         if (decision != "approve" or now.outcome != "matched") and not note:
@@ -65,4 +67,5 @@ def decide(conn, invoice_id, decision, who, note, seen, advised=None, ticks=(),
             elif db.tidy(first["decided_by"]) == db.tidy(who):
                 raise ValueError("You approved this already. A bill this large needs a second person (P17).")
         db.insert(conn, "decisions", invoice_id=invoice_id, decision=decision, decided_by=who,
-                  note=note, amount=amount, basis=basis)
+                  note=note, amount=amount, basis=basis,
+                  order_number=order if decision == "approve" else None)

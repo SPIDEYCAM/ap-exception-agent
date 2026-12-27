@@ -185,12 +185,13 @@ def _others(conn, invoice):
     The only place that decides this. `final` is approve, reject or None while waiting.
     A supplier can have tens of thousands of documents, so the last condition keeps only those
     that share a number or order, or that do not fit an order exactly (candidates for P19).
+    `real_order` is the order on the document, or the one a person confirmed when approving it.
     """
     return conn.execute("""
-        SELECT b.*, d.decision AS final FROM invoices b
+        SELECT b.*, d.decision AS final, coalesce(d.order_number, b.po_number) AS real_order FROM invoices b
         LEFT JOIN decisions d ON d.invoice_id = b.id AND d.decision <> 'escalate'
         WHERE b.id <> ? AND (b.id < ? OR d.decision = 'approve')
-        AND (b.po_key = ? OR b.vendor_id = ? AND (b.number_key = ?
+        AND (b.po_key = ? OR b.vendor_id = ? AND (b.number_key = ? OR d.order_number IS NOT NULL
             OR NOT EXISTS (SELECT 1 FROM purchase_orders o
                 WHERE o.number = b.po_number AND o.vendor_id = b.vendor_id)
             OR EXISTS (SELECT 1 FROM invoice_lines l WHERE l.invoice_id = b.id
@@ -216,7 +217,7 @@ def _duplicates(invoice, others, fail):
                  f"same total and nearly the same number as invoice id {other['id']}")
             continue
         same_order = (invoice["po_number"] is not None
-                      and normal(other["po_number"]) == normal(invoice["po_number"]))
+                      and normal(other["real_order"]) == normal(invoice["po_number"]))
         days = date.fromisoformat(invoice["date"]) - date.fromisoformat(other["date"])
         if same_number or (same_order and same_total and abs(days.days) <= 30):
             fail("P3", None, other["id"], f"near duplicate of invoice id {other['id']}")
@@ -272,7 +273,7 @@ def _order(conn, invoice, lines, order, others, place, fail, counts):
     for other in others:
         if other["final"] == "reject":
             continue
-        theirs = find_order(conn, other["po_number"])
+        theirs = find_order(conn, other["real_order"])
         ours = other["vendor_id"] == invoice["vendor_id"]
         valid = theirs is not None and theirs["vendor_id"] == other["vendor_id"]
         rows = _lines(conn, other["id"])

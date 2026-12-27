@@ -2,7 +2,7 @@ import sqlite3
 
 import pytest
 
-from desk import db, demo, rules
+from desk import advice, db, demo, rules
 from desk.decide import decide
 
 
@@ -116,3 +116,48 @@ def test_a_result_for_one_invoice_cannot_approve_another(conn):
     assert rules.check(conn, 6).outcome == "matched"
     with pytest.raises(ValueError, match="changed"):
         act(conn, 6, "approve", seen=seen)
+
+
+def settle(shop, bill, order="PO-1", amount="100.00", who="bo", confirm=True):
+    """Approve a bill on a saved recommendation that names its real order."""
+    advice.save(shop.conn, bill, {"action": "approve", "amount": amount, "missing": None, "reason": "r", "order": order,
+                                  "quotes": [], "claims": [{"file": 1, "quote": "q", "says": "s"}]})
+    shop.conn.commit()
+    advised = advice.latest(shop.conn, bill)
+    decide(shop.conn, bill, "approve", who, "ok", shop.check(bill), advised, advised["ticks"] if confirm else ())
+
+
+def test_a_bill_settled_on_its_real_order_counts_there(shop):
+    first = shop.invoice(po_number=None)
+    assert shop.fired(shop.invoice(number="B-1", date="2026-03-01")) == {"P19"}
+    settle(shop, first)
+    assert shop.conn.execute("SELECT order_number FROM decisions").fetchone()[0] == "PO-1"
+    assert shop.fired(first) == {"P6"}  # the record itself is not changed
+    assert shop.check(shop.invoice(number="C-1", date="2026-05-01")).outcome == "matched"  # room for 80 more
+    assert shop.fired(shop.invoice(number="D-1", date="2026-07-01", lines=[("widget", "85", "10.00")])) == {"P11", "P12"}
+
+
+def test_the_same_goods_again_are_caught_after_the_first_bill_is_settled(shop):
+    first = shop.invoice(po_number="WRONG", lines=[("widget", "100", "10.00")], shipping="20")
+    settle(shop, first, amount="1020.00")
+    again = shop.invoice(number="Z-9", date="2026-01-20", lines=[("widget", "100", "10.00")], shipping="20")
+    assert shop.fired(again) == {"P3", "P11", "P12", "P13"}
+
+
+def test_an_order_is_saved_only_when_it_was_missing_and_confirmed(shop):
+    plain = shop.invoice()
+    settle(shop, plain, order="PO-9")
+    missing = shop.invoice(number="M-1", po_number=None)
+    with pytest.raises(ValueError, match="tick"):
+        settle(shop, missing, confirm=False)
+    decide(shop.conn, missing, "approve", "bo", "I know this one", shop.check(missing), advice.latest(shop.conn, missing),
+           advice.latest(shop.conn, missing)["ticks"])
+    assert [row[0] for row in shop.conn.execute("SELECT order_number FROM decisions ORDER BY id")] == [None, "PO-1"]
+
+
+def test_another_suppliers_settled_bill_still_counts_against_the_order(shop):
+    rival = shop.add("vendors", name="Rival", bank_account="ACC-2")
+    shop.order("PO-2", rival)
+    bill = shop.invoice(po_number=None)
+    settle(shop, bill)
+    assert shop.check(shop.invoice(vendor_id=rival, po_number="PO-2")).outcome == "matched"

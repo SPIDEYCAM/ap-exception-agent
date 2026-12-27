@@ -53,7 +53,8 @@ CREATE TABLE IF NOT EXISTS decisions (
     at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     note TEXT,
     amount TEXT,  -- what an approval agreed to pay
-    basis TEXT);  -- only on a first of two approvals, saved as 'escalate': what it was based on
+    basis TEXT,  -- only on a first of two approvals, saved as 'escalate': what it was based on
+    order_number TEXT);  -- the real order a person confirmed, when the bill had none or a wrong one
 CREATE TABLE IF NOT EXISTS agent_steps (
     invoice_id INTEGER NOT NULL REFERENCES invoices,
     run_id TEXT NOT NULL, step INTEGER NOT NULL,
@@ -129,7 +130,7 @@ def connect(path):
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA)
     have = {row["name"] for row in conn.execute("PRAGMA table_info(decisions)")}
-    for column in {"amount", "basis"} - have:  # databases from before them
+    for column in {"amount", "basis", "order_number"} - have:  # databases from before them
         try:
             conn.execute(f"ALTER TABLE decisions ADD COLUMN {column} TEXT")
         except sqlite3.OperationalError as error:

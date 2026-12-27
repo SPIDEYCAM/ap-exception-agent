@@ -112,7 +112,7 @@ P16, P17 and P21 are enforced in `desk/decide.py`.
 - Orders and deliveries can be imported by anyone signed in, and nothing records who did.
 - After a credit for a billing mistake, a correct new bill can trip P11, because returned goods and billing mistakes look the same to the code. The agent or a person clears it.
 - Tax is checked by arithmetic and the P18 limit, not against the real rate.
-- P19 keeps firing after the earlier invoice is approved, because nothing records which order line it was really for. The app (Phase 5) should record that on approval.
+- P19 keeps firing after an earlier invoice without a valid order is approved, unless it was approved on a recommendation that names the real order. That order is saved with the decision, and the bill then counts on it like any other.
 - An item billed earlier under a completely different code is not linked to this one. P8 sends that earlier invoice to a person, who must notice.
 - An earlier invoice billed in the wrong unit still counts as plain numbers. P9 has already escalated it.
 - Paying a reduced amount still counts the full billed quantity, so a later invoice for the rest is flagged rather than missed.
