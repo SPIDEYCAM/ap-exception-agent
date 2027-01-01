@@ -13,8 +13,10 @@ Raw downloads go in `data/raw/`, which git ignores. Checked on 2026-12-27.
 | [Indian GST invoices on Hugging Face](https://huggingface.co/datasets/Divya52/indian-gst-invoices) | 2,000 invented Indian tax invoices with the right answers. Only the answers (3.9 MB), not the pictures. Put `synthetic/metadata.jsonl` at `data/raw/gst/synthetic.jsonl` | CC BY 4.0, by Divya52. Version fece40b | **In use** by `evals.bills`, downloaded 2026-12-27 |
 | [MIDD, 630 scanned invoices](https://doi.org/10.5281/zenodo.5113009) | Real suppliers of a building firm in Pune | CC BY 4.0 | **Not used**: real companies, and nothing says their details were removed |
 | [Inland Revenue, taxable supply information](https://www.ird.govt.nz/gst/taxable-supply-information-for-gst/how-taxable-supply-information-for-gst-works) and [Indian invoice rules](https://cbic-gst.gov.in/gst-invoice-rules.html) | What a bill must show in New Zealand and India. Read, not copied | Official pages | Used to write invented bills |
+| [ZUGFeRD/corpus on GitHub](https://github.com/ZUGFeRD/corpus) | German and French e-invoices as PDF, in euros, each with its answers as XML inside. The 97 files under 700 KB in the folders marked correct (21.5 MB), version 031269e. Put them in `data/raw/zugferd/`. 44 are different bills with lines | Apache 2.0 for the repository. It says some are real invoices, so never commit one or copy its details | **In use** by `evals.einvoice`, downloaded 2027-01-01 at Vedant's request |
 
 SAP demo data has a realistic structure, but it is not a real company's records. Say "SAP demo data", never "real data".
+
 None of these include the emails and contracts the agent has to search. We write those ourselves.
 
 ## Cleaning the SAP files

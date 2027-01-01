@@ -50,7 +50,7 @@ The investigator also needs [Ollama](https://ollama.com) with `qwen3.5:4b-q4_K_M
 
 Instead of Ollama you can use your own API key for Groq, Google Gemini or OpenAI, on the "AI model" page. The invoice, its order, deliveries and other bills, and text from that supplier's files then go to that provider, and you pay them. The key is kept in memory only, never saved, and forgotten when the program stops. A bigger model does not weaken the checks: code still works out amounts and checks quotes, and a person still decides. The scores below are for the local model only. No provider has been scored yet.
 
-`uv run python -m desk.backup` saves a copy of your data in `data/backups/`, and `--restore FILE` puts one back.
+`uv run python -m desk.backup` saves a copy of your data in `data/backups/`, and `--restore FILE` puts one back. Stop the site before you restore.
 
 ### The demo
 

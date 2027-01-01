@@ -149,8 +149,8 @@ def test_own_invoice_is_checked_and_its_text_stays_text(visit):
 
 
 @pytest.mark.parametrize("change, message", [
-    ({"supplier": " "}, "supplier"), ({"order": "PO-7810"}, "already here"),
-    ({"order": "po 7810"}, "already here"), ({"billed": ["ten", ""]}, "ten"),
+    ({"supplier": " "}, "supplier"), ({"order": "PO-7810"}, "another supplier"),
+    ({"order": "po 7810"}, "We have an order PO-7810"), ({"billed": ["ten", ""]}, "ten"),
     ({"billed": ["-1", ""]}, "-1"), ({"item": ["", ""]}, "item name"),
     ({"billed": ["", ""]}, "billed"), ({"price": ["", ""]}, "billed price"),
     ({"arrived": ["x", ""]}, "arrived"), ({"price": ["4,50", ""]}, "4,50"),
@@ -167,6 +167,88 @@ def test_a_bad_invoice_saves_nothing_and_keeps_what_was_typed(visit, change, mes
     assert not conn.execute("SELECT 1 FROM invoices WHERE number = 'TW-1'").fetchone()
     assert not conn.execute("SELECT 1 FROM vendors WHERE name LIKE 'Tallow%'").fetchone()
     conn.close()
+
+
+NOT_OURS = {"ordered": ["", ""], "order_price": ["", ""], "arrived": ["", ""], "order_shipping": ""}
+
+
+def test_a_second_bill_on_a_known_order_is_checked_against_it(visit):
+    right = {"arrived": ["10", ""], "price": ["4.00", ""], "total": "45.00"}
+    visit("/check", OWN | right | {"billed": ["4", ""], "shipping": "0", "tax": "0", "total": "16.00"})
+    more = OWN | NOT_OURS | {"number": "TW-2", "price": ["4.00", ""], "shipping": "0", "tax": "0"}
+    status, headers, _ = visit("/check", more | {"billed": ["6", ""], "total": "24.00"})
+    assert status == 303
+    text = visit(headers[b"location"].decode())[2]
+    assert "We have no order" not in text and "bills for more than" not in text and "Ordered" in text
+    status, headers, _ = visit("/check", more | {"number": "TW-3", "billed": ["11", ""], "total": "44.00"})
+    assert "It bills for more than" in visit(headers[b"location"].decode())[2]
+    for typed in ({"ordered": ["10", ""]}, {"arrived": ["2", ""]}, {"order_shipping": "5"}):
+        status, _, text = visit("/check", more | typed | {"number": "TW-4", "billed": ["1", ""], "total": "4.00"})
+        assert status == 400 and "leave ordered" in text and "import the delivery" in text and "Use another order number" not in text
+
+
+def test_the_same_bill_again_is_saved_flagged_and_linked(visit):
+    first = visit("/check", OWN | {"bank": "ACC-1", "bank_on_file": "ACC-1"})[1][b"location"].decode()
+    # A copy may carry a changed bank account, so it is never turned away.
+    status, headers, _ = visit("/check", OWN | NOT_OURS | {"bank": "ACC-9", "body": ["we changed our bank"]})
+    assert status == 303 and headers[b"location"].decode() != first
+    text = visit(headers[b"location"].decode())[2]
+    assert "This exact invoice is already here." in text and f'href="{first}"' in text
+    assert "bank" in re.search(r"<h1>(.*?)</h1>", text)[1] and "we changed our bank" in text
+    assert "Open the other copy" not in visit(first)[2]
+
+
+def test_a_bill_on_a_known_order_takes_the_unit_of_the_order(visit):
+    visit("/")
+    conn = db.connect(site.DATABASE)
+    line = conn.execute("""SELECT v.name, l.* FROM po_lines l JOIN purchase_orders p ON p.number = l.po_number
+        JOIN vendors v ON v.id = p.vendor_id WHERE l.unit <> 'each' AND l.po_number = 'PO-7810'""").fetchone()
+    conn.close()
+    headers = visit("/check", OWN | NOT_OURS | {
+        "supplier": line["name"], "number": "NEW-1", "order": line["po_number"], "item": [line["item"], ""], "billed": ["1", ""],
+        "price": [line["unit_price"], ""], "shipping": "0", "tax": "0", "total": line["unit_price"]})[1]
+    text = visit(headers[b"location"].decode())[2]
+    assert "different unit" not in text and "No matching order line" not in text
+    assert f"Ordered by the {line['unit']}" in text
+    assert "count in the same unit" in visit("/check")[2]
+
+
+def test_a_clean_typed_bill_says_to_compare_the_unit_and_never_that_everything_matches(visit):
+    # The form never asks for the unit, so no check can have compared it.
+    clean = OWN | {"arrived": ["10", ""], "billed": ["4", ""], "price": ["4.00", ""], "shipping": "0", "tax": "0",
+                   "total": "16.00", "bank": "ACC-1", "bank_on_file": "ACC-1"}
+    visit("/check", clean)
+    headers = visit("/check", clean | NOT_OURS | {"number": "TW-2", "billed": ["6", ""], "total": "24.00", "bank_on_file": ""})[1]
+    text = visit(headers[b"location"].decode())[2]
+    assert re.search(r"<h1>(.*?)</h1>", text)[1] == "No check found a difference that matters."
+    assert "We count these as single items. Check that the order and the bill do too." in text
+    assert "verything matches" not in text and "verything matches" not in visit("/")[2]
+
+
+def test_goods_can_have_arrived_before_the_date_of_the_bill(visit):
+    def arrived(number, **more):
+        status, _, page = visit("/check", OWN | {"number": number, "order": f"PO-{number}"} | more)
+        with closing(db.connect(site.DATABASE)) as conn:
+            return status, page, [row[0] for row in conn.execute("SELECT date FROM receipts WHERE po_number = ?", (f"PO-{number}",))]
+    assert arrived("D-1", arrived_on="2026-11-20")[2] == ["2026-11-20"]
+    assert arrived("D-2")[2] == ["2026-12-01"]  # unknown: the date of the bill, which trusts fewer notes
+    assert "but not how many" in arrived("D-4", arrived_on="2026-11-20", arrived=["", ""])[1]
+    status, page, saved = arrived("D-3", arrived_on="soon")
+    assert status == 400 and saved == [] and 'name="arrived_on"' in page
+
+
+def test_another_suppliers_order_is_named_as_such(visit):
+    visit("/")
+    text = visit("/check", OWN | {"order": "PO-7810"})[2]
+    assert "another supplier" in text and "Import" not in re.search(r'role="alert">(.*?)</p>', text)[1]
+    conn = db.connect(site.DATABASE)
+    line = conn.execute("SELECT item, unit FROM po_lines WHERE po_number = 'PO-7810' AND unit <> 'each'").fetchone()
+    status, headers, _ = visit("/check", OWN | NOT_OURS | {"order": "PO-7810", "item": [line["item"], ""]})
+    # Not even the unit of their order may reach this supplier's bill, which the model reads.
+    assert conn.execute("SELECT DISTINCT unit FROM invoice_lines WHERE invoice_id = ?",
+                        (headers[b"location"].decode().split("/")[-1],)).fetchone()[0] == "each"
+    conn.close()
+    assert status == 303 and "belongs to another supplier" in visit(headers[b"location"].decode())[2]
 
 
 def test_rows_of_uneven_length_are_refused(visit):

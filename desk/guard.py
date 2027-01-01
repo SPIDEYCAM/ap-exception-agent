@@ -263,8 +263,9 @@ def _price(place, invoice, line, price, files, ours, quotes, claim):
 
 
 def _count(conn, invoice, item, qty, quotes, claim):
-    arrived = conn.execute("SELECT max(date) FROM receipts WHERE po_number = ? AND item = ?",
-                           (invoice["po_number"], item)).fetchone()[0]
+    order = rules.find_order(conn, invoice["po_number"])  # as our records spell it: po-1 is PO-1
+    arrived = order and conn.execute("SELECT max(date) FROM receipts WHERE po_number = ? AND item = ?",
+                                     (order["number"], item)).fetchone()[0]
     number = re.escape(f"{qty.normalize():f}")
     exact = re.compile(rf"(?<![\w.,$/-]){number}(?![\w/-]|[.,]\d|\s+{MONTH}\b)", re.IGNORECASE)
     for row, text in quotes:

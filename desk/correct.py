@@ -48,8 +48,10 @@ def bank(conn, invoice, who, account, reason):
     conn.execute("UPDATE vendors SET bank_account = ? WHERE id = ?", (account, invoice["vendor_id"]))
 
 
-def order(conn, invoice, who, typed, shipping, reason, place):
-    """Set the order to `typed`, {item: [ordered, order price, arrived]}. Blank arrived is unknown. The caller commits."""
+def order(conn, invoice, who, typed, shipping, reason, place, arrived_on=""):
+    """Set the order to `typed`, {item: [ordered, order price, arrived]}. Blank arrived is unknown. The caller commits.
+
+    `arrived_on` is the date for what arrived in one delivery. A count from our warehouse must not be older than that."""
     _open(conn, invoice)
     if not invoice["po_number"]:
         raise ValueError("This bill names no order, so there is none to correct.")
@@ -61,7 +63,7 @@ def order(conn, invoice, who, typed, shipping, reason, place):
     number = found["number"] if found else invoice["po_number"]
     if conn.execute("SELECT 1 FROM invoices i JOIN decisions d ON d.invoice_id = i.id WHERE d.decision = 'approve' "
                     "AND (i.po_key = ? OR d.order_number = ?)", (invoice["po_key"], number)).fetchone():
-        raise ValueError("A bill on this order was decided already, so the order can no longer be corrected.")
+        raise ValueError("A bill on this order was approved already, so the order can no longer be corrected.")
     known, agreed = rows(conn, invoice)
     if typed.keys() != known.keys():
         raise ValueError("Fill in every item of the order, and no others.")
@@ -75,8 +77,21 @@ def order(conn, invoice, who, typed, shipping, reason, place):
            for item, (ordered, price, arrived) in typed.items()}
     shipping = str(load.number(shipping, "Shipping agreed", place))
     was, now = known | {"shipping agreed": agreed}, new | {"shipping agreed": shipping}
-    if found and _same(was, now):
+    if arrived_on:
+        try:
+            arrived_on = db.checked(date=arrived_on)["date"]
+        except ValueError:
+            raise ValueError("Fill in the date the goods arrived, or leave it blank.") from None
+        if not any(one[2] for one in new.values()):
+            raise ValueError("You gave the date the goods arrived, but not how many.")
+        if several := next((item for item in new if len(_receipts(conn, number, item)) > 1), None):
+            raise ValueError(f"{several} came in several deliveries, so leave the date blank.")
+    dates = ", ".join(row[0] for row in conn.execute(
+        "SELECT DISTINCT date FROM receipts WHERE po_number = ? ORDER BY date", (number,)))
+    if found and _same(was, now) and arrived_on in ("", dates):
         raise ValueError("Nothing was changed.")
+    if arrived_on:
+        was["arrived on"], now["arrived on"] = dates, arrived_on
     _log(conn, invoice, number, who, reason, was if found else {}, now)
     if found:
         conn.execute("UPDATE purchase_orders SET shipping = ? WHERE number = ?", (shipping, number))
@@ -87,17 +102,18 @@ def order(conn, invoice, who, typed, shipping, reason, place):
         if not conn.execute("UPDATE po_lines SET qty = ?, unit_price = ? WHERE po_number = ? AND item = ?",
                             (ordered, price, number, item)).rowcount:
             db.insert(conn, "po_lines", po_number=number, item=item, unit=units[item], qty=ordered, unit_price=price)
-        if _same(arrived, known[item][2]):
+        before, same = _receipts(conn, number, item), _same(arrived, known[item][2])
+        if same and not (arrived_on and len(before) == 1):
             continue
-        before = _receipts(conn, number, item)
         if len(before) > 1:
             raise ValueError(f"{item} came in several deliveries, so what arrived cannot be corrected here.")
         if before and arrived:
-            conn.execute("UPDATE receipts SET qty = ? WHERE id = ?", (arrived, before[0]["id"]))
+            conn.execute("UPDATE receipts SET qty = ?, date = coalesce(?, date) WHERE id = ?",
+                         (arrived, arrived_on or None, before[0]["id"]))
         elif before:
             conn.execute("DELETE FROM receipts WHERE id = ?", (before[0]["id"],))
         else:
-            db.insert(conn, "receipts", po_number=number, item=item, qty=arrived, date=invoice["date"])
+            db.insert(conn, "receipts", po_number=number, item=item, qty=arrived, date=arrived_on or invoice["date"])
 
 
 def _receipts(conn, number, item):

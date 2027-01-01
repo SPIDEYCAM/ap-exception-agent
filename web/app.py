@@ -77,7 +77,7 @@ WHY = {
     "P10": ("Price differs from the order", "The price is not the one on the order."),
     "P13": ("Shipping differs from the order", "The shipping is more than the order allows."),
 }
-CLEAN = ("Matches the order", "Everything matches the order and the delivery.")
+CLEAN = ("No differences found", "No check found a difference that matters.")
 CHANNELS = {"contract": "Signed contract", "internal_email": "Our own staff",
             "warehouse_note": "Our warehouse", "supplier_email": "The supplier"}
 
@@ -432,7 +432,8 @@ def save_fix(request, form):
                 if len(set(map(len, columns))) != 1 or len(set(columns[0])) != len(columns[0]):
                     raise ValueError("Part of the form is missing. Open the bill again.")
                 typed = {item: values for item, *values in zip(*columns, strict=True)}
-                correct.order(conn, page["invoice"], who, typed, str(form.get("order_shipping", "")), reason, page["place"])
+                correct.order(conn, page["invoice"], who, typed, str(form.get("order_shipping", "")), reason, page["place"],
+                              str(form.get("arrived_on", "")).strip())
     except ValueError as problem:
         return show_case(request, error=str(problem), fixing=form)
     finally:
@@ -556,10 +557,8 @@ def save_own(conn, form, who):
         raise ValueError(f"At most {MAX_LINES} lines and {MAX_FILES} files.")
     if len({db.tidy(row[0]) for row in lines}) < len(lines):
         raise ValueError("Each item can be on one line only.")
-    if conn.execute("SELECT 1 FROM purchase_orders WHERE number_key = ?",
-                    (db.normal(order),)).fetchone():
-        raise ValueError(f"Order {order} is already here. Use another order number.")
     vendor, on_file = load.vendor(conn, supplier), str(form.get("bank_on_file", "")).strip()
+    known = rules.find_order(conn, order)
     if vendor is None:
         vendor = db.insert(conn, "vendors", name=supplier, bank_account=on_file or None)
     elif on_file and on_file != conn.execute("SELECT bank_account FROM vendors WHERE id = ?",
@@ -569,7 +568,19 @@ def save_own(conn, form, who):
     agreed = str(form.get("order_shipping", "")).strip()
     # Blank means that we do not know, so it is never saved as 0. Without the order there is no order to save.
     ours = [value for row in lines for value in row[1:3]]
-    if ordered_here := any(ours):
+    if known:  # the bill is checked against the order we have
+        if agreed or any(ours) or any(row[3] for row in lines):
+            if known["vendor_id"] != vendor:
+                raise ValueError(f"Order {order} is with another supplier, so check the number. If the bill really says that, "
+                                 "leave ordered, order price, arrived and shipping agreed blank, and it will be flagged.")
+            raise ValueError(f"We already have order {order}. Keep that number, and leave ordered, order price, arrived and "
+                             "shipping agreed blank: the bill is checked against that order. If more has arrived since, "
+                             "import the delivery. A wrong order can be corrected on the page of a bill that uses it, "
+                             "until one of them is approved.")
+        ordered_here = False
+    elif near := conn.execute("SELECT number FROM purchase_orders WHERE number_key = ?", (db.normal(order),)).fetchone():
+        raise ValueError(f"We have an order {near[0]}. If the bill means that one, type it the same way.")
+    elif ordered_here := any(ours):
         if not all(ours):
             raise ValueError("Fill in ordered and order price for every item, with 0 if you did not order it. "
                              "If you do not have the order, leave them all blank.")
@@ -578,6 +589,11 @@ def save_own(conn, form, who):
     elif agreed or any(row[3] for row in lines):
         raise ValueError("What arrived and shipping agreed are kept with the order, so fill in the order too, "
                          "or leave them blank and add a note from the warehouse below.")
+    # Unknown: the date of the bill. That is late, so an older count from the warehouse proves nothing.
+    arrived_on = str(form.get("arrived_on", "")).strip()
+    if arrived_on and not any(row[3] for row in lines):
+        raise ValueError("You gave the date the goods arrived, but not how many.")
+    arrived_on = arrived_on or day
     rows, subtotal = [], Decimal(0)
     for item, ordered, order_price, arrived, billed, price in lines:
         if ordered_here:
@@ -586,13 +602,15 @@ def save_own(conn, form, who):
                       unit_price=load.number(order_price, f"{item}, order price", place))
         if arrived:
             db.insert(conn, "receipts", po_number=order, item=item,
-                      qty=load.number(arrived, f"{item}, arrived", place), date=day)
+                      qty=load.number(arrived, f"{item}, arrived", place), date=arrived_on)
         qty, each = load.number(billed, f"{item}, billed", place), load.number(price, f"{item}, billed price", place)
         if not qty:
             raise ValueError(f"{item}: this line bills 0, so leave it out.")
         amount = (qty * each).quantize(Decimal("0.01"), ROUND_HALF_UP)
         subtotal += amount
-        rows.append({"item": item, "unit": "each", "qty": qty, "unit_price": each,
+        # The form does not ask for a unit, so it is the one of the order, never a made-up "each" beside it.
+        line = known and known["vendor_id"] == vendor and rules._find_line(conn, known, item)
+        rows.append({"item": item, "unit": line["unit"] if line else "each", "qty": qty, "unit_price": each,
                      "amount": amount})
     tax, shipping = (load.number(form.get(name) or "0", label, place) for name, label in (
         ("tax", "Tax"), ("shipping", "Shipping billed")))
@@ -669,6 +687,13 @@ def fill_own(request, form):
     # What the person typed stays. What we ordered and what arrived is never taken from a supplier.
     filled = [(name, value) for name, value in form.multi_items() if name not in values and name != "doubt"]
     filled += [(name, form.get(name) or value) for name, value in values.items()]
+    # It may be the text of another bill, and code cannot tell who filled in the form before.
+    for name, value in values.items():
+        typed = str(form.get(name) or "").strip()
+        money = name in ("tax", "shipping", "total") and place.number(typed) and place.number(value)
+        if typed and not (Decimal(place.number(typed)) == Decimal(place.number(value)) if money else db.tidy(typed) == db.tidy(value)):
+            doubts.append(f"{name.capitalize()}: we kept {typed[:80]}, " + (
+                f"but this text says {value[:80]}" if value else "which we did not take from this text"))
     ours = ("item", "ordered", "order_price", "arrived", "billed", "price")
     if not any(any(form.getlist(name)) for name in ours):
         filled = [(name, value) for name, value in filled if name not in ours]

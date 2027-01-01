@@ -89,7 +89,7 @@ def test_fields_are_copied_and_the_date_follows_the_country():
         assert values == {"supplier": "Tallow & Wick", "number": "TW-77", "order": "PO-55", "date": day,
                           "tax": "", "shipping": "5.00", "total": "$50.00", "bank": "ACC-9"}
         assert lines == [{"item": "Candle", "billed": "10", "price": "4.50"}]
-        assert len(doubts) == 2 and "03/04/2026" in doubts[1] and doubts[0] == "Tax: not found"
+        assert len(doubts) == 3 and "03/04/2026" in doubts[1] and doubts[0] == "Tax: not found" and "no headings" in doubts[2]
 
 
 @pytest.mark.parametrize("over, name", [
@@ -184,7 +184,7 @@ def test_code_never_changes_a_line_without_saying_so(text, said, want):
     line = {"item": "Candle", "quantity": said[0], "price": said[1]}
     _, (got,), doubts = pdf.fields(text, says(lines=[line]), US)
     assert (got["billed"], got["price"]) == want
-    assert any(d.startswith("Item 1") for d in doubts) is (said != want)
+    assert any(d.startswith("Item 1") for d in doubts) is (said != want or "Qty" not in text)
 
 
 @pytest.mark.parametrize("taxes", [["90.00", "90.00"], []])
@@ -203,6 +203,108 @@ def test_freight_among_the_items_is_shipping_and_names_stay_as_copied(amount, to
     values, got, doubts = pdf.fields(text, says(shipping="", total=total, lines=lines), US)
     assert any("Freight was listed as an item" in d for d in doubts)
     assert [one["item"] for one in got] == ["Wire"] and values["shipping"] == "35.00"
+
+
+@pytest.mark.parametrize("text, said, want", [
+    ("Qty  Description  Unit Price  Amount\n4  Candle  12.50  50.00", ("4", "12.50"), ("4", "12.50")),
+    ("Qty  Description  Unit Price  Amount\n4  Candle  12.50  50.00", ("4", "50.00"), ("4", "12.50")),
+    ("Pos  Qty  Description  Price  Amount\n2  5  Candle  10.00  50.00", ("2", "10.00"), ("5", "10.00")),  # not the line number
+    ("Qty  Description  Unit Price  Amount\n4  Candle  less 10%  12.50  45.00", ("4", "12.50"), ("", "")),
+    ("Item  Qty  Price  Amount\n5  Candle  2  10.00  20.00", ("5", "10.00"), ("2", "10.00"))])
+def test_a_quantity_printed_before_the_name_is_read(text, said, want):
+    line = {"item": "Candle", "quantity": said[0], "price": said[1]}
+    (got,) = pdf.fields(text, says(lines=[line]), US)[1]
+    assert (got["billed"], got["price"]) == want
+
+
+@pytest.mark.parametrize("text", [
+    "Beschreibung  Nettopreis  Menge  Nettobetrag\nCandle   9,90   20 Stk   198,00",
+    "Bezeichnung  Menge  Einzelpreis  Gesamtpreis\nCandle   20 Stk   9,90   198,00",
+    "Description  Quantité  Prix unitaire  Prix HT\nCandle   20   9,90 €   198,00 €",
+    "Menge  Produkt  Preis  Gesamtbetrag\n20,00  Candle   9,90 €   198,00 €"])
+@pytest.mark.parametrize("said", [("20", "9,90"), ("9,90", "20"), ("20", "198,00")])
+def test_german_and_french_headings_say_which_number_is_the_quantity(text, said):
+    line = {"item": "Candle", "quantity": said[0], "price": said[1]}
+    (got,) = pdf.fields(text, says(lines=[line]), EU)[1]
+    assert (got["billed"].removesuffix(",00"), got["price"]) == ("20", "9,90")
+
+
+@pytest.mark.parametrize("words", ["Umsatzsteuer 19%", "MwSt. 19%", "zzgl. USt 19 %", "TVA 19%"])
+def test_tax_and_freight_are_found_by_their_german_and_french_names(words):
+    text = f"Artikel  Menge  Preis  Betrag\nCandle   10   4,50   45,00\nVersandkosten   5,00\n{words}   9,50\nTotal 59,50"
+    said = says(lines=[{"item": "Candle", "quantity": "10", "price": "4,50"}], shipping="", taxes=[], total="59,50")
+    values = pdf.fields(text, said, EU)[0]
+    assert (values["tax"], values["shipping"]) == ("9,50", "5,00")
+
+
+@pytest.mark.parametrize("title", ["Gutschrift Nr. 5", "Rechnungskorrektur 5", "Avoir AV-5", "Facture d'avoir 5"])
+def test_a_credit_note_in_german_or_french_is_pointed_out(title):
+    assert any("credit note" in d for d in pdf.fields("\n".join([title, *LINES]), says(), EU)[2])
+
+
+@pytest.mark.parametrize("heads", ["Description  Units  Price  Qty  Amount", "Description  Units  Rate  Quantity  Amount"])
+@pytest.mark.parametrize("said", [("3", "5.00"), ("5.00", "3")])
+def test_a_units_column_is_not_the_quantity_when_there_is_one(heads, said):
+    line = {"item": "Candle", "quantity": said[0], "price": said[1]}
+    (got,) = pdf.fields(f"{heads}\nCandle  kg  5.00  3  15.00", says(lines=[line]), US)[1]
+    assert (got["billed"], got["price"]) == ("3", "5.00")
+
+
+@pytest.mark.parametrize("text, said", [
+    ("Qty  Pack  Description  Price  Unit price  Amount\n2  12  Candle  60.00  10.00  120.00", ("12", "10.00")),
+    ("Pos  Qty  Description  List price  Net price  Amount\n1  3  Candle  10.00  10.00  30.00", ("1", "10.00"))])
+def test_a_number_from_another_column_before_the_name_is_never_the_quantity(text, said):
+    line = {"item": "Candle", "quantity": said[0], "price": said[1]}
+    _, (got,), doubts = pdf.fields(text, says(lines=[line]), US)
+    assert (got["billed"], got["price"]) != said and any("Item 1" in d for d in doubts)
+
+
+@pytest.mark.parametrize("row, said", [
+    ("1  2  Candle  10.00  50%  10.00", ("1", "10.00")), ("1  2  Candle  10.00  50%  10.00", ("2", "10.00")),
+    ("9  10  Candle  20.00  10%  180.00", ("9", "20.00")), ("2  Candle  10.00  0%  20.00", ("2", "10.00"))])  # a column is missing
+def test_a_line_number_never_stands_in_for_a_quantity_that_does_not_fit(row, said):
+    line = {"item": "Candle", "quantity": said[0], "price": said[1]}
+    _, (got,), doubts = pdf.fields(f"Pos  Qty  Description  Price  Discount  Amount\n{row}", says(lines=[line]), US)
+    assert got["billed"] == got["price"] == "" and any("Item 1" in d for d in doubts)
+
+
+def test_a_row_that_reads_two_ways_says_so_but_two_rows_of_one_item_do_not():
+    two = [{"item": "Candle", "quantity": "4", "price": "2.00"}, {"item": "Candle", "quantity": "6", "price": "3.00"}]
+    text = "Item  Qty  Price  Amount\nCandle  4  2.00  8.00\nCandle  6  3.00  18.00"
+    _, got, doubts = pdf.fields(text, says(lines=two), US)
+    assert [one["billed"] for one in got] == ["4", "6"] and not any("also be read" in d for d in doubts)
+    text = "Item  Qty  Pack  Price  Unit price  Amount\nCandle  2  12  60.00  10.00  120.00"
+    _, _, doubts = pdf.fields(text, says(lines=[{"item": "Candle", "quantity": "12", "price": "10.00"}]), US)
+    assert any("can also be read as 2 at 60.00" in d for d in doubts)
+
+
+@pytest.mark.parametrize("text, right", [
+    ("List price  Qty  Product  Price  Amount\n17.00  13  Candle  17.00  221.00", ("13", "17.00")),
+    ("Description  Each  Qty  Price  Amount\nCandle  pcs  3  5.00  15.00", ("3", "5.00")),
+    ("Item  Qty  Price  Amount\nSold each, minimum quantity applies\nCandle  3  5.00  15.00", ("3", "5.00"))])
+def test_a_price_heading_elsewhere_does_not_turn_the_pair_around(text, right):
+    for said in (right, right[::-1]):
+        line = {"item": "Candle", "quantity": said[0], "price": said[1]}
+        (got,) = pdf.fields(text, says(lines=[line]), US)[1]
+        assert (got["billed"], got["price"]) == right
+
+
+def test_a_quantity_in_square_metres_is_read():
+    line = {"item": "Candle", "quantity": "3 m\u00b2", "price": "2.00"}
+    (got,) = pdf.fields("Item  Qty  Price  Amount\nCandle   3 m\u00b2   2.00   6.00", says(lines=[line]), US)[1]
+    assert (got["billed"], got["price"]) == ("3", "2.00")
+
+
+@pytest.mark.parametrize("text, want", [
+    ("Item  Qty  Price  Amount\nBlue candle   4   2.00   8.00\n(hand made)", ("Blue candle", "4", "2.00")),
+    ("Item  Qty  Price  Amount\nBlue candle   4   2.00   8.00\nBlue candle   4   2.00   8.00\n(hand made)", ("", "", "")),  # which one?
+    ("Item  Qty  Price  Amount\nBlue candles   4   2.00   8.00\n(hand made)", ("", "", "")),
+    ("Item  Qty  Price  Amount\nBlue candle stick   4   2.00   8.00\n(hand made)", ("", "", ""))])
+def test_a_name_that_goes_on_under_its_numbers_keeps_the_part_on_its_row(text, want):
+    line = {"item": "Blue candle (hand made)", "quantity": "4", "price": "2.00"}
+    _, (got,), doubts = pdf.fields(text, says(lines=[line]), US)
+    assert (got["item"], got["billed"], got["price"]) == want
+    assert any("Item 1" in d for d in doubts)
 
 
 def test_freight_that_may_be_an_item_is_not_shipping_when_the_lines_are_unclear():
@@ -362,6 +464,39 @@ def test_the_warnings_stay_after_a_save_that_failed_and_typed_cells_are_kept(vis
     kept = re.findall(r'name="doubt" value="([^"]*)"', page)
     status, _, page = visit("/check", blank(number="TW-77", doubt=kept))
     assert status == 400 and "Filled in by AI" in page and "Total: we could not be sure" in page
+
+
+def test_a_second_bill_in_a_filled_form_names_every_field_that_was_kept(visit, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(site.model, "ready", lambda: True)
+    monkeypatch.setattr(site.model, "chat", says(total="$50.00"))
+    page = visit("/check", blank(read="yes", pdf_text="\n".join(LINES), supplier="Alpha Ltd", number="tw-77", total="100.00"))[2]
+    assert 'value="Alpha Ltd"' in page and "Supplier: we kept Alpha Ltd, but this text says Tallow" in page
+    assert "Total: we kept 100.00, but this text says $50.00" in page and "Number: we kept" not in page
+    page = visit("/check", blank(read="yes", pdf_text="\n".join(LINES), total="50.00", tax="7.00"))[2]
+    assert "Total: we kept" not in page and "Tax: we kept 7.00, which we did not take from this text" in page
+
+
+@pytest.mark.parametrize("value, place, note", [("26-01-03", US, True), ("25/12/26", EU, True), ("25/12/2026", EU, False)])
+def test_a_year_of_two_digits_is_always_spelled_out(value, place, note):
+    doubts = pdf.fields("\n".join([*LINES, value]), says(date=value), place)[2]
+    assert any("Date:" in d for d in doubts) is note
+
+
+def test_one_of_two_equal_taxes_is_not_the_tax():
+    text = "CGST 81.00\nSGST 81.00\nTotal 1,062.00"
+    values, _, doubts = pdf.fields(text, says(taxes=["81.00"], total="1,062.00", lines=[]), IN)
+    assert values["tax"] == "" and any("Tax" in d for d in doubts)
+    assert pdf.fields("Before tax 900.00\nIGST 162.00\nTotal 1,062.00", says(taxes=["162.00"], total="1,062.00", lines=[]), IN)[0]["tax"] == "162.00"
+
+
+def test_numbers_without_headings_are_pointed_out():
+    line = {"item": "Candle", "quantity": "4.50", "price": "10"}
+    _, (got,), doubts = pdf.fields("Candle   10   4.50   45.00", says(lines=[line]), US)
+    assert got["billed"] == "4.50" and any("which is the quantity" in d for d in doubts)
+    # "Units" can hold kg, so it is no quantity heading: what the model said stays, with a warning.
+    line = {"item": "Candle", "quantity": "3", "price": "5.00"}
+    _, (got,), doubts = pdf.fields("Item  Units  Price  Ordered  Amount\nCandle  kg  5.00  3  15.00", says(lines=[line]), US)
+    assert (got["billed"], got["price"]) == ("3", "5.00") and any("which is the quantity" in d for d in doubts)
 
 
 def test_a_model_that_breaks_leaves_the_form_as_it_was(visit, monkeypatch):  # noqa: F811

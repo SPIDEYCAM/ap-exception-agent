@@ -4,7 +4,7 @@ import re
 import sqlite3
 from dataclasses import dataclass
 
-from desk import country, rules
+from desk import country, db, rules
 
 PASSAGE = 900  # characters
 # Words that people use about each kind of problem, for the fixed search.
@@ -115,12 +115,14 @@ def facts(conn, invoice_id):
             out.append(f"- {line['item']}: ordered {line['qty']} {line['unit']} at "
                        f"{sign}{line['unit_price']}; delivery records: "
                        + (", ".join(f"{g['qty']} on {g['date']}" for g in got) or "NONE"))
-    numbers = [row["number"] for row in orders]
-    past = conn.execute(f"""
+    numbers = {row["number"] for row in orders}
+    past = [row for row in conn.execute(f"""
         SELECT i.*, d.decision AS final, d.order_number AS settled FROM invoices i
         LEFT JOIN decisions d ON d.invoice_id = i.id AND d.decision <> 'escalate'
-        WHERE i.vendor_id = ? AND i.id <> ? AND coalesce(d.order_number, i.po_number) IN ({",".join("?" * len(numbers))})
-        ORDER BY i.id""", (invoice["vendor_id"], invoice_id, *numbers)).fetchall()
+        WHERE i.vendor_id = ? AND i.id <> ? AND (d.order_number IN ({",".join("?" * len(numbers))})
+            OR d.order_number IS NULL AND i.po_key IN ({",".join("?" * len(numbers))}))
+        ORDER BY i.id""", (invoice["vendor_id"], invoice_id, *numbers, *map(db.normal, numbers)))
+        if row["settled"] or (rules.find_order(conn, row["po_number"]) or {"number": None})["number"] in numbers]
     out.append("OTHER INVOICES ON THIS ORDER" if past else "No other invoices on this order.")
     out += [f"- {bill(row)}; decision: {row['final'] or 'waiting'}"
             + (f", confirmed as order {row['settled']}" if row["settled"] else "") for row in past]

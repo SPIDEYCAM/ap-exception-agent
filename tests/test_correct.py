@@ -74,6 +74,29 @@ def test_what_arrived_can_go_back_to_unknown(visit, fix):  # noqa: F811
     assert "No delivery is recorded" in visit(f"/invoice/{waiting('TW-1')}")[2]
 
 
+@pytest.mark.parametrize("first", [OWN | UNKNOWN, ZEROS])
+def test_a_correction_can_say_when_the_goods_arrived(visit, fix, first):  # noqa: F811
+    visit("/check", first)
+    assert fix("TW-1", RIGHT | {"arrived_on": "soon"})[0] == 400
+    assert fix("TW-1", RIGHT | {"arrived_on": "2026-11-20"})[0] == 303
+    with closing(db.connect(site.DATABASE)) as conn:
+        assert conn.execute("SELECT date FROM receipts WHERE po_number = 'PO-1'").fetchone()[0] == "2026-11-20"
+    assert json.loads(log()[0]["now"])["arrived on"] == "2026-11-20"
+    assert "became 2026-11-20" in visit(f"/invoice/{waiting('TW-1')}")[2]
+
+
+def test_a_date_that_would_not_be_used_is_refused_and_not_logged(visit, fix):  # noqa: F811
+    visit("/check", ZEROS | RIGHT | {"item": ["Candle", ""], "arrived": ["4", ""], "ordered": ["10", ""], "order_price": ["4.50", ""]})
+    same = RIGHT | {"arrived": ["4.0"], "ordered": ["10.00"]}
+    assert "Nothing was changed" in fix("TW-1", same | {"arrived_on": "2026-12-01"})[2]  # the date it has already
+    assert fix("TW-1", same | {"arrived_on": "1926-12-01"})[0] == 400
+    with closing(db.connect(site.DATABASE)) as conn:
+        db.insert(conn, "receipts", po_number="PO-1", item="Candle", qty="6", date="2026-12-03")
+        conn.commit()
+    status, _, page = fix("TW-1", RIGHT | {"arrived_on": "2026-11-20"})
+    assert status == 400 and "several deliveries" in page and log() == []
+
+
 @pytest.mark.parametrize("change, why", [
     ({"reason": " "}, "reason"), ({"ordered": [""]}, "ordered"), ({"order_price": ["x"]}, "order price"),
     ({"order_shipping": ""}, "Shipping agreed"), ({"item": ["Wick"]}, "every item"), ({"arrived": ["-1"]}, "arrived"),
@@ -94,9 +117,9 @@ def test_a_decided_or_already_used_order_is_left_alone(visit, fix):  # noqa: F81
                         date="2026-12-02", subtotal="4.00", tax="0", shipping="0", total="4.00", uploaded_by="ann")
         db.insert(conn, "invoice_lines", invoice_id=two, item="Candle", unit="each", qty="1", unit_price="4.00", amount="4.00")
     assert approve(visit, "TW-1", "bo")[0] == 303
-    for number in ("TW-1", "TW-2"):
+    for number, why in (("TW-1", "This bill was decided already"), ("TW-2", "A bill on this order was approved already")):
         status, _, page = fix(number, RIGHT)
-        assert status == 400 and "decided" in page
+        assert status == 400 and why in page
     assert log() == []
 
 
