@@ -232,6 +232,7 @@ def test_goods_can_have_arrived_before_the_date_of_the_bill(visit):
             return status, page, [row[0] for row in conn.execute("SELECT date FROM receipts WHERE po_number = ?", (f"PO-{number}",))]
     assert arrived("D-1", arrived_on="2026-11-20")[2] == ["2026-11-20"]
     assert arrived("D-2")[2] == ["2026-12-01"]  # unknown: the date of the bill, which trusts fewer notes
+    assert "but not how many" in arrived("D-4", arrived_on="2026-11-20", arrived=["", ""])[1]
     status, page, saved = arrived("D-3", arrived_on="soon")
     assert status == 400 and saved == [] and 'name="arrived_on"' in page
 

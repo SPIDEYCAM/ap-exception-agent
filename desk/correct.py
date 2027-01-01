@@ -6,7 +6,6 @@ because the checks and the advice also look across orders. The model never calls
 """
 
 import json
-from datetime import date
 
 from desk import db, load, rules
 
@@ -80,16 +79,19 @@ def order(conn, invoice, who, typed, shipping, reason, place, arrived_on=""):
     was, now = known | {"shipping agreed": agreed}, new | {"shipping agreed": shipping}
     if arrived_on:
         try:
-            date.fromisoformat(arrived_on)
+            arrived_on = db.checked(date=arrived_on)["date"]
         except ValueError:
             raise ValueError("Fill in the date the goods arrived, or leave it blank.") from None
         if not any(one[2] for one in new.values()):
             raise ValueError("You gave the date the goods arrived, but not how many.")
-        was["arrived on"] = ", ".join(row[0] for row in conn.execute(
-            "SELECT DISTINCT date FROM receipts WHERE po_number = ? ORDER BY date", (number,)))
-        now["arrived on"] = arrived_on
-    if found and was == now or not arrived_on and found and _same(was, now):
+        if several := next((item for item in new if len(_receipts(conn, number, item)) > 1), None):
+            raise ValueError(f"{several} came in several deliveries, so leave the date blank.")
+    dates = ", ".join(row[0] for row in conn.execute(
+        "SELECT DISTINCT date FROM receipts WHERE po_number = ? ORDER BY date", (number,)))
+    if found and _same(was, now) and arrived_on in ("", dates):
         raise ValueError("Nothing was changed.")
+    if arrived_on:
+        was["arrived on"], now["arrived on"] = dates, arrived_on
     _log(conn, invoice, number, who, reason, was if found else {}, now)
     if found:
         conn.execute("UPDATE purchase_orders SET shipping = ? WHERE number = ?", (shipping, number))

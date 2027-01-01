@@ -85,6 +85,18 @@ def test_a_correction_can_say_when_the_goods_arrived(visit, fix, first):  # noqa
     assert "became 2026-11-20" in visit(f"/invoice/{waiting('TW-1')}")[2]
 
 
+def test_a_date_that_would_not_be_used_is_refused_and_not_logged(visit, fix):  # noqa: F811
+    visit("/check", ZEROS | RIGHT | {"item": ["Candle", ""], "arrived": ["4", ""], "ordered": ["10", ""], "order_price": ["4.50", ""]})
+    same = RIGHT | {"arrived": ["4.0"], "ordered": ["10.00"]}
+    assert "Nothing was changed" in fix("TW-1", same | {"arrived_on": "2026-12-01"})[2]  # the date it has already
+    assert fix("TW-1", same | {"arrived_on": "1926-12-01"})[0] == 400
+    with closing(db.connect(site.DATABASE)) as conn:
+        db.insert(conn, "receipts", po_number="PO-1", item="Candle", qty="6", date="2026-12-03")
+        conn.commit()
+    status, _, page = fix("TW-1", RIGHT | {"arrived_on": "2026-11-20"})
+    assert status == 400 and "several deliveries" in page and log() == []
+
+
 @pytest.mark.parametrize("change, why", [
     ({"reason": " "}, "reason"), ({"ordered": [""]}, "ordered"), ({"order_price": ["x"]}, "order price"),
     ({"order_shipping": ""}, "Shipping agreed"), ({"item": ["Wick"]}, "every item"), ({"arrived": ["-1"]}, "arrived"),

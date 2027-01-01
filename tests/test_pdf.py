@@ -242,6 +242,22 @@ def test_a_credit_note_in_german_or_french_is_pointed_out(title):
     assert any("credit note" in d for d in pdf.fields("\n".join([title, *LINES]), says(), EU)[2])
 
 
+@pytest.mark.parametrize("heads", ["Description  Units  Price  Qty  Amount", "Description  Units  Rate  Quantity  Amount"])
+@pytest.mark.parametrize("said", [("3", "5.00"), ("5.00", "3")])
+def test_a_units_column_is_not_the_quantity_when_there_is_one(heads, said):
+    line = {"item": "Candle", "quantity": said[0], "price": said[1]}
+    (got,) = pdf.fields(f"{heads}\nCandle  kg  5.00  3  15.00", says(lines=[line]), US)[1]
+    assert (got["billed"], got["price"]) == ("3", "5.00")
+
+
+@pytest.mark.parametrize("text, said", [
+    ("Qty  Pack  Description  Price  Unit price  Amount\n2  12  Candle  60.00  10.00  120.00", ("12", "10.00")),
+    ("Pos  Qty  Description  List price  Net price  Amount\n1  3  Candle  10.00  10.00  30.00", ("1", "10.00"))])
+def test_a_row_that_can_be_read_in_two_ways_says_so(text, said):
+    line = {"item": "Candle", "quantity": said[0], "price": said[1]}
+    assert any("can also be read as" in d for d in pdf.fields(text, says(lines=[line]), US)[2])
+
+
 def test_a_quantity_in_square_metres_is_read():
     line = {"item": "Candle", "quantity": "3 m\u00b2", "price": "2.00"}
     (got,) = pdf.fields("Item  Qty  Price  Amount\nCandle   3 m\u00b2   2.00   6.00", says(lines=[line]), US)[1]
@@ -425,6 +441,8 @@ def test_a_second_bill_in_a_filled_form_names_every_field_that_was_kept(visit, m
     page = visit("/check", blank(read="yes", pdf_text="\n".join(LINES), supplier="Alpha Ltd", number="tw-77", total="100.00"))[2]
     assert 'value="Alpha Ltd"' in page and "Supplier: we kept Alpha Ltd, but this text says Tallow" in page
     assert "Total: we kept 100.00, but this text says $50.00" in page and "Number: we kept" not in page
+    page = visit("/check", blank(read="yes", pdf_text="\n".join(LINES), total="50.00", tax="7.00"))[2]
+    assert "Total: we kept" not in page and "Tax: we kept 7.00, which we did not take from this text" in page
 
 
 @pytest.mark.parametrize("value, place, note", [("26-01-03", US, True), ("25/12/26", EU, True), ("25/12/2026", EU, False)])

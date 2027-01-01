@@ -590,7 +590,10 @@ def save_own(conn, form, who):
         raise ValueError("What arrived and shipping agreed are kept with the order, so fill in the order too, "
                          "or leave them blank and add a note from the warehouse below.")
     # Unknown: the date of the bill. That is late, so an older count from the warehouse proves nothing.
-    arrived_on = str(form.get("arrived_on", "")).strip() or day
+    arrived_on = str(form.get("arrived_on", "")).strip()
+    if arrived_on and not any(row[3] for row in lines):
+        raise ValueError("You gave the date the goods arrived, but not how many.")
+    arrived_on = arrived_on or day
     rows, subtotal = [], Decimal(0)
     for item, ordered, order_price, arrived, billed, price in lines:
         if ordered_here:
@@ -685,8 +688,12 @@ def fill_own(request, form):
     filled = [(name, value) for name, value in form.multi_items() if name not in values and name != "doubt"]
     filled += [(name, form.get(name) or value) for name, value in values.items()]
     # It may be the text of another bill, and code cannot tell who filled in the form before.
-    doubts += [f"{name.capitalize()}: we kept {typed[:80]}, but this text says {value[:80]}" for name, value in values.items()
-               if value and (typed := str(form.get(name) or "")) and db.tidy(typed) != db.tidy(value)]
+    for name, value in values.items():
+        typed = str(form.get(name) or "").strip()
+        money = name in ("tax", "shipping", "total") and place.number(typed) and place.number(value)
+        if typed and not (Decimal(place.number(typed)) == Decimal(place.number(value)) if money else db.tidy(typed) == db.tidy(value)):
+            doubts.append(f"{name.capitalize()}: we kept {typed[:80]}, " + (
+                f"but this text says {value[:80]}" if value else "which we did not take from this text"))
     ours = ("item", "ordered", "order_price", "arrived", "billed", "price")
     if not any(any(form.getlist(name)) for name in ours):
         filled = [(name, value) for name, value in filled if name not in ours]
