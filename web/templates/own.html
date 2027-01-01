@@ -45,6 +45,7 @@
     {% if place.code != "US" %}<p class="small">Type both prices without {{ place.tax }}, or both with it. If they differ in that, the check is wrong.</p>{% endif %}
     <button type="button" class="quiet" data-add="lines" hidden>Add a line</button>
     <div class="fields">
+      <label>Arrived on, if you know it <input name="arrived_on" type="date" value="{{ val('arrived_on') }}"></label>
       <label>Shipping agreed <input name="order_shipping" inputmode="decimal" value="{{ val('order_shipping') }}"></label>
       <label>Shipping billed <input name="shipping" inputmode="decimal" value="{{ val('shipping') }}"></label>
       <label>{{ place.tax }}{% if place.code == "IN" %} (CGST + SGST, or IGST){% endif %} <input name="tax" inputmode="decimal" value="{{ val('tax') }}"></label>

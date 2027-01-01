@@ -6,6 +6,7 @@ because the checks and the advice also look across orders. The model never calls
 """
 
 import json
+from datetime import date
 
 from desk import db, load, rules
 
@@ -48,8 +49,10 @@ def bank(conn, invoice, who, account, reason):
     conn.execute("UPDATE vendors SET bank_account = ? WHERE id = ?", (account, invoice["vendor_id"]))
 
 
-def order(conn, invoice, who, typed, shipping, reason, place):
-    """Set the order to `typed`, {item: [ordered, order price, arrived]}. Blank arrived is unknown. The caller commits."""
+def order(conn, invoice, who, typed, shipping, reason, place, arrived_on=""):
+    """Set the order to `typed`, {item: [ordered, order price, arrived]}. Blank arrived is unknown. The caller commits.
+
+    `arrived_on` is the date for what arrived in one delivery. A count from our warehouse must not be older than that."""
     _open(conn, invoice)
     if not invoice["po_number"]:
         raise ValueError("This bill names no order, so there is none to correct.")
@@ -75,7 +78,17 @@ def order(conn, invoice, who, typed, shipping, reason, place):
            for item, (ordered, price, arrived) in typed.items()}
     shipping = str(load.number(shipping, "Shipping agreed", place))
     was, now = known | {"shipping agreed": agreed}, new | {"shipping agreed": shipping}
-    if found and _same(was, now):
+    if arrived_on:
+        try:
+            date.fromisoformat(arrived_on)
+        except ValueError:
+            raise ValueError("Fill in the date the goods arrived, or leave it blank.") from None
+        if not any(one[2] for one in new.values()):
+            raise ValueError("You gave the date the goods arrived, but not how many.")
+        was["arrived on"] = ", ".join(row[0] for row in conn.execute(
+            "SELECT DISTINCT date FROM receipts WHERE po_number = ? ORDER BY date", (number,)))
+        now["arrived on"] = arrived_on
+    if found and was == now or not arrived_on and found and _same(was, now):
         raise ValueError("Nothing was changed.")
     _log(conn, invoice, number, who, reason, was if found else {}, now)
     if found:
@@ -87,17 +100,18 @@ def order(conn, invoice, who, typed, shipping, reason, place):
         if not conn.execute("UPDATE po_lines SET qty = ?, unit_price = ? WHERE po_number = ? AND item = ?",
                             (ordered, price, number, item)).rowcount:
             db.insert(conn, "po_lines", po_number=number, item=item, unit=units[item], qty=ordered, unit_price=price)
-        if _same(arrived, known[item][2]):
+        before, same = _receipts(conn, number, item), _same(arrived, known[item][2])
+        if same and not (arrived_on and len(before) == 1):
             continue
-        before = _receipts(conn, number, item)
         if len(before) > 1:
             raise ValueError(f"{item} came in several deliveries, so what arrived cannot be corrected here.")
         if before and arrived:
-            conn.execute("UPDATE receipts SET qty = ? WHERE id = ?", (arrived, before[0]["id"]))
+            conn.execute("UPDATE receipts SET qty = ?, date = coalesce(?, date) WHERE id = ?",
+                         (arrived, arrived_on or None, before[0]["id"]))
         elif before:
             conn.execute("DELETE FROM receipts WHERE id = ?", (before[0]["id"],))
         else:
-            db.insert(conn, "receipts", po_number=number, item=item, qty=arrived, date=invoice["date"])
+            db.insert(conn, "receipts", po_number=number, item=item, qty=arrived, date=arrived_on or invoice["date"])
 
 
 def _receipts(conn, number, item):

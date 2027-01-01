@@ -110,16 +110,21 @@ def kiwi(bill, n):
     return "\n".join(out), {"bank": bank, "total": total, "tax": gst, "shipping": freight}
 
 
+def judged(got, want, place, number=False):
+    """"right", "empty" or "wrong: what it said"."""
+    if not got:
+        return "empty"
+    same = Decimal(place.number(got)) == Decimal(str(want)) if number else got.lower() == str(want).lower()
+    return "right" if same else f"wrong: {got}, not {want}"
+
+
 def compare(bill, n, chat, place):
     """{field: "right", "empty", "none" (not on the bill, and left out) or "wrong: what it said"}."""
     text, sums = (kiwi if place is NZ else printed)(bill, n)
     values, lines, _ = pdf.fields(text, chat, place)
 
     def judge(got, want, number=False):
-        if not got:
-            return "empty"
-        same = Decimal(place.number(got)) == Decimal(str(want)) if number else got.lower() == str(want).lower()
-        return "right" if same else f"wrong: {got}, not {want}"
+        return judged(got, want, place, number)
 
     ends = {"supplier": judge(values["supplier"], bill["supplier"]["name"]), "number": judge(values["number"], bill["invoice_number"]),
             "order": judge(values["order"], f"PO-{7000 + n}"), "date": judge(values["date"], bill["invoice_date"]),

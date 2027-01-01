@@ -220,9 +220,20 @@ def test_a_clean_typed_bill_says_to_compare_the_unit_and_never_that_everything_m
     visit("/check", clean)
     headers = visit("/check", clean | NOT_OURS | {"number": "TW-2", "billed": ["6", ""], "total": "24.00", "bank_on_file": ""})[1]
     text = visit(headers[b"location"].decode())[2]
-    assert re.search(r"<h1>(.*?)</h1>", text)[1] == "No check found a difference from the order or the delivery."
-    assert "Ordered as single items. Check that the bill counts the same way." in text
+    assert re.search(r"<h1>(.*?)</h1>", text)[1] == "No check found a difference that matters."
+    assert "We count these as single items. Check that the order and the bill do too." in text
     assert "verything matches" not in text and "verything matches" not in visit("/")[2]
+
+
+def test_goods_can_have_arrived_before_the_date_of_the_bill(visit):
+    def arrived(number, **more):
+        status, _, page = visit("/check", OWN | {"number": number, "order": f"PO-{number}"} | more)
+        with closing(db.connect(site.DATABASE)) as conn:
+            return status, page, [row[0] for row in conn.execute("SELECT date FROM receipts WHERE po_number = ?", (f"PO-{number}",))]
+    assert arrived("D-1", arrived_on="2026-11-20")[2] == ["2026-11-20"]
+    assert arrived("D-2")[2] == ["2026-12-01"]  # unknown: the date of the bill, which trusts fewer notes
+    status, page, saved = arrived("D-3", arrived_on="soon")
+    assert status == 400 and saved == [] and 'name="arrived_on"' in page
 
 
 def test_another_suppliers_order_is_named_as_such(visit):

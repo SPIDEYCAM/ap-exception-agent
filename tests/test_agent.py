@@ -381,6 +381,16 @@ def test_a_bill_a_person_refused_cannot_come_back(shop):
     assert "already decided" in decide(shop, again, "approve")
 
 
+def test_an_order_number_in_other_capitals_is_the_same_order_for_the_model_and_the_guard(shop):
+    first, bill = shop.invoice([("widget", "60", "10.00")], po_number="po-1"), shop.invoice([("widget", "60", "10.00")], po_number="po-1")
+    text = evidence.facts(shop.conn, bill)
+    assert "OTHER INVOICES ON THIS ORDER" in text and f"N-{first}" in text
+    note(shop, "Counted 40 widgets, no more are coming.", channel="warehouse_note")
+    row = dict(shop.conn.execute("SELECT * FROM documents").fetchone())
+    invoice = shop.conn.execute("SELECT * FROM invoices WHERE id = ?", (bill,)).fetchone()
+    assert guard._count(shop.conn, invoice, "widget", db.amount("40"), [(row, row["body"])], lambda *a: ("claim", a))[0] == "claim"
+
+
 def test_a_count_must_be_ours_exact_and_after_delivery(shop):
     shop.order("PO-5", shop.vendor, received="8")
     bill = shop.invoice(po_number="PO-5")

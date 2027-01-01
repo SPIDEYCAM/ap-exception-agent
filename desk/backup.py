@@ -1,4 +1,5 @@
-"""Back up or restore the website's databases, also while the site is running.
+"""Back up or restore the website's databases. A backup can be made while the site is running. Stop the site before
+you restore: a decision saved in the moment between the safety copy and the restore would be in neither.
 
 uv run python -m desk.backup                      saves a copy in data/backups/
 uv run python -m desk.backup --restore FILE       puts that copy back, and backs up what it replaces

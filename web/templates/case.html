@@ -41,7 +41,7 @@
       {{ bar("Arrived", line.arrived if line.receipts else none, line.scale, "arrived", note=("in %d deliveries" % line.receipts|length) if line.receipts|length > 1 else "") }}
       {{ bar("Billed", line.billed, line.scale, "over" if line.over else "billed", before=line.before, note=("%s before, %s now"|format(line.before|count, line.billed|count)) if line.before else "") }}
     </div>
-    <p class="price">Ordered {% if line.unit == "each" %}as single items{% else %}by the {{ line.unit }}{% endif %}. Check that the bill counts the same way.</p>
+    <p class="price">{% if line.unit == "each" %}We count these as single items. Check that the order and the bill do too.{% else %}Ordered by the {{ line.unit }}. Check that the bill counts the same way.{% endif %}</p>
     {% if line.credited %}<p class="price">{{ line.credited|count }} of those were credited back.</p>{% endif %}
     {% elif line.order_price is none %}
     <p class="price">{{ line.billed|count }} billed. No matching order line to compare with.</p>
@@ -94,6 +94,7 @@
       </table>
       <div class="fields">
         <label>Shipping agreed <input name="order_shipping" required inputmode="decimal" value="{{ fixing.order_shipping if fixing and 'order_shipping' in fixing else fix[1] }}"></label>
+        <label>Arrived on, if you know it <input name="arrived_on" type="date" value="{{ fixing.arrived_on if fixing }}"></label>
         <label>Reason <input name="reason" required maxlength="500" value="{{ fixing.reason if fixing and 'item' in fixing else '' }}"></label>
       </div>
       <p class="small">Leave arrived blank if you do not know. Type 0 only if nothing came. Leave all three blank for an item that is not on the order.</p>

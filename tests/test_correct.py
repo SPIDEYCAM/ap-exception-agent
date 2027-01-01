@@ -74,6 +74,17 @@ def test_what_arrived_can_go_back_to_unknown(visit, fix):  # noqa: F811
     assert "No delivery is recorded" in visit(f"/invoice/{waiting('TW-1')}")[2]
 
 
+@pytest.mark.parametrize("first", [OWN | UNKNOWN, ZEROS])
+def test_a_correction_can_say_when_the_goods_arrived(visit, fix, first):  # noqa: F811
+    visit("/check", first)
+    assert fix("TW-1", RIGHT | {"arrived_on": "soon"})[0] == 400
+    assert fix("TW-1", RIGHT | {"arrived_on": "2026-11-20"})[0] == 303
+    with closing(db.connect(site.DATABASE)) as conn:
+        assert conn.execute("SELECT date FROM receipts WHERE po_number = 'PO-1'").fetchone()[0] == "2026-11-20"
+    assert json.loads(log()[0]["now"])["arrived on"] == "2026-11-20"
+    assert "became 2026-11-20" in visit(f"/invoice/{waiting('TW-1')}")[2]
+
+
 @pytest.mark.parametrize("change, why", [
     ({"reason": " "}, "reason"), ({"ordered": [""]}, "ordered"), ({"order_price": ["x"]}, "order price"),
     ({"order_shipping": ""}, "Shipping agreed"), ({"item": ["Wick"]}, "every item"), ({"arrived": ["-1"]}, "arrived"),

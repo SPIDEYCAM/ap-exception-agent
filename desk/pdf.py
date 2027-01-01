@@ -78,6 +78,7 @@ SCHEMA = {"type": "object", "properties": {name: TEXT for name in FIELDS[:4]} | 
         "required": ["item", "quantity", "price"]}},
     "taxes": {"type": "array", "maxItems": 6, "items": TEXT}} | {
     name: TEXT for name in FIELDS[5:]}, "required": ["lines", "taxes", *(name for name in FIELDS if name != "tax")]}
+CREDIT = r"credit[\s-]{0,3}(?:note|memo)|\bgutschrift|\brechnungskorrektur|\bstornorechnung|^\s*avoir\b|\bfacture d.avoir\b"
 ASK = """Copy the fields of this supplier invoice. Copy each one exactly as it is written, with the same
 digits and signs. Leave a field empty if it is not there. Never work anything out.
 supplier: who sent the invoice, not who pays it. number: the invoice number. order: the purchase order
@@ -101,7 +102,7 @@ def fields(found, chat, place):
     if money.foreign(found, place):
         doubts.append(f"It names another currency, and these books are in {place.unit}. "
                       "Do not save it if the bill is not in that")
-    if re.search(r"credit[\s-]{0,3}(?:note|memo)", found, re.IGNORECASE):
+    if re.search(CREDIT, found, re.IGNORECASE | re.MULTILINE):
         doubts.append("It mentions a credit note. Do not add a credit note here: this form saves a bill to pay")
 
     def keep(value, label, kind=None):
@@ -123,7 +124,8 @@ def fields(found, chat, place):
             if kind == "money" and place.number(value) is not None:
                 return value
             if kind == "date" and (day := _day(value, place.code == "US")):
-                if day.day <= 12 and re.match(r"\d{1,2}\D\d", value) and day.day != day.month:
+                if (day.day <= 12 and re.match(r"\d{1,2}\D\d", value) and day.day != day.month
+                        or re.fullmatch(r"\d\d?\D\d\d?\D\d\d", value)):  # 26-01-03 may start with the year
                     doubts.append(f"{label}: we read {value} as {day.day} {day:%B %Y}")
                 return day.isoformat()
         doubts.append(f"{label}: we could not be sure of it, so it is empty")
@@ -144,7 +146,9 @@ def fields(found, chat, place):
         "date": "date", "shipping": "money", "total": "money", "bank": "bank"}.get(name)) for name in FIELDS}
     lines, amounts = [], {value for _, value in _numbers(found, place)}
     for n, row in enumerate(rows, 1):
-        item = keep(row["item"], f"Item {n}")
+        if short := _shorter(row["item"], found, printed, place):
+            doubts.append(f"Item {n}: its name goes on below its row, so we kept only {short[:80]}")
+        item = keep(short or row["item"], f"Item {n}")
         billed, price, note = _row(row | {"item": item}, found, place) if item else ("", "", "")
         if item and not billed:
             doubts.append(f"Item {n}: we found no quantity and price that multiply to an amount on its row, so they are empty")
@@ -170,7 +174,10 @@ def _cents(value):
     return value.quantize(Decimal("0.01"), ROUND_HALF_UP)
 
 
-QUANTITY, PRICE = (re.compile(rf"\b(?:{words})\b", re.IGNORECASE) for words in ("qty|quantity", "rate|price|cost"))
+QUANTITY, PRICE = (re.compile(rf"\b(?:{words})\b", re.IGNORECASE) for words in (
+    "qty|quantity|units|menge|anzahl|quantité|qté", "rate|price|cost|each|preis|nettopreis|einzelpreis|stückpreis|einzel|prix"))
+NAME = re.compile(r"\b(?:description|particulars|product|goods|item(?! ?(?:no|code|#))|beschreibung|bezeichnung|produkt|artikel|désignation)\b",
+                  re.IGNORECASE)
 NOS = re.compile(r"(?<=\s\s)Nos\b", re.IGNORECASE)  # a column of its own, and not "Sl Nos" or the first one
 
 
@@ -181,7 +188,7 @@ def _quantity_first(line):
 
 
 def _rows_of(item, lines, place, loose=False):
-    """(line number, numbers) where the item stands by itself, or on the next two lines if it wraps.
+    """(line number, numbers, numbers before the name) where the item stands by itself, or on the next two lines if it wraps.
     `loose` also takes a name that is only a part of the one on the bill."""
     for at, line in enumerate(lines):
         for m in itertools.islice(re.finditer(re.escape(item), line), 20):
@@ -190,14 +197,25 @@ def _rows_of(item, lines, place, loose=False):
                          and re.match(r"\s*\Z|\s\s|\s*[|]|\s+\S*\d", right)):
                 for part in (right, *lines[at + 1:at + 3]):
                     if len(numbers := _numbers(part[:300], place)[:12]) > 1:
-                        yield at, numbers
+                        yield at, numbers, _numbers(line[:m.start()][-300:], place)[-3:]
                         break
+
+
+def _shorter(item, found, lines, place):
+    """The first words of a name that goes on under its numbers, if they are the whole name on exactly one row. Or ""."""
+    words = item.split()[:20]
+    if not words or _places(item, found, None):
+        return ""
+    for size in range(len(words) - 1, 0, -1):
+        if rows := list(itertools.islice(_rows_of(" ".join(words[:size]), lines, place), 2)):
+            return " ".join(words[:size]) if len(rows) == 1 else ""
+    return ""
 
 
 def _row(row, found, place):
     """(quantity, price, note) of one line, only if they multiply to an amount on its row. A model mixes up
     columns, so its answer must agree with the row, and code never changes it without a note."""
-    unit = r"(?<=\d) ?[A-Za-z][A-Za-z.]*\Z"
+    unit = r"(?<=\d) ?[A-Za-z][A-Za-z.]*[²³]?\Z"
     said = tuple(re.sub(rf"^(?:{place.signs})\s?|{unit}", "", " ".join(row[key].split()), flags=re.IGNORECASE)
                  for key in ("quantity", "price"))
     if not all(place.number(one) for one in said):
@@ -209,12 +227,18 @@ def _row(row, found, place):
         return "", "", ""
     q, p = (Decimal(place.number(one)) for one in said)
     # The nearest headings above the item. A line with numbers is a row, not headings.
-    order = next((first for line in reversed(lines[:rows[0][0]]) if (first := _quantity_first(line)) is not None
-                  and not _numbers(line[:300], place)), None)
-    pairs = {(one, two, total[1]) for _, numbers in rows for one, two, total in combinations(numbers, 3)
+    order, heads = next(((first, line) for line in reversed(lines[:rows[0][0]]) if (first := _quantity_first(line)) is not None
+                         and not _numbers(line[:300], place)), (None, ""))
+    many, name = QUANTITY.search(heads), NAME.search(heads)
+    # "Qty  Description  Price  Amount": then only a number before the name can be the quantity.
+    early = many and name and many.start() < name.start()
+    triples = ((one, *rest) for _, numbers, before in rows for one in before for rest in combinations(numbers, 2)) if early else (
+        three for _, numbers, _ in rows for three in combinations(numbers, 3))
+    pairs = {(one, two, total[1]) for one, two, total in triples
              if one[1] and two[1] and _cents(one[1] * two[1]) == total[1]}
     if order is None:  # no headings: the order of the model, if the row has that pair
-        return (*said, "") if any({one[1], two[1]} == {q, p} for one, two, _ in pairs) else ("", "", "")
+        note = "" if q == p else "no headings we know say which is the quantity and which is the price, so compare them"
+        return (*said, note) if any({one[1], two[1]} == {q, p} for one, two, _ in pairs) else ("", "", "")
     read = {(one, two, total) if order else (two, one, total) for one, two, total in pairs}
     if any((many[1], each[1]) == (q, p) for many, each, _ in read):
         return *said, ""
@@ -227,8 +251,8 @@ def _row(row, found, place):
     return many, each, f"the AI read {said[0]} at {said[1]}, but its row says {many} at {each}"
 
 
-TAXES = re.compile(r"\b(?:[CSI]?GST|UTGST|VAT|tax)\b", re.IGNORECASE)
-FREIGHT = re.compile(r"\b(?:freight|shipping|carriage|delivery|postage|courier)\b", re.IGNORECASE)
+TAXES = re.compile(r"\b(?:[CSI]?GST|UTGST|VAT|tax|USt|MwSt|Umsatzsteuer|Mehrwertsteuer|TVA)\b", re.IGNORECASE)
+FREIGHT = re.compile(r"\b(?:freight|shipping|carriage|delivery|postage|courier|versand(?:kosten)?|fracht(?:kosten)?|transportkosten|frais de port)\b", re.IGNORECASE)
 
 
 def _tax(taxes, values, lines, found, written, place, doubts):
@@ -263,6 +287,11 @@ def _tax(taxes, values, lines, found, written, place, doubts):
             return f"{summed:.2f}".replace(".", "," if place.code == "EU" else ".")
         if len(sure) > 1:
             doubts.append("Tax: there are several amounts and we could not check their sum, so it is empty")
+        # CGST comes with an equal SGST, and the model may have copied only one.
+        if alone and re.search(r"\bCGST\b", found) and re.search(r"\b(?:S|UT)GST\b", found) and not any(
+                0 < one < total and abs(one + value(alone) - total) <= place.rounding for one in written):
+            doubts.append("Tax: the bill names CGST and SGST but we have one amount, so it is empty")
+            return ""
         return alone
     goods, shipping = sum(_cents(value(line["billed"]) * value(line["price"])) for line in lines), values["shipping"]
     named = [tax for tax in on(TAXES) if 0 < value(tax) < total]

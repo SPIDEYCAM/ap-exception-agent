@@ -77,7 +77,7 @@ WHY = {
     "P10": ("Price differs from the order", "The price is not the one on the order."),
     "P13": ("Shipping differs from the order", "The shipping is more than the order allows."),
 }
-CLEAN = ("No differences found", "No check found a difference from the order or the delivery.")
+CLEAN = ("No differences found", "No check found a difference that matters.")
 CHANNELS = {"contract": "Signed contract", "internal_email": "Our own staff",
             "warehouse_note": "Our warehouse", "supplier_email": "The supplier"}
 
@@ -432,7 +432,8 @@ def save_fix(request, form):
                 if len(set(map(len, columns))) != 1 or len(set(columns[0])) != len(columns[0]):
                     raise ValueError("Part of the form is missing. Open the bill again.")
                 typed = {item: values for item, *values in zip(*columns, strict=True)}
-                correct.order(conn, page["invoice"], who, typed, str(form.get("order_shipping", "")), reason, page["place"])
+                correct.order(conn, page["invoice"], who, typed, str(form.get("order_shipping", "")), reason, page["place"],
+                              str(form.get("arrived_on", "")).strip())
     except ValueError as problem:
         return show_case(request, error=str(problem), fixing=form)
     finally:
@@ -588,6 +589,8 @@ def save_own(conn, form, who):
     elif agreed or any(row[3] for row in lines):
         raise ValueError("What arrived and shipping agreed are kept with the order, so fill in the order too, "
                          "or leave them blank and add a note from the warehouse below.")
+    # Unknown: the date of the bill. That is late, so an older count from the warehouse proves nothing.
+    arrived_on = str(form.get("arrived_on", "")).strip() or day
     rows, subtotal = [], Decimal(0)
     for item, ordered, order_price, arrived, billed, price in lines:
         if ordered_here:
@@ -596,7 +599,7 @@ def save_own(conn, form, who):
                       unit_price=load.number(order_price, f"{item}, order price", place))
         if arrived:
             db.insert(conn, "receipts", po_number=order, item=item,
-                      qty=load.number(arrived, f"{item}, arrived", place), date=day)
+                      qty=load.number(arrived, f"{item}, arrived", place), date=arrived_on)
         qty, each = load.number(billed, f"{item}, billed", place), load.number(price, f"{item}, billed price", place)
         if not qty:
             raise ValueError(f"{item}: this line bills 0, so leave it out.")
@@ -681,6 +684,9 @@ def fill_own(request, form):
     # What the person typed stays. What we ordered and what arrived is never taken from a supplier.
     filled = [(name, value) for name, value in form.multi_items() if name not in values and name != "doubt"]
     filled += [(name, form.get(name) or value) for name, value in values.items()]
+    # It may be the text of another bill, and code cannot tell who filled in the form before.
+    doubts += [f"{name.capitalize()}: we kept {typed[:80]}, but this text says {value[:80]}" for name, value in values.items()
+               if value and (typed := str(form.get(name) or "")) and db.tidy(typed) != db.tidy(value)]
     ours = ("item", "ordered", "order_price", "arrived", "billed", "price")
     if not any(any(form.getlist(name)) for name in ours):
         filled = [(name, value) for name, value in filled if name not in ours]
