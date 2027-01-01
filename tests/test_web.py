@@ -213,6 +213,18 @@ def test_a_bill_on_a_known_order_takes_the_unit_of_the_order(visit):
     assert "count in the same unit" in visit("/check")[2]
 
 
+def test_a_clean_typed_bill_says_to_compare_the_unit_and_never_that_everything_matches(visit):
+    # The form never asks for the unit, so no check can have compared it.
+    clean = OWN | {"arrived": ["10", ""], "billed": ["4", ""], "price": ["4.00", ""], "shipping": "0", "tax": "0",
+                   "total": "16.00", "bank": "ACC-1", "bank_on_file": "ACC-1"}
+    visit("/check", clean)
+    headers = visit("/check", clean | NOT_OURS | {"number": "TW-2", "billed": ["6", ""], "total": "24.00", "bank_on_file": ""})[1]
+    text = visit(headers[b"location"].decode())[2]
+    assert re.search(r"<h1>(.*?)</h1>", text)[1] == "No check found a difference from the order or the delivery."
+    assert "Ordered as single items. Check that the bill counts the same way." in text
+    assert "verything matches" not in text and "verything matches" not in visit("/")[2]
+
+
 def test_another_suppliers_order_is_named_as_such(visit):
     visit("/")
     text = visit("/check", OWN | {"order": "PO-7810"})[2]

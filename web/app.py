@@ -77,7 +77,7 @@ WHY = {
     "P10": ("Price differs from the order", "The price is not the one on the order."),
     "P13": ("Shipping differs from the order", "The shipping is more than the order allows."),
 }
-CLEAN = ("Matches the order", "Everything matches the order and the delivery.")
+CLEAN = ("No differences found", "No check found a difference from the order or the delivery.")
 CHANNELS = {"contract": "Signed contract", "internal_email": "Our own staff",
             "warehouse_note": "Our warehouse", "supplier_email": "The supplier"}
 
