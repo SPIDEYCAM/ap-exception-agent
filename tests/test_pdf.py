@@ -278,6 +278,17 @@ def test_a_row_that_reads_two_ways_says_so_but_two_rows_of_one_item_do_not():
     assert any("can also be read as 2 at 60.00" in d for d in doubts)
 
 
+@pytest.mark.parametrize("text, right", [
+    ("List price  Qty  Product  Price  Amount\n17.00  13  Candle  17.00  221.00", ("13", "17.00")),
+    ("Description  Each  Qty  Price  Amount\nCandle  pcs  3  5.00  15.00", ("3", "5.00")),
+    ("Item  Qty  Price  Amount\nSold each, minimum quantity applies\nCandle  3  5.00  15.00", ("3", "5.00"))])
+def test_a_price_heading_elsewhere_does_not_turn_the_pair_around(text, right):
+    for said in (right, right[::-1]):
+        line = {"item": "Candle", "quantity": said[0], "price": said[1]}
+        (got,) = pdf.fields(text, says(lines=[line]), US)[1]
+        assert (got["billed"], got["price"]) == right
+
+
 def test_a_quantity_in_square_metres_is_read():
     line = {"item": "Candle", "quantity": "3 m\u00b2", "price": "2.00"}
     (got,) = pdf.fields("Item  Qty  Price  Amount\nCandle   3 m\u00b2   2.00   6.00", says(lines=[line]), US)[1]

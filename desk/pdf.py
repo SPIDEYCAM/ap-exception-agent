@@ -175,7 +175,7 @@ def _cents(value):
 
 
 QUANTITY, PRICE = (re.compile(rf"\b(?:{words})\b", re.IGNORECASE) for words in (
-    "qty|quantity|menge|anzahl|quantité|qté", "rate|price|cost|each|preis|nettopreis|einzelpreis|stückpreis|einzel|prix"))
+    "qty|quantity|menge|anzahl|quantité|qté", "rate|price|cost|preis|nettopreis|einzelpreis|stückpreis|einzel|prix"))
 NAME = re.compile(r"\b(?:description|particulars|product|goods|item(?! ?(?:no|code|#))|beschreibung|bezeichnung|produkt|artikel|désignation)\b",
                   re.IGNORECASE)
 NOS = re.compile(r"(?<=\s\s)Nos\b", re.IGNORECASE)  # a column of its own, and not "Sl Nos" or the first one
@@ -240,6 +240,8 @@ def _row(row, found, place):
                          and not _numbers(line[:300], place)), (None, ""))
     many, name = QUANTITY.search(heads), NAME.search(heads)
     early = many and name and many.start() < name.start()
+    if early:
+        order = True  # _before finds the quantity itself, so it comes first
 
     def threes(numbers, left):
         if not early:
