@@ -181,22 +181,23 @@ NAME = re.compile(r"\b(?:description|particulars|product|goods|item(?! ?(?:no|co
 NOS = re.compile(r"(?<=\s\s)Nos\b", re.IGNORECASE)  # a column of its own, and not "Sl Nos" or the first one
 
 
-UNITS = re.compile(r"\bunits\b", re.IGNORECASE)
-
-
-def _quantity(line):
-    """The quantity heading. "Units" is one only if there is no other: it can also hold kg or pcs."""
-    return QUANTITY.search(line) or NOS.search(line) or UNITS.search(line)
-
-
 def _quantity_first(line):
     """Whether these headings put the quantity before the price, or None if they are no headings."""
-    many, each = _quantity(line), PRICE.search(line)
+    many, each = QUANTITY.search(line) or NOS.search(line), PRICE.search(line)
     return many.start() < each.start() if many and each else None
 
 
+def _before(heads, left, place):
+    """The quantity in "Qty  Description  Price  Amount": the number in the column of that heading, or None.
+    If the row does not have the columns of the headings, a line number could pass for it, so nothing is taken."""
+    heads, cells = ([cell for cell in re.split(r"\s{2,}|[|]", text.strip()) if cell] for text in (heads, left))
+    many, name = (next((n for n, head in enumerate(heads) if words.search(head)), -1) for words in (QUANTITY, NAME))
+    numbers = _numbers(cells[many], place) if 0 <= many < name == len(cells) else []
+    return numbers[0] if len(numbers) == 1 else None
+
+
 def _rows_of(item, lines, place, loose=False):
-    """(line number, numbers, numbers before the name) where the item stands by itself, or on the next two lines if it wraps.
+    """(line number, numbers, the text before the name) where the item stands by itself, or on the next two lines if it wraps.
     `loose` also takes a name that is only a part of the one on the bill."""
     for at, line in enumerate(lines):
         for m in itertools.islice(re.finditer(re.escape(item), line), 20):
@@ -205,7 +206,7 @@ def _rows_of(item, lines, place, loose=False):
                          and re.match(r"\s*\Z|\s\s|\s*[|]|\s+\S*\d", right)):
                 for part in (right, *lines[at + 1:at + 3]):
                     if len(numbers := _numbers(part[:300], place)[:12]) > 1:
-                        yield at, numbers, _numbers(line[:m.start()][-300:], place)[-3:]
+                        yield at, numbers, line[:m.start()][-300:]
                         break
 
 
@@ -237,22 +238,26 @@ def _row(row, found, place):
     # The nearest headings above the item. A line with numbers is a row, not headings.
     order, heads = next(((first, line) for line in reversed(lines[:rows[0][0]]) if (first := _quantity_first(line)) is not None
                          and not _numbers(line[:300], place)), (None, ""))
-    many, name = _quantity(heads), NAME.search(heads)
-    # "Qty  Description  Price  Amount": then only a number before the name can be the quantity.
+    many, name = QUANTITY.search(heads), NAME.search(heads)
     early = many and name and many.start() < name.start()
-    triples = ((one, *rest) for _, numbers, before in rows for one in before for rest in combinations(numbers, 2)) if early else (
-        three for _, numbers, _ in rows for three in combinations(numbers, 3))
-    pairs = {(one, two, total[1]) for one, two, total in triples
+
+    def threes(numbers, left):
+        if not early:
+            return combinations(numbers, 3)
+        first = _before(heads, left, place)
+        return ((first, *rest) for rest in combinations(numbers, 2)) if first else ()
+
+    pairs = {(one, two, total[1], at) for at, numbers, left in rows for one, two, total in threes(numbers, left)
              if one[1] and two[1] and _cents(one[1] * two[1]) == total[1]}
     if order is None:  # no headings: the order of the model, if the row has that pair
         note = "" if q == p else "no headings we know say which is the quantity and which is the price, so compare them"
-        return (*said, note) if any({one[1], two[1]} == {q, p} for one, two, _ in pairs) else ("", "", "")
-    read = {(one, two, total) if order else (two, one, total) for one, two, total in pairs}
-    if any((many[1], each[1]) == (q, p) for many, each, _ in read):
-        other = next((f"{many[0]} at {each[0]}" for many, each, _ in sorted(read) if (many[1], each[1]) != (q, p)), "")
+        return (*said, note) if any({one[1], two[1]} == {q, p} for one, two, *_ in pairs) else ("", "", "")
+    read = {(one, two, *rest) if order else (two, one, *rest) for one, two, *rest in pairs}
+    if same := {at for many, each, _, at in read if (many[1], each[1]) == (q, p)}:
+        other = next((f"{many[0]} at {each[0]}" for many, each, _, at in sorted(read) if at in same and (many[1], each[1]) != (q, p)), "")
         return *said, f"its row can also be read as {other}, so compare it" if other else ""
     # It took the amount for the price, or a code for the quantity. Something of it must still agree.
-    near = {(many[0], each[0]) for many, each, total in read
+    near = {(many[0], each[0]) for many, each, total, _ in read
             if p in (each[1], total) or q == many[1] or (q, p) == (each[1], many[1])}
     if len(near) != 1:
         return "", "", ""

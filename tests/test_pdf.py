@@ -253,9 +253,29 @@ def test_a_units_column_is_not_the_quantity_when_there_is_one(heads, said):
 @pytest.mark.parametrize("text, said", [
     ("Qty  Pack  Description  Price  Unit price  Amount\n2  12  Candle  60.00  10.00  120.00", ("12", "10.00")),
     ("Pos  Qty  Description  List price  Net price  Amount\n1  3  Candle  10.00  10.00  30.00", ("1", "10.00"))])
-def test_a_row_that_can_be_read_in_two_ways_says_so(text, said):
+def test_a_number_from_another_column_before_the_name_is_never_the_quantity(text, said):
     line = {"item": "Candle", "quantity": said[0], "price": said[1]}
-    assert any("can also be read as" in d for d in pdf.fields(text, says(lines=[line]), US)[2])
+    _, (got,), doubts = pdf.fields(text, says(lines=[line]), US)
+    assert (got["billed"], got["price"]) != said and any("Item 1" in d for d in doubts)
+
+
+@pytest.mark.parametrize("row, said", [
+    ("1  2  Candle  10.00  50%  10.00", ("1", "10.00")), ("1  2  Candle  10.00  50%  10.00", ("2", "10.00")),
+    ("9  10  Candle  20.00  10%  180.00", ("9", "20.00")), ("2  Candle  10.00  0%  20.00", ("2", "10.00"))])  # a column is missing
+def test_a_line_number_never_stands_in_for_a_quantity_that_does_not_fit(row, said):
+    line = {"item": "Candle", "quantity": said[0], "price": said[1]}
+    _, (got,), doubts = pdf.fields(f"Pos  Qty  Description  Price  Discount  Amount\n{row}", says(lines=[line]), US)
+    assert got["billed"] == got["price"] == "" and any("Item 1" in d for d in doubts)
+
+
+def test_a_row_that_reads_two_ways_says_so_but_two_rows_of_one_item_do_not():
+    two = [{"item": "Candle", "quantity": "4", "price": "2.00"}, {"item": "Candle", "quantity": "6", "price": "3.00"}]
+    text = "Item  Qty  Price  Amount\nCandle  4  2.00  8.00\nCandle  6  3.00  18.00"
+    _, got, doubts = pdf.fields(text, says(lines=two), US)
+    assert [one["billed"] for one in got] == ["4", "6"] and not any("also be read" in d for d in doubts)
+    text = "Item  Qty  Pack  Price  Unit price  Amount\nCandle  2  12  60.00  10.00  120.00"
+    _, _, doubts = pdf.fields(text, says(lines=[{"item": "Candle", "quantity": "12", "price": "10.00"}]), US)
+    assert any("can also be read as 2 at 60.00" in d for d in doubts)
 
 
 def test_a_quantity_in_square_metres_is_read():
@@ -462,8 +482,10 @@ def test_numbers_without_headings_are_pointed_out():
     line = {"item": "Candle", "quantity": "4.50", "price": "10"}
     _, (got,), doubts = pdf.fields("Candle   10   4.50   45.00", says(lines=[line]), US)
     assert got["billed"] == "4.50" and any("which is the quantity" in d for d in doubts)
-    _, (got,), doubts = pdf.fields("Item  Units  Each  Total\nCandle   10   4.50   45.00", says(lines=[line]), US)
-    assert (got["billed"], got["price"]) == ("10", "4.50")
+    # "Units" can hold kg, so it is no quantity heading: what the model said stays, with a warning.
+    line = {"item": "Candle", "quantity": "3", "price": "5.00"}
+    _, (got,), doubts = pdf.fields("Item  Units  Price  Ordered  Amount\nCandle  kg  5.00  3  15.00", says(lines=[line]), US)
+    assert (got["billed"], got["price"]) == ("3", "5.00") and any("which is the quantity" in d for d in doubts)
 
 
 def test_a_model_that_breaks_leaves_the_form_as_it_was(visit, monkeypatch):  # noqa: F811
